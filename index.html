@@ -573,13 +573,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 51</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 52</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 51;
+const APP_VERSION = 52;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -590,6 +590,11 @@ const args = Array.prototype.slice.call(arguments, 1);
 try{ return NATIVE[name].apply(NATIVE, args); }catch(e){ return undefined; }
 }
 let NATIVE_VERSION = '';
+// Android app 1.3 and newer: during route navigation its service hands GPS and compass to the page, also with
+// the screen locked, and plays the beeps (older versions: the page's own GPS and compass, screen kept on)
+const NATIVE_FEED = !!(NATIVE && typeof NATIVE.startRouteFeed === 'function');
+const NATIVE_BEEP = !!(NATIVE && typeof NATIVE.beep === 'function');
+let nativeRoute = false;
 if(NATIVE){ try{ NATIVE_VERSION = JSON.parse(nativeCall('info') || '{}').version || ''; }catch(e){} }
 const T = {
 en: {
@@ -1428,6 +1433,7 @@ if(audioCtx.state === 'suspended') audioCtx.resume();
 }
 function beep(pan, freq, dur, waveType){
 if(!soundOn.checked) return;
+if(NATIVE_BEEP){ nativeCall('beep', pan, freq, Math.round(dur * 1000), waveType === 'triangle'); return; }
 try{
 ensureAudio();
 const o=audioCtx.createOscillator(), g=audioCtx.createGain(), p=audioCtx.createStereoPanner?audioCtx.createStereoPanner():null;
@@ -1446,7 +1452,7 @@ function chimeVibrate(p){ if(!vibrateOn.checked || !navigator.vibrate) return; t
 let wakeLock = null;
 async function requestWakeLock(){
 // In the Android app the straight line runs in its service, so the screen may go off; routes still need it on
-if(NATIVE){ if(!nativeStraight) nativeCall('keepScreenOn', true); return; }
+if(NATIVE){ if(!nativeStraight && !nativeRoute) nativeCall('keepScreenOn', true); return; }
 if(!('wakeLock' in navigator)) return;
 try{
 wakeLock = await navigator.wakeLock.request('screen');
@@ -1496,6 +1502,7 @@ window.speechSynthesis.speak(u);
 }
 
 function announce(main, sub){
+if(nativeRoute && main && main !== statusText.textContent) nativeCall('routeStatus', String(main));
 statusText.textContent = main;
 statusSub.textContent = sub;
 }
@@ -2577,10 +2584,14 @@ motionGranted = true;
 if(!navigator.geolocation){ permMsg.textContent = t('errNoGPS'); navMode = 'idle'; return; }
 
 beginCompassRun();
+if(NATIVE_FEED && nativeCall('startRouteFeed', route.name || '') === true){
+nativeRoute = true;
+} else {
 window.addEventListener('deviceorientation', handleOrientation, true);
 routeWatchId = navigator.geolocation.watchPosition(handleGPS, () => {
 permMsg.textContent = t('errNoGPS');
 }, {enableHighAccuracy:true});
+}
 
 running = true;
 requestWakeLock();
@@ -2629,6 +2640,7 @@ navMode = 'idle';
 window.removeEventListener('deviceorientation', handleOrientation, true);
 clearInterval(compassWatchTimer);
 if(routeWatchId !== null){ navigator.geolocation.clearWatch(routeWatchId); routeWatchId = null; }
+if(nativeRoute){ nativeRoute = false; nativeCall('stopRouteFeed'); }
 if(navigator.vibrate) navigator.vibrate(0);
 
 mainBtn.textContent = t('start');
@@ -4679,7 +4691,7 @@ renderNavSteps();
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
 if(document.visibilityState === 'hidden'){ hiddenAt = running ? performance.now() : 0; return; }
-if(hiddenAt && running && !pauseOnLeave.checked && !nativeStraight){
+if(hiddenAt && running && !pauseOnLeave.checked && !nativeStraight && !nativeRoute){
 const secs = Math.round((performance.now() - hiddenAt) / 1000);
 if(secs >= 2) setTimeout(() => { if(running) sayEvent(t('guidanceInterrupted').replace('{n}', secs)); }, 300);
 }
@@ -4752,6 +4764,22 @@ statusBox.className = 'status off';
 announce(st.main, st.sub);
 renderNavSteps();
 }
+};
+// From the app's service during route navigation: a GPS fix, a compass reading, Stop in the notification
+window.__androidFix = function(c){
+if(!nativeRoute || !c) return;
+handleGPS({ coords: { latitude: c.lat, longitude: c.lon, accuracy: c.acc, speed: c.speed, heading: c.bearing, altitude: null, altitudeAccuracy: null }, timestamp: c.time || Date.now() });
+};
+window.__androidHeading = function(o){
+if(!nativeRoute || !o || typeof o.h !== 'number') return;
+handleOrientation({ webkitCompassHeading: o.h });
+};
+window.__androidFeedStop = function(){
+if(nativeRoute && navMode === 'route') stopRouteNav(false);
+};
+// Location wasn't allowed: no route without GPS
+window.__androidFeedFailed = function(){
+if(nativeRoute && navMode === 'route'){ permMsg.textContent = t('errNoGPS'); sayEvent(t('errNoGPS')); stopRouteNav(false); }
 };
 // The phone's Back: closes the open window as its own Back button does; false on the main screen
 window.__androidBack = function(){

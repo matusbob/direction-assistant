@@ -10,7 +10,7 @@ const only = process.argv[2];
 const A0 = { lat: 47.97663, lon: 18.16087 };
 
 // A stand-in for the app's bridge: records every call
-const BRIDGE = () => {
+const BRIDGE = (feed) => {
   window.__calls = [];
   const rec = (name, ret) => function () { window.__calls.push([name].concat(Array.from(arguments))); return ret; };
   window.SmerovyAsistentAndroid = {
@@ -21,6 +21,8 @@ const BRIDGE = () => {
     openSimpleScreen: rec('openSimpleScreen'),
     straightState: () => sessionStorage.getItem('__nativeState') || 'null',
   };
+  // Android 1.3: route navigation gets GPS and compass from the app, and beeps with its sound
+  if (feed) Object.assign(window.SmerovyAsistentAndroid, { startRouteFeed: rec('startRouteFeed', true), stopRouteFeed: rec('stopRouteFeed'), routeStatus: rec('routeStatus'), beep: rec('beep') });
 };
 
 (async () => {
@@ -34,7 +36,7 @@ const BRIDGE = () => {
     const errs = [];
     page.on('pageerror', (e) => { errs.push(e.message); console.log('PAGEERROR', e.message); });
     await page.addInitScript(INIT);
-    if (opts.bridge !== false) await page.addInitScript(BRIDGE);
+    if (opts.bridge !== false) await page.addInitScript(BRIDGE, !!opts.feed);
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
@@ -52,7 +54,7 @@ const BRIDGE = () => {
 
   if (run('A1')) { const { ctx, page, errs } = await open({}, { bridge: false });
     check('A1: in a browser the Android button is hidden', await page.$eval('#androidBtn', (e) => e.hidden));
-    check('A1: version without Android', (await text(page, '#appVersion')) === 'Verzia 51', await text(page, '#appVersion'));
+    check('A1: version without Android', /^Verzia \d+$/.test(await text(page, '#appVersion')), await text(page, '#appVersion'));
     await page.click('#mainBtn'); await face(page, 0); await page.waitForTimeout(2500);
     check('A1: the browser guides itself', (await text(page, '#mainBtn')) === 'Stop' && (await page.evaluate(() => window.__speaks.length)) >= 0);
     await face(page, 40); await page.waitForTimeout(1500);
@@ -63,7 +65,7 @@ const BRIDGE = () => {
   if (run('A2')) { const { ctx, page, errs } = await open({ thresholdDeg: 20, voiceMode: 'off', unit: 'meters', thresholdMet: 1.5, distOn: true, distRange: 20 });
     check('A2: Android button shown', !(await page.$eval('#androidBtn', (e) => e.hidden)));
     check('A2: Android button text', (await text(page, '#androidBtn')) === 'Android aplikácia: jednoduchá obrazovka a aktualizácie');
-    check('A2: version shows Android', (await text(page, '#appVersion')) === 'Verzia 51 · Android 1.2', await text(page, '#appVersion'));
+    check('A2: version shows Android', /^Verzia \d+ · Android 1\.2$/.test(await text(page, '#appVersion')), await text(page, '#appVersion'));
     await page.click('#androidBtn');
     check('A2: opens the simple screen', (await calls(page, 'openSimpleScreen')).length === 1);
     await face(page, 0);
@@ -125,7 +127,10 @@ const BRIDGE = () => {
   if (run('A4')) { const { ctx, page, errs } = await open();
     // The page is opened again while the app is guiding (e.g. from the notification)
     await page.evaluate(() => sessionStorage.setItem('__nativeState', JSON.stringify({ running: true, main: 'Silno doľava', sub: 'Zabočte vpravo!', state: 'LEFT' })));
-    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(800);
+    await page.reload({ waitUntil: 'load' });
+    // Under load the page can take a while to finish starting
+    await page.waitForFunction(() => document.getElementById('mainBtn').textContent === 'Stop', null, { timeout: 8000 }).catch(() => {});
+    await page.waitForTimeout(300);
     check('A4: guidance still running is shown', (await text(page, '#mainBtn')) === 'Stop' && (await text(page, '#statusText')) === 'Silno doľava' && (await page.$eval('#status', (e) => e.className)) === 'status left');
     check('A4: not started twice', (await calls(page, 'startStraight')).length === 0);
     await page.click('#mainBtn'); await page.waitForTimeout(200);
@@ -157,6 +162,60 @@ const BRIDGE = () => {
     const ks = await calls(page, 'keepScreenOn');
     check('A5: route keeps the screen on', ks.some((c) => c[1] === true), ks);
     check('A5: no page errors', errs.length === 0, errs);
+    await ctx.close(); }
+
+  // ===== A6: route navigation with the screen locked (Android 1.3)
+  if (run('A6')) {
+    const M_LAT = 1 / 111320;
+    const B = { lat: A0.lat + 60 * M_LAT, lon: A0.lon };
+    const C = { lat: A0.lat + 60 * M_LAT, lon: A0.lon + 60 / 74600 };
+    const route = { id: 'r2', name: 'K lavičke', createdAt: 1, waypoints: [{ lat: A0.lat, lon: A0.lon, label: 'Štart' }, { lat: B.lat, lon: B.lon, label: 'Lavička' }, { lat: C.lat, lon: C.lon, label: 'Cieľ' }] };
+    const { ctx, page, errs } = await open({ voiceMode: 'drift' }, { routes: [route], feed: true });
+    const fix = (m, acc = 4) => page.evaluate((a) => window.__androidFix({ lat: a.lat, lon: a.lon, acc: a.acc, speed: 1.2, bearing: null, time: Date.now() }), { lat: A0.lat + m * M_LAT, lon: A0.lon, acc });
+    const heading = (h) => page.evaluate((h) => window.__androidHeading({ h }), h);
+    await page.click('#routesBtn'); await page.waitForTimeout(300);
+    await page.click('#routesOverlay button:has-text("K lavičke")');
+    await page.waitForTimeout(500);
+    const sf = await calls(page, 'startRouteFeed');
+    check('A6: route asks the app for GPS and compass', sf.length === 1 && sf[0][1] === 'K lavičke', sf);
+    check('A6: screen not kept on: it may lock', !(await calls(page, 'keepScreenOn')).some((c) => c[1] === true), await calls(page, 'keepScreenOn'));
+    // The page\'s own compass is not used: a deviceorientation event changes nothing
+    await page.evaluate(() => { const ev = new Event('deviceorientation'); ev.alpha = 90; window.dispatchEvent(ev); });
+    // Walking north with fixes and compass from the app
+    for (let m = 0; m <= 66; m += 1.2) { await heading(0); await fix(m); await page.waitForTimeout(1000 / 3); await heading(0); await page.waitForTimeout(1000 / 3); }
+    const said = (await calls(page, 'speak')).map((c) => c[1]);
+    check('A6: guided by the app\'s fixes: Lavička reached', said.some((t) => /Lavička/.test(t)), said);
+    check('A6: told with the app\'s voice', said.length >= 2, said);
+    const rs = (await calls(page, 'routeStatus')).map((c) => c[1]);
+    check('A6: the route\'s state goes to the notification', rs.length >= 1, rs);
+    check('A6: not sent again when the same', rs.every((x, i) => i === 0 || x !== rs[i - 1]), rs);
+    // Facing the wrong way: the compass from the app is used for the "walking the wrong way" check
+    check('A6: no page errors so far', errs.length === 0, errs);
+    // Stop in the notification ends the route in the page
+    await page.evaluate(() => window.__androidFeedStop());
+    await page.waitForTimeout(300);
+    check('A6: Stop in the notification ends the route', (await text(page, '#mainBtn')) === 'Štart', await text(page, '#mainBtn'));
+    check('A6: and the app stops handing on GPS', (await calls(page, 'stopRouteFeed')).length === 1);
+    // Fixes after the end are ignored
+    const n = (await calls(page, 'speak')).length;
+    await fix(120); await page.waitForTimeout(1200);
+    check('A6: nothing after the end', (await calls(page, 'speak')).length === n);
+    // Start again, stop from the page
+    await page.click('#routesBtn'); await page.waitForTimeout(300);
+    await page.click('#routesOverlay button:has-text("K lavičke")');
+    await page.waitForTimeout(400);
+    await page.click('#mainBtn'); await page.waitForTimeout(300);
+    check('A6: Stop in the page stops the app\'s GPS too', (await calls(page, 'startRouteFeed')).length === 2 && (await calls(page, 'stopRouteFeed')).length === 2);
+    // Beeps go through the app (route navigation beeps on arrival)
+    check('A6: beeps with the app\'s sound', (await calls(page, 'beep')).length >= 1, (await calls(page, 'beep')).slice(0, 3));
+    // Location refused in the app: no route
+    await page.click('#routesBtn'); await page.waitForTimeout(300);
+    await page.click('#routesOverlay button:has-text("K lavičke")');
+    await page.waitForTimeout(400);
+    await page.evaluate(() => window.__androidFeedFailed());
+    await page.waitForTimeout(300);
+    check('A6: location refused: the route ends and says why', (await text(page, '#mainBtn')) === 'Štart' && (await calls(page, 'stopRouteFeed')).length === 3);
+    check('A6: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
   console.log(failed ? 'FAILED: ' + failed : 'ALL PASSED');

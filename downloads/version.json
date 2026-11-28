@@ -1,8 +1,8 @@
 {
-"versionCode": 3,
-"versionName": "1.2",
+"versionCode": 4,
+"versionName": "1.3",
 "apk": "smerovy-asistent.apk",
-"sha256": "4b07c18d408472f5e933eacb9e357ba4f20d6256d6aec4caae71530a2353c34f",
-"notes_sk": "Novinky: v aplikácii je celá webová aplikácia (Moja poloha, Rýchle akcie, Čo je blízko, Uložené trasy, plánovanie trás a ďalšie) a rovný smer spustený v nej funguje aj so zamknutou obrazovkou. Navigácia po trase zatiaľ potrebuje zapnutú obrazovku.",
-"notes_en": "New: the whole web app is inside the app (My location, Quick actions, What's nearby, Saved routes, route planning and more), and the straight line started there keeps working with the screen locked. Route navigation still needs the screen on for now."
+"sha256": "97526cd14d250f4ba6f8e2acdf5baf04496e3f830b7099ebd55f9fa90c761e1c",
+"notes_sk": "Novinky: navigácia po trase funguje aj so zamknutou obrazovkou a telefónom vo vrecku. V upozornení je stav trasy a Stop.",
+"notes_en": "New: route navigation keeps working with the screen locked and the phone in a pocket. The notification shows the route's state and Stop."
 }
