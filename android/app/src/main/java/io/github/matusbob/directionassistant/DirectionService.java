@@ -35,6 +35,13 @@ public class DirectionService extends Service implements SensorEventListener, Lo
     public static final String ACTION_START = "io.github.matusbob.directionassistant.START";
     public static final String ACTION_STOP = "io.github.matusbob.directionassistant.STOP";
     public static final String ACTION_SET_DIRECTION = "io.github.matusbob.directionassistant.SET_DIRECTION";
+    // Route navigation of the web app: the service only keeps running and hands GPS and compass to the page
+    public static final String ACTION_FEED_START = "io.github.matusbob.directionassistant.FEED_START";
+    public static final String ACTION_FEED_STOP = "io.github.matusbob.directionassistant.FEED_STOP";
+    public static final String ACTION_FEED_STATUS = "io.github.matusbob.directionassistant.FEED_STATUS";
+    public static final String EXTRA_TEXT = "text";
+    // Compass readings handed to the page at most this often
+    static final long FEED_HEADING_MS = 100;
 
     private static final String CHANNEL = "guidance";
     private static final int NOTIFICATION_ID = 1;
@@ -66,8 +73,29 @@ public class DirectionService extends Service implements SensorEventListener, Lo
         void onMessage(String text, boolean voiceOff);
     }
 
+    /** The page that navigates a route: what the GPS and compass say, and Stop pressed in the notification. */
+    public interface FeedListener {
+        void onFix(double lat, double lon, float accuracy, float speed, float bearing, long timeMs);
+        void onHeading(float heading);
+        void onFeedStopRequested();
+    }
+
     private static Listener listener;
+    private static FeedListener feedListener;
     private static Status status;
+    private static boolean feedingNow;
+
+    static void setFeedListener(FeedListener l) {
+        feedListener = l;
+    }
+
+    static void clearFeedListener(FeedListener l) {
+        if (feedListener == l) feedListener = null;
+    }
+
+    static boolean feeding() {
+        return feedingNow;
+    }
 
     static void setListener(Listener l) {
         listener = l;
@@ -110,6 +138,10 @@ public class DirectionService extends Service implements SensorEventListener, Lo
     private int gpsSaid;
     // Said together with "Direction set" (a message said before it would be cut off by it)
     private String startNote;
+    // Route navigation of the web app
+    private boolean feeding;
+    private String feedTitle, feedMain;
+    private long lastFeedHeading;
 
     private final Runnable gpsWatch = new Runnable() {
         @Override public void run() {
@@ -155,7 +187,28 @@ public class DirectionService extends Service implements SensorEventListener, Lo
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
-        if (ACTION_STOP.equals(action)) {
+        if (ACTION_FEED_START.equals(action)) {
+            // Not while the straight line runs (the page doesn't ask then)
+            if (!running && !feeding) startFeed(intent.getStringExtra(EXTRA_TEXT));
+        } else if (ACTION_FEED_STOP.equals(action)) {
+            stopFeed();
+        } else if (ACTION_FEED_STATUS.equals(action)) {
+            if (feeding) {
+                String t = intent.getStringExtra(EXTRA_TEXT);
+                if (t != null && !t.isEmpty() && !t.equals(feedMain)) {
+                    feedMain = t;
+                    scheduleNotification();
+                }
+            } else if (!running && !stopping) {
+                stopSelf();
+            }
+        } else if (feeding) {
+            // Stop in the notification ends the route in the page; Set direction means nothing here
+            if (ACTION_STOP.equals(action)) {
+                if (feedListener != null) feedListener.onFeedStopRequested();
+                stopFeed();
+            }
+        } else if (ACTION_STOP.equals(action)) {
             stopGuidance(true);
         } else if (ACTION_SET_DIRECTION.equals(action)) {
             if (running) setDirectionNow();
@@ -272,8 +325,75 @@ public class DirectionService extends Service implements SensorEventListener, Lo
         message(text);
     }
 
+    private void startFeed(String title) {
+        if (!hasLocation()) {
+            // The page asks for location before; without it there's nothing to hand on
+            stopSelf();
+            return;
+        }
+        feeding = true;
+        feedingNow = true;
+        stopping = false;
+        feedTitle = title != null && !title.isEmpty() ? title : getString(R.string.app_name);
+        feedMain = feedTitle;
+        int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
+        if (Build.VERSION.SDK_INT >= 34) type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE;
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification(), type);
+        } catch (RuntimeException e) {
+            feeding = false;
+            feedingNow = false;
+            stopSelf();
+            return;
+        }
+        PowerManager pm = getSystemService(PowerManager.class);
+        wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "DirectionAssistant:route");
+        wakeLock.acquire(6 * 60 * 60 * 1000L);
+        filter.reset();
+        lastFeedHeading = 0;
+        Sensor rot = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+        if (rot == null) rot = sensors.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
+        if (rot != null) sensors.registerListener(this, rot, SensorManager.SENSOR_DELAY_GAME);
+        try {
+            if (locations != null) locations.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0, this, Looper.getMainLooper());
+        } catch (SecurityException | IllegalArgumentException e) {
+            // GPS off: the page says so when no fixes come
+        }
+    }
+
+    private void stopFeed() {
+        if (!feeding) {
+            if (!running && !stopping) stopSelf();
+            return;
+        }
+        feeding = false;
+        feedingNow = false;
+        sensors.unregisterListener(this);
+        if (locations != null) locations.removeUpdates(this);
+        handler.removeCallbacks(notificationUpdate);
+        if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+        stopForeground(STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    private void feedHeading(SensorEvent event) {
+        SensorManager.getRotationMatrixFromVector(rotation, event.values);
+        filter.add(rotation);
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastFeedHeading < FEED_HEADING_MS || filter.samples() < 3) return;
+        // The edge that is closer to level: the top lying flat, the back held or carried upright
+        int ax = filter.bestAxis();
+        if (!filter.usable(ax)) return;
+        lastFeedHeading = now;
+        if (feedListener != null) feedListener.onHeading(filter.heading(ax));
+    }
+
     @Override
     public void onSensorChanged(SensorEvent event) {
+        if (feeding) {
+            feedHeading(event);
+            return;
+        }
         if (!running) return;
         SensorManager.getRotationMatrixFromVector(rotation, event.values);
         filter.add(rotation);
@@ -368,6 +488,13 @@ public class DirectionService extends Service implements SensorEventListener, Lo
 
     @Override
     public void onLocationChanged(Location loc) {
+        if (feeding) {
+            if (feedListener != null) {
+                feedListener.onFix(loc.getLatitude(), loc.getLongitude(), loc.hasAccuracy() ? loc.getAccuracy() : 999f,
+                        loc.hasSpeed() ? loc.getSpeed() : -1f, loc.hasBearing() ? loc.getBearing() : -1f, loc.getTime());
+            }
+            return;
+        }
         if (!running) return;
         int m = distance.onFix(loc.getLatitude(), loc.getLongitude(), loc.hasAccuracy() ? loc.getAccuracy() : 999f, SystemClock.elapsedRealtime());
         if (m > 0) message(getString(R.string.doing_good, m));
@@ -426,13 +553,20 @@ public class DirectionService extends Service implements SensorEventListener, Lo
     }
 
     private void endService() {
-        if (running) return;
+        if (running || feeding) return;
         stopping = false;
         stopSelf();
     }
 
     @Override
     public void onDestroy() {
+        if (feeding) {
+            feeding = false;
+            feedingNow = false;
+            sensors.unregisterListener(this);
+            if (locations != null) locations.removeUpdates(this);
+            if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
+        }
         if (running) {
             running = false;
             sensors.unregisterListener(this);
@@ -449,16 +583,18 @@ public class DirectionService extends Service implements SensorEventListener, Lo
     private void setStatus(String main, String sub, DriftEngine.State state) {
         status = new Status(running, main, sub, state);
         if (listener != null) listener.onStatus(status);
-        if (running) {
-            long now = SystemClock.elapsedRealtime();
-            handler.removeCallbacks(notificationUpdate);
-            // At most one notification update a second: they are announced by the screen reader when it's focused
-            handler.postDelayed(notificationUpdate, Math.max(0, 1000 - (now - lastNotification)));
-        }
+        if (running) scheduleNotification();
+    }
+
+    private void scheduleNotification() {
+        long now = SystemClock.elapsedRealtime();
+        handler.removeCallbacks(notificationUpdate);
+        // At most one notification update a second: they are announced by the screen reader when it's focused
+        handler.postDelayed(notificationUpdate, Math.max(0, 1000 - (now - lastNotification)));
     }
 
     private void refreshNotification() {
-        if (!running) return;
+        if (!running && !feeding) return;
         lastNotification = SystemClock.elapsedRealtime();
         getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, buildNotification());
     }
@@ -468,6 +604,19 @@ public class DirectionService extends Service implements SensorEventListener, Lo
         PendingIntent openPi = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent setPi = PendingIntent.getService(this, 1, new Intent(this, DirectionService.class).setAction(ACTION_SET_DIRECTION), PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stopPi = PendingIntent.getService(this, 2, new Intent(this, DirectionService.class).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE);
+        if (feeding) {
+            Notification.Builder f = new Notification.Builder(this, CHANNEL)
+                    .setSmallIcon(R.drawable.ic_notification)
+                    .setContentTitle(feedMain)
+                    .setContentText(getString(R.string.notif_route, feedTitle))
+                    .setContentIntent(openPi)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setCategory(Notification.CATEGORY_NAVIGATION)
+                    .addAction(new Notification.Action.Builder(Icon.createWithResource(this, R.drawable.ic_notification), getString(R.string.stop), stopPi).build());
+            if (Build.VERSION.SDK_INT >= 31) f.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
+            return f.build();
+        }
         Status s = status;
         Notification.Builder b = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)

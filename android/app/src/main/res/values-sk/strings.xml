@@ -142,4 +142,5 @@
     <string name="try_again">Skúsiť znova</string>
     <string name="file_saved">Uložené.</string>
     <string name="file_save_failed">Súbor sa nepodarilo uložiť.</string>
+    <string name="notif_route">Navigácia po trase: %1$s</string>
 </resources>

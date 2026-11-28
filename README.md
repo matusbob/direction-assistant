@@ -2,19 +2,19 @@
 An accessible walking assistant for blind and visually impaired people. It helps you walk in a straight line, navigate routes you recorded yourself, find out where you are, explore places nearby and plan walking routes along streets. It uses the compass, GPS, spatial audio, voice and vibration, and it works with VoiceOver (iPhone) and TalkBack (Android) alone. Slovak and English.
 
 ## Links
-- **Web app (iPhone and any phone), current version 51:** https://matusbob.github.io/direction-assistant/
+- **Web app (iPhone and any phone), current version 52:** https://matusbob.github.io/direction-assistant/
   - Open it in Safari over this HTTPS link and allow motion/orientation and location when asked.
   - Install it: Share → Add to Home Screen. The home-screen icon always loads the newest version.
   - The version number is at the bottom of the screen, next to the language button.
-- **Android app (APK), version 1.2, for Android 10 and newer (made for a Pixel 7 with TalkBack):** https://matusbob.github.io/direction-assistant/downloads/smerovy-asistent.apk
-  - 116,312 bytes, SHA-256 `4b07c18d408472f5e933eacb9e357ba4f20d6256d6aec4caae71530a2353c34f`.
-  - Version 1.2 has the whole web app inside it, and its straight line keeps working with the screen locked (see [Android app](#android-app-experimental)).
+- **Android app (APK), version 1.3, for Android 10 and newer (made for a Pixel 7 with TalkBack):** https://matusbob.github.io/direction-assistant/downloads/smerovy-asistent.apk
+  - 121,956 bytes, SHA-256 `97526cd14d250f4ba6f8e2acdf5baf04496e3f830b7099ebd55f9fa90c761e1c`.
+  - It has the whole web app inside it (from version 1.2), and the straight line (1.2) and route navigation (1.3) keep working with the screen locked (see [Android app](#android-app-experimental)).
   - From version 1.1 on, the app updates itself (see [Updates](#updates)). Version 1.0 has to be updated by hand once, by installing the APK from the link again.
   - How to install it: see [Installing the APK](#installing-the-apk).
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 51, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 52, https://matusbob.github.io/direction-assistant/) vie:
 
 - **Spoľahlivejší kompas pri Štart / Stop** (oprava vo verzii 47):
   - smer sa nastaví vždy z nových údajov kompasu, ako priemer viacerých, aj keď iPhone pošle prvé údaje neskôr (predtým v takom prípade smer ostal nenastavený a vybočenie sa nehlásilo); nikdy sa nepoužije smer z predchádzajúceho spustenia;
@@ -94,12 +94,12 @@ An accessible walking assistant for blind and visually impaired people. It helps
   - voliteľne aj automatický štart po otvorení
   - voliteľne vypnutie pri odchode z aplikácie a zapnutie po návrate
 
-**Aplikácia pre Android** (verzia 1.2):
+**Aplikácia pre Android** (verzia 1.3):
 
 - **má v sebe celú webovú aplikáciu** (nové vo verzii 1.2): Moja poloha, Rýchle akcie, Monitorovanie miest, Čo je blízko, hľadanie, Uložené trasy, plánovanie trás, Nastavenia, všetko ako na iPhone; novinky webu sú v nej hneď, bez novej APK
 - **rovný smer spustený v nej beží v Android aplikácii**, takže funguje aj so zamknutou obrazovkou a telefónom vo vrecku, s vibráciami; nastavenia (stupne/metre, citlivosť, hlas, zvuky, vibrácie, „Ideš dobre“, jazyk) sa berú z webovej časti
 - hlas, vibrácie, zdieľanie polohy a uloženie GPX idú cez Android aplikáciu
-- **navigácia po trase zatiaľ potrebuje zapnutú obrazovku** (aplikácia ju nechá zapnutú); so zamknutou obrazovkou bude v ďalšom kroku
+- **navigácia po trase funguje aj so zamknutou obrazovkou** (nové vo verzii 1.3): GPS a kompas jej dáva Android aplikácia, pokyny hovorí hlasom telefónu, pípa a vibruje; v upozornení na zamknutej obrazovke je stav trasy a Stop
 - tlačidlo **Android aplikácia: jednoduchá obrazovka a aktualizácie** dole pri jazyku otvorí pôvodnú jednoduchú obrazovku:
 - veľké tlačidlo **Štart / Stop**, **Nastaviť smer** a **Nastavenia**
 - vybočenie v **stupňoch** (len kompas, funguje aj vnútri) alebo v **metroch** (nové vo verzii 1.1: kompas a prejdená vzdialenosť z GPS, vonku); kým GPS nie je, vedie podľa stupňov a povie to
@@ -422,7 +422,8 @@ From version 1.1 the app looks for a new version itself (setting **Automatické 
 - **Opening the app shows the web app** from this site (`https://matusbob.github.io/direction-assistant/`) with everything it has. It keeps itself up to date like the web app; after the first start it works offline too. Without a connection the first time, the app offers **Skúsiť znova** or the simple screen.
 - **Straight line:** Start in the web app starts the guidance in the app's service, with the web app's settings (degrees or meters and their sensitivity, voice, sounds, vibrations, Doing good, language). From then on it's the Android guidance described below: it keeps going with the screen locked, says its messages with its own voice (or gives them to TalkBack with the voice off) and vibrates. The page shows its state and messages, and **Repeat last announcement** has them. Set direction and Stop work in the page and in the notification; a setting changed in the page while guiding is used at once. Opening the app again while it guides shows it running. "Stop when I leave the app or lock the phone" doesn't stop it in the Android app.
 - **Voice, vibration, sharing and files** of the web app go through the app: the phone's text-to-speech voice, its vibration, Android's share sheet for My location, and choosing where to save an exported GPX. Importing a GPX file opens the phone's file picker.
-- **Route navigation, planned routes, places nearby, search** work as in the web app, **with the screen on** (the app keeps it on during a route). Route navigation with the screen locked is the next step.
+- **Route navigation with the screen locked** (version 1.3): during the navigation of any route (your own, planned, a marked crossing), the app's service hands the GPS fixes (every second) and the compass (10 times a second, the edge closer to level: the top lying flat, the back upright in a pocket) to the web app, which guides as usual: instructions in the app's voice, beeps with the app's sound, vibrations. It keeps going with the screen locked and the phone in a pocket. The notification, also on the lock screen, shows the route's current state and **Stop**, which ends the route in the web app. Without location access the route doesn't start and it says so. With version 1.2 of the app, the web app uses its own GPS and compass and keeps the screen on instead.
+- **Planned routes, places nearby, search** work as in the web app. Recording a route and the GPS-free step counting still need the screen on.
 - **The phone's Back** closes the web app's open window, as its Back button does; on the main screen it leaves the app running in the background.
 - **Links to other sites** (maps, OpenStreetMap) open in the browser. Only the project's own pages can use the app's bridge.
 - **Android aplikácia: jednoduchá obrazovka a aktualizácie** (at the bottom, next to the language button) opens the simple screen.
@@ -480,6 +481,7 @@ Source, build and test instructions: [`android/`](android/README.md).
   - how it works with the screen off
   - vibration strength
   - **version 1.1:** meters outside (GPS distance is only as good as the GPS, a few meters either way), the GPS messages, the update from 1.1 to a later version on the phone (the installer and its questions can only be simulated here), and that the name is now read once
+  - **version 1.3:** route navigation with the screen locked: whether the web part keeps up when Android saves battery with the screen off (the design hands it every fix and compass reading so it doesn't depend on its own timers, but only the phone can show this), the lock-screen notification, Stop in it
   - **version 1.2:** the web app inside the app with TalkBack (it's Chrome's engine, so it should read as in Chrome), the straight line started from the web app with the screen locked, the app's voice and vibration for the web app, sharing, saving and opening GPX files, and the phone's Back. The bridge is tested on both sides here (the app on a simulated Android, the web app in Chromium with a stand-in for the app), but not the two together on a phone.
 
 ## Files

@@ -39,15 +39,17 @@ import org.json.JSONObject;
  * bridge to the parts of the app that keep working with the screen locked. The straight-line guidance started
  * in the web app runs in DirectionService; the web app's voice, vibration, sharing and files go through the app.
  */
-public class WebActivity extends Activity implements DirectionService.Listener {
+public class WebActivity extends Activity implements DirectionService.Listener, DirectionService.FeedListener {
     static final String HOME = "https://matusbob.github.io/direction-assistant/";
     static final String BRIDGE_NAME = "SmerovyAsistentAndroid";
-    private static final int REQ_START = 11, REQ_GEO = 12, REQ_FILE = 13, REQ_SAVE = 14;
+    private static final int REQ_START = 11, REQ_GEO = 12, REQ_FILE = 13, REQ_SAVE = 14, REQ_FEED = 15;
 
     private Prefs prefs;
     private WebView web;
     private Speaker speaker;
     private Haptics haptics;
+    private Beeper beeper;
+    private String pendingFeedTitle;
     private UpdateFlow updates;
     // The bridge answers only the project's own pages (other sites open in the browser anyway)
     private volatile boolean trusted;
@@ -72,6 +74,9 @@ public class WebActivity extends Activity implements DirectionService.Listener {
         super.onCreate(savedInstanceState);
         prefs = new Prefs(this);
         haptics = new Haptics(this);
+        beeper = new Beeper();
+        // Route navigation hands GPS and compass to this page also with the screen locked (the activity is then stopped)
+        DirectionService.setFeedListener(this);
         updates = new UpdateFlow(this, prefs, WebActivity::guiding);
         web = new WebView(this);
         web.setId(R.id.web);
@@ -190,7 +195,11 @@ public class WebActivity extends Activity implements DirectionService.Listener {
 
     @Override
     protected void onDestroy() {
+        DirectionService.clearFeedListener(this);
+        // Nothing can follow the route without the page
+        if (DirectionService.feeding()) startService(new Intent(this, DirectionService.class).setAction(DirectionService.ACTION_FEED_STOP));
         if (speaker != null) speaker.shutdown();
+        beeper.shutdown();
         haptics.cancel();
         web.destroy();
         super.onDestroy();
@@ -258,6 +267,50 @@ public class WebActivity extends Activity implements DirectionService.Listener {
         js("__androidMessage", o);
     }
 
+    // ---------- Route navigation: GPS and compass from the service to the page ----------
+
+    @Override
+    public void onFix(double lat, double lon, float accuracy, float speed, float bearing, long timeMs) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("lat", lat);
+            o.put("lon", lon);
+            o.put("acc", accuracy);
+            o.put("speed", speed >= 0 ? speed : JSONObject.NULL);
+            o.put("bearing", bearing >= 0 ? bearing : JSONObject.NULL);
+            o.put("time", timeMs);
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        js("__androidFix", o);
+    }
+
+    @Override
+    public void onHeading(float heading) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("h", Math.round(heading * 10) / 10.0);
+        } catch (JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        js("__androidHeading", o);
+    }
+
+    @Override
+    public void onFeedStopRequested() {
+        js("__androidFeedStop", new JSONObject());
+    }
+
+    void startRouteFeed(String title) {
+        if (!granted(Manifest.permission.ACCESS_FINE_LOCATION)) {
+            pendingFeedTitle = title;
+            requestPermissions(new String[] {Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_FEED);
+            return;
+        }
+        startForegroundService(new Intent(this, DirectionService.class).setAction(DirectionService.ACTION_FEED_START)
+                .putExtra(DirectionService.EXTRA_TEXT, title));
+    }
+
     // ---------- Permissions, files ----------
 
     private boolean granted(String permission) {
@@ -286,6 +339,11 @@ public class WebActivity extends Activity implements DirectionService.Listener {
         if (requestCode == REQ_START) {
             // Start either way: without notifications or location it still guides, just without those parts
             startGuidance();
+        } else if (requestCode == REQ_FEED) {
+            String title = pendingFeedTitle;
+            pendingFeedTitle = null;
+            if (granted(Manifest.permission.ACCESS_FINE_LOCATION)) startRouteFeed(title);
+            else js("__androidFeedFailed", new JSONObject());
         } else if (requestCode == REQ_GEO && geoCallback != null) {
             geoCallback.invoke(geoOrigin, granted(Manifest.permission.ACCESS_FINE_LOCATION), false);
             geoCallback = null;
@@ -459,6 +517,34 @@ public class WebActivity extends Activity implements DirectionService.Listener {
                 }
             });
             return true;
+        }
+
+        @JavascriptInterface
+        public boolean startRouteFeed(String title) {
+            if (!trusted) return false;
+            runOnUiThread(() -> WebActivity.this.startRouteFeed(title));
+            return true;
+        }
+
+        @JavascriptInterface
+        public void stopRouteFeed() {
+            if (!trusted) return;
+            runOnUiThread(() -> startService(new Intent(WebActivity.this, DirectionService.class).setAction(DirectionService.ACTION_FEED_STOP)));
+        }
+
+        /** The route's state for the notification (on the lock screen). */
+        @JavascriptInterface
+        public void routeStatus(String text) {
+            if (!trusted || text == null || !DirectionService.feeding()) return;
+            runOnUiThread(() -> startService(new Intent(WebActivity.this, DirectionService.class).setAction(DirectionService.ACTION_FEED_STATUS)
+                    .putExtra(DirectionService.EXTRA_TEXT, text)));
+        }
+
+        /** The web app's beeps with the app's sound (they keep playing with the screen locked). */
+        @JavascriptInterface
+        public void beep(float pan, float freq, int durMs, boolean triangle) {
+            if (!trusted) return;
+            beeper.beep(Math.max(-1f, Math.min(1f, pan)), Math.max(50f, Math.min(4000f, freq)), Math.max(10, Math.min(2000, durMs)), triangle);
         }
 
         @JavascriptInterface

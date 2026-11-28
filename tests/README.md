@@ -36,7 +36,8 @@ Nedbalova → Hodžovo námestie in Bratislava, in Slovak and English, each kind
 - `test_android.js` - version 51: the web app inside the Android app, with a stand-in for the app's bridge: the straight
   line started in the app's service with the web settings, its status and messages, Set direction, Stop (also from the
   notification), reopening while it guides, locking the phone, voice, vibration, GPX saving, Back, the screen kept on
-  for routes; and in a browser (no bridge) nothing changes.
+  for routes with the app 1.2; with the app 1.3 (A6) route navigation guided by the app's GPS and compass, beeps
+  through the app, Stop in the notification, location refused; and in a browser (no bridge) nothing changes.
 - `record_fixtures.sh` - records the routing answers again (`bash tests/record_fixtures.sh`).
 - `test_regression.js` - the same walks (recorded route there and back, planned route, straight-line walking with drifts)
   in the published version (`origin/main`) and in this one, in Slovak and English: announcements, speech and
