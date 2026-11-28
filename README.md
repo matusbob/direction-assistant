@@ -2,7 +2,7 @@
 An accessible walking assistant for blind and visually impaired people. It helps you walk in a straight line, navigate routes you recorded yourself, find out where you are, explore places nearby and plan walking routes along streets. It uses the compass, GPS, spatial audio, voice and vibration, and it works with VoiceOver (iPhone) and TalkBack (Android) alone. Slovak and English.
 
 ## Links
-- **Web app (iPhone and any phone), current version 52:** https://matusbob.github.io/direction-assistant/
+- **Web app (iPhone and any phone), current version 53:** https://matusbob.github.io/direction-assistant/
   - Open it in Safari over this HTTPS link and allow motion/orientation and location when asked.
   - Install it: Share → Add to Home Screen. The home-screen icon always loads the newest version.
   - The version number is at the bottom of the screen, next to the language button.
@@ -14,7 +14,7 @@ An accessible walking assistant for blind and visually impaired people. It helps
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 52, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 53, https://matusbob.github.io/direction-assistant/) vie:
 
 - **Spoľahlivejší kompas pri Štart / Stop** (oprava vo verzii 47):
   - smer sa nastaví vždy z nových údajov kompasu, ako priemer viacerých, aj keď iPhone pošle prvé údaje neskôr (predtým v takom prípade smer ostal nenastavený a vybočenie sa nehlásilo); nikdy sa nepoužije smer z predchádzajúceho spustenia;
@@ -34,6 +34,9 @@ An accessible walking assistant for blind and visually impaired people. It helps
   - Pri každom bode povie aj vzdialenosť k ďalšiemu („Vchod do parku. Teraz odbočte vľavo, potom 81 m.“) a v Pokynoch trasy je pri každom bode vzdialenosť (nové vo verzii 45).
   - **Keď odídeš z trasy**, povie to, kde je ďalší bod a ako ďaleko, a nové: ktorým smerom ideš a ktorým máš ísť („Idete na juhozápad, bod je smerom na severovýchod.“), a keď si prešiel okolo bodu, povie „Pravdepodobne ste prešli okolo bodu: …“. Kedy sa to povie, si nastavíš (automaticky alebo po 5–30 m).
   - Nové tlačidlo **Prepočítať trasu** počas navigácie: plánovanú trasu naplánuje znova od miesta, kde si; pri nahranej trase pokračuje k najbližšiemu bodu, ktorý si ešte neprešiel.
+  - **Keď odídeš z trasy, sama ju prepočíta** (nové vo verzii 53, dá sa vypnúť): keď si mimo trasy aspoň 8 sekúnd, plánovanú trasu naplánuje znova od miesta, kde si, a vlastnú trasu vedie ďalej k najbližšiemu bodu; najviac raz za 45 sekúnd.
+  - **Keď ideš inou cestou a prídeš k neskoršiemu bodu alebo do cieľa**, pokračuje odtiaľ, v cieli povie „Cieľ. Trasa dokončená.“ (nové vo verzii 53). Len potom, čo bol odchod z trasy, takže trasa, ktorá sa vracia tou istou cestou, sa neskráti.
+  - **Ťuknutie na bod v Pokynoch trasy sa najprv opýta** „Navigovať odteraz k bodu …?“ (nové vo verzii 53), aby sa cieľ nezmenil omylom dvojitým ťuknutím VoiceOveru; Zrušiť nechá navigáciu ako bola.
   - Navigácia aj späť, úprava bodov a vopred pripravené poznámky.
   - Úseky „drž rovno X metrov“, aj bez GPS (koniec potvrdíš sám, alebo odhad podľa krokov).
   - Import a export GPX.
@@ -210,6 +213,8 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
   - Without a share sheet, the link is copied to the clipboard.
 - **Route points** (only during route navigation): every point of the route with its distance from you, which one is the current target and which are passed. You can pick a different point as the target, for example if GPS skipped one.
 - **Recalculate the route** (only during route navigation), for when you got lost or the guidance goes round in circles: a planned route is planned again from where you are, of the same kind (your notes on a saved route stay in Saved routes); a recorded route goes on to its nearest point you haven't passed yet ("Going on to the nearest point of the route: Bench, 16 m, ahead to the left").
+  - **By itself** (version 53, setting, on by default): after 8 seconds off the route it does the same, at most every 45 seconds.
+  - **Another way to a later point** (version 53): once you've been off the route, reaching any later point of it (within 10 m) goes on from there, and reaching the destination ends the route as usual. Not while you're following the route, so a route that comes back the same way isn't cut short.
 - **Stop tracking:** appears while you track a place.
 
 ### Places nearby
@@ -301,7 +306,7 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - **Limits:** the route comes from the map. The map doesn't know about obstacles, road works or which crossings are safe, and GPS can be several meters off. It doesn't replace a cane, a guide dog or your own judgement.
 
 ### During any route navigation
-- **Route instructions** on the main screen list all points of the route, with the current target marked and passed ones labelled. Pressing one makes it the target. The list is redrawn only when the target changes, so a screen reader's place in it isn't disturbed. A setting turns it off.
+- **Route instructions** on the main screen list all points of the route, with the current target marked and passed ones labelled. Pressing one asks first ("Navigate from now on to ...? Cancel: the navigation goes on as before.", version 53), then makes it the target, so a VoiceOver double tap can't change it by mistake. The list is redrawn only when the target changes, so a screen reader's place in it isn't disturbed. A setting turns it off.
 - **Your marked crossings on any route** (version 50, setting, off by default): while navigating any route (planned or your own), when you get within 6 m of the start of one of your marked crossings and the route goes across it (its far end is clearly closer to where you're heading), it says "Your marked crossing. Crossing Lesná, 12 m. ..." and guides you across in its measured direction, exactly as when crossing it from Saved routes; then the route goes on. A crossing beside the route is not used. It comes before a crossing known only from the map.
 - **The intersection at a crossing** (version 50, setting, off by default): the instruction at a crossing of a planned route also says the nearest intersection (within 35 m), from the routing service's streets around it: "over a pedestrian crossing across S. H. Vajanského, at the intersection of G. Bethlena, Nábrežná and S. H. Vajanského". Filled in with the street names, one at a time.
 - **Report to the map** (version 50, Quick actions): "A pedestrian crossing is missing here", "Traffic lights are missing here", "The intersection here is missing or wrong", "Another mistake in the map". After optional details (required for "another mistake") and a confirmation, it is sent as a public note to OpenStreetMap at your position, without your name, written in Slovak and English for the mappers with the GPS accuracy. The app says the note number, or that it couldn't be sent. Volunteer mappers can then fix the map (days to weeks); then this app and others using OpenStreetMap know it.
@@ -351,6 +356,7 @@ All settings are remembered. New features are usually off by default, so nothing
 | Keď odídem z trasy, povedať aj... - say where the next point is when off the route | on |
 | Upozorniť, že sa vzďaľujem od trasy - off-route distance: automatic / 5–30 m | automatic |
 | Keď odídem z trasy, povedať aj, ktorým smerom idem... - walking direction and a missed point when off the route | on |
+| Keď odídem z trasy, sama ju prepočíta - recalculate by itself when off the route | on |
 | Počas navigácie trasy hlásiť vzdialenosť k ďalšiemu bodu - every N meters / every 5–30 seconds | every N meters |
 | Pred každou odbočkou, priechodom alebo bodom odpočítavať - countdown before each point: off / 10, 5 / 10, 3 / 15, 10, 5 / 20, 10, 5, 3 / 5, 3 / 5, 2 m and now | 10 m, 5 m and now |
 | Kedy povedať „teraz“ - at the point (as close as GPS can tell) / 1 / 2 / 3 m before | at the point |

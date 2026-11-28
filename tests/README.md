@@ -38,6 +38,9 @@ Nedbalova → Hodžovo námestie in Bratislava, in Slovak and English, each kind
   notification), reopening while it guides, locking the phone, voice, vibration, GPX saving, Back, the screen kept on
   for routes with the app 1.2; with the app 1.3 (A6) route navigation guided by the app's GPS and compass, beeps
   through the app, Stop in the notification, location refused; and in a browser (no bridge) nothing changes.
+- `test_v53.js` - version 53: off the route and at the destination (another way home), a route that comes back the
+  same way not cut short, recalculated by itself (own route, planned route; setting off and remembered), tapping a point
+  of the route list asks first.
 - `record_fixtures.sh` - records the routing answers again (`bash tests/record_fixtures.sh`).
 - `test_regression.js` - the same walks (recorded route there and back, planned route, straight-line walking with drifts)
   in the published version (`origin/main`) and in this one, in Slovak and English: announcements, speech and
