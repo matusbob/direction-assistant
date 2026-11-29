@@ -434,6 +434,22 @@ flex:none;
 <label for="pieceDistOn" style="margin:0;" id="lblPieceDistOn">In joined instructions of a planned route ("... Then turn left ..."), also say the distance of each short piece (for routes planned after turning it on)</label>
 </div>
 <div class="toggle">
+<input type="checkbox" id="nextTurnOn" checked>
+<label for="nextTurnOn" style="margin:0;" id="lblNextTurnOn">At each point of a route, also say what comes next ("..., 227 m. Then turn left onto Hradná.")</label>
+</div>
+<div class="toggle">
+<input type="checkbox" id="liveDistOn" checked>
+<label for="liveDistOn" style="margin:0;" id="lblLiveDistOn">Show the distance to the next instruction at the top and at the current point of Route instructions, updated with every GPS fix (not read out by itself)</label>
+</div>
+<div class="toggle">
+<input type="checkbox" id="alongLegOn" checked>
+<label for="alongLegOn" style="margin:0;" id="lblAlongLegOn">Guide along the route, not at an angle across the street to the point (when I'm within 8 m of the route's line)</label>
+</div>
+<div class="toggle">
+<input type="checkbox" id="routeIntroOn" checked>
+<label for="routeIntroOn" style="margin:0;" id="lblRouteIntroOn">At the start of a planned route, say its length and how long it takes</label>
+</div>
+<div class="toggle">
 <input type="checkbox" id="turnConfirmOn" checked>
 <label for="turnConfirmOn" style="margin:0;" id="lblTurnConfirmOn">Confirm when I've turned the right way ("Great, you turned right")</label>
 </div>
@@ -587,13 +603,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 56</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 57</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 56;
+const APP_VERSION = 57;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -708,6 +724,11 @@ shareRoute: "Share the route (file)", routeImportedJson: "Route imported with it
 kindTrackN: "Track {r}", customTrack: "Another track (type its number)", fromMapWord: "map",
 stPointSaved: "Point saved: {p}.",
 trainNeedPlace: "Watching the train works from a place with tracks from the map.", trainBusy: "Not during guidance or recording.",
+lblLiveDistOn: "Show the distance to the next instruction at the top and at the current point of Route instructions, updated with every GPS fix (not read out by itself)", stillDist: "{d} to this point",
+lblAlongLegOn: "Guide along the route, not at an angle across the street to the point (when I'm within 8 m of the route's line)",
+lblNextTurnOn: "At each point of a route, also say what comes next (\"..., 227 m. Then turn left onto Hradná.\")", lblRouteIntroOn: "At the start of a planned route, say its length and how long it takes",
+thenNext: "Then {x}.", andWord: "and", thenDest: "Then the destination", routeIntro: "{d}, about {min} min.", andRightAfter: "and straight after that", andAfterD: "and after {d}",
+turnAround: "Turn around and go {need}.", whereStarted: "Where the route started", destSideL: "The destination is on the left.", destSideR: "The destination is on the right.", planHere: "Plan a route here (along streets)",
 lblNavVibes: "Vibrations during route navigation (phones that can vibrate, e.g. in the Android app): before a turn left 1 pulse, right 2 pulses (short at the first countdown, longer at the next, long at \"now\"); off the route 2 long, walking the opposite way 3 long",
 otherWay: "You're going another way.", otherWayRecalc: "You're going another way, recalculating the route...",
 lblRouteNameStreets: "When I finish recording a route, find the streets I walked along and offer names from them",
@@ -968,6 +989,11 @@ shareRoute: "Zdieľať trasu (súbor)", routeImportedJson: "Trasa importovaná a
 kindTrackN: "Koľaj {r}", customTrack: "Iná koľaj (napíšte číslo)", fromMapWord: "mapa",
 stPointSaved: "Bod uložený: {p}.",
 trainNeedPlace: "Sledovanie vlaku funguje z miesta s koľajami z mapy.", trainBusy: "Nie počas vedenia alebo nahrávania.",
+lblLiveDistOn: "Vzdialenosť k ďalšiemu pokynu zobrazovať hore aj pri aktuálnom bode v Pokynoch trasy, obnovovať pri každej polohe z GPS (sama sa nečíta)", stillDist: "do tohto bodu ešte {d}",
+lblAlongLegOn: "Viesť pozdĺž trasy, nie šikmo cez ulicu k bodu (keď som do 8 m od čiary trasy)",
+lblNextTurnOn: "Pri každom bode trasy povedať aj, čo príde potom („…, 227 m. Potom odbočte vľavo na Hradnú.“)", lblRouteIntroOn: "Na začiatku plánovanej trasy povedať jej dĺžku a ako dlho potrvá",
+thenNext: "Potom {x}.", andWord: "a", thenDest: "Potom cieľ", routeIntro: "{d}, asi {min} min.", andRightAfter: "a hneď", andAfterD: "a po {d}",
+turnAround: "Otočte sa a choďte na {need}.", whereStarted: "Miesto, kde trasa začala", destSideL: "Cieľ je vľavo.", destSideR: "Cieľ je vpravo.", planHere: "Naplánovať trasu sem (po uliciach)",
 lblNavVibes: "Vibrácie pri navigácii (na telefónoch, ktoré vedia vibrovať, napr. v Android aplikácii): pred odbočkou vľavo 1-krát, vpravo 2-krát (pri prvom odpočítaní krátko, pri ďalšom dlhšie, pri „teraz“ dlho); mimo trasy 2 dlhé, opačným smerom 3 dlhé",
 otherWay: "Idete inou cestou.", otherWayRecalc: "Idete inou cestou, prepočítavam trasu...",
 lblRouteNameStreets: "Keď dokončím nahrávanie trasy, zistiť, cez ktoré ulice som išiel, a ponúknuť podľa nich názov",
@@ -1169,7 +1195,7 @@ document.getElementById('lblRecordVoiceFeedback').textContent = t('lblRecordVoic
 document.getElementById('lblTotalDist').textContent = t('lblTotalDist');
 document.getElementById('lblAutoStart').textContent = t('lblAutoStart');
 document.getElementById('lblPauseOnLeave').textContent = t('lblPauseOnLeave');
-['lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
+['lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
 document.getElementById('appVersion').textContent = t('versionWord') + ' ' + APP_VERSION + (NATIVE_VERSION ? ' · Android ' + NATIVE_VERSION : '');
 document.getElementById('lblRecWhereAmI').textContent = t('lblWhereAmI');
 document.getElementById('lblRecRepeat').textContent = t('lblRepeatLast');
@@ -1306,6 +1332,10 @@ const offRouteCourse = document.getElementById('offRouteCourse');
 const autoRecalc = document.getElementById('autoRecalc');
 const routeNameStreets = document.getElementById('routeNameStreets');
 const navVibes = document.getElementById('navVibes');
+const nextTurnOn = document.getElementById('nextTurnOn');
+const alongLegOn = document.getElementById('alongLegOn');
+const liveDistOn = document.getElementById('liveDistOn');
+const routeIntroOn = document.getElementById('routeIntroOn');
 const routeAnnounceEvery = document.getElementById('routeAnnounceEvery');
 const pointDistOn = document.getElementById('pointDistOn');
 const pieceDistOn = document.getElementById('pieceDistOn');
@@ -1398,6 +1428,20 @@ let holdingStraight = false, straightTargetHeading = null;
 let stepCount = 0, lastStepTime = -Infinity, stepEstimateActive = false, motionPermissionDenied = false;
 const STEP_MAG_THRESHOLD = 11.5;
 const STEP_REFRACTORY_MS = 300;
+let turnConfirmFrom = null;
+// "..., then 81 m and turn right." when the distance was just said; otherwise "... Then turn right."
+function withNext(msg, x, nextDist){
+const td = nextDist !== null && nextDist !== undefined ? t('thenDist').replace('{d}', formatDist(nextDist)) + '.' : null;
+if(td && msg.endsWith(td)) return msg.slice(0, -1) + ' ' + t('andWord') + ' ' + x + '.';
+return msg + ' ' + t('thenNext').replace('{x}', x);
+}
+// "You turned the right way": the compass points the new way AND you've come 5 m closer to the next point
+function turnWalked(){
+if(!turnConfirmFrom || !activeRoute) return true;
+const nx = activeRoute.waypoints[routeIndex];
+if(!nx || lastFix === null) return false;
+return haversineMeters(lastFix.lat, lastFix.lon, nx.lat, nx.lon) <= turnConfirmFrom.d - 5;
+}
 let lastRouteAnnounceDist = null, awaitingTurnConfirm = null, lastDistToTarget = null, offRouteStreak = 0, offRouteFlag = false;
 // Since when you're off the route (for recalculating it by itself), and when that was last done
 let offRouteSince = 0, lastAutoRecalc = -Infinity;
@@ -1809,7 +1853,7 @@ announceEvent(t('crossAlignedNow'));
 if(voiceMode.value !== 'off') speak(t('crossAlignedNow'));
 }
 }
-if(awaitingTurnConfirm && Math.abs(diff) < parseFloat(thresholdDeg.value)){
+if(awaitingTurnConfirm && Math.abs(diff) < parseFloat(thresholdDeg.value) && turnWalked()){
 const confirmMsg = awaitingTurnConfirm === 'right' ? t('turnConfirmedRight') : t('turnConfirmedLeft');
 if(turnConfirmOn.checked){
 announceEvent(confirmMsg);
@@ -2346,7 +2390,10 @@ const wpText = annWp ? (annWp.instruction ? annWp.instruction.replace(/\.$/, '')
 if(offRouteCourse.checked && annWp && closestToAnn !== null && closestToAnn <= 25) txt += t('missedPoint').replace('{p}', wpText).replace('{dir}', describeDirection(currentBearing, lastHeading)).replace('{d}', formatDist(dist));
 else txt += t('offRouteAway').replace('{dir}', describeDirection(currentBearing, lastHeading)).replace('{d}', formatDist(dist));
 const course = offRouteCourse.checked ? walkingCourse() : null;
-if(course !== null) txt += ' ' + t('walkingNeed').replace('{now}', directionWord(course).toLowerCase()).replace('{need}', directionWord(currentBearing).toLowerCase());
+if(course !== null){
+txt += ' ' + t('walkingNeed').replace('{now}', directionWord(course).toLowerCase()).replace('{need}', directionWord(currentBearing).toLowerCase());
+if(Math.abs(angleDiff(course, currentBearing)) >= 135) txt += ' ' + t('turnAround').replace('{need}', directionWord(currentBearing).toLowerCase());
+}
 return txt;
 }
 // How far it is from point i of a route to the next point that is said (way points of a planned route are skipped)
@@ -2388,6 +2435,30 @@ if(haversineMeters(routeTrail[k].lat, routeTrail[k].lon, lat, lon) >= 15) return
 }
 return false;
 }
+// The direction of the stretch a -> b when you're beside it (within 8 m of its line, not past its end)
+function alongLegBearing(a, b, lat, lon){
+const k = Math.cos(a.lat * Math.PI / 180) * 111320;
+const bx = (b.lon - a.lon) * k, by = (b.lat - a.lat) * 111320;
+const px = (lon - a.lon) * k, py = (lat - a.lat) * 111320;
+const L = Math.hypot(bx, by);
+if(L < 10) return null;
+const along = (px * bx + py * by) / L, across = (px * by - py * bx) / L;
+// Close to the point the point itself counts (the turn comes there)
+if(along < -5 || along > L - 4 || Math.abs(across) > 8) return null;
+return bearingDegrees(a.lat, a.lon, b.lat, b.lon);
+}
+// (setting) The distance to the next instruction on screen, updated with every fix: at the top ("48 m, Turn right
+// onto Lesná") and at the current point of Route instructions ("..., 48 m to go"). Not read out by itself: the top
+// is not a live region, and the point keeps its place for VoiceOver.
+function showLiveDist(i, d){
+const wpA = activeRoute.waypoints[i];
+if(!wpA) return;
+const m = Math.round(d);
+const what = (wpA.instruction || (wpA.dest ? wpA.label : turnPhrase(activeRouteTurns[i]))).replace(/\.$/, '');
+statusSub.textContent = m + ' m, ' + what;
+const b = navStepsList.querySelector('[aria-current="step"]');
+if(b && b.dataset.base) b.textContent = b.dataset.base + ', ' + t('stillDist').replace('{d}', formatDist(m));
+}
 function updateRouteBearing(lat, lon){
 if(!activeRoute || routeIndex >= activeRoute.waypoints.length) return;
 // Crossing your own marked crossing: holding its direction does it all (and says when you're across)
@@ -2406,11 +2477,15 @@ return;
 }
 }
 currentBearing = bearingDegrees(lat, lon, wp.lat, wp.lon);
+// (setting) Near the route's line, the direction is the route's own: a map line often runs along the middle of
+// the street, and heading straight at its point would lead at an angle across the street
+if(alongLegOn.checked && routeIndex > 0){ const lb = alongLegBearing(activeRoute.waypoints[routeIndex - 1], wp, lat, lon); if(lb !== null) currentBearing = lb; }
 const talk = voiceMode.value !== 'off';
 const announceInterval = parseInt(distRange.value, 10) || 10;
 // What to count down to: the next point that has something to say (skipping silent way points)
 let annIndex = routeIndex, annDist = dist;
 while(activeRoute.waypoints[annIndex].via && annIndex + 1 < activeRoute.waypoints.length){ annDist += activeRouteLegDistances[annIndex]; annIndex++; }
+if(liveDistOn.checked) showLiveDist(annIndex, annDist);
 const annWp = activeRoute.waypoints[annIndex];
 // Close to a point while counting down to it, nothing else is said, so "5 m" and "now" come on time
 const approachNear = approachCues.value !== 'off' && annDist <= Math.max.apply(null, approachCues.value.split(',').map(Number)) + 2;
@@ -2529,6 +2604,8 @@ let msg;
 if(turnType === 'right'){ msg = t('turnRightNow'); awaitingTurnConfirm = 'right'; }
 else if(turnType === 'left'){ msg = t('turnLeftNow'); awaitingTurnConfirm = 'left'; }
 else { msg = t('continueStraight'); awaitingTurnConfirm = null; }
+// (confirmed only once you've walked a few meters towards the next point, not when you just turn on the spot)
+turnConfirmFrom = { d: haversineMeters(lat, lon, next.lat, next.lon) };
 
 const nextDist = pointDistOn.checked ? distToNextPoint(activeRoute.waypoints, nextIndex - 1) : null;
 let arriveMsg = wp.label + ". " + (nextDist !== null ? msg.replace(/\.$/, '') + ', ' + t('thenDist').replace('{d}', formatDist(nextDist)) + '.' : msg);
@@ -2547,8 +2624,23 @@ if(nextIndex === 1 && startAlignOn.checked){ const st = startTurnText(); if(st) 
 else if(nextIndex === 1 && lastHeading !== null && dirStyle.value !== 'compass') arriveMsg += ' ' + t('thatIs').replace('{dir}', describeDirection(currentBearing, lastHeading));
 // ...and which side the destination will be on, when the map knows
 const endWp = activeRoute.waypoints[activeRoute.waypoints.length - 1];
-if(nextIndex === 1 && endWp.arrival) arriveMsg += ' ' + t('destAtEnd').replace('{s}', endWp.arrival);
+if(nextIndex === 1 && endWp.arrival && !(routeIntroOn.checked && activeRoute.meters)) arriveMsg += ' ' + t('destAtEnd').replace('{s}', endWp.arrival);
 if(approach && nextIndex > 1) arriveMsg = t('nowWord') + ' ' + arriveMsg;
+}
+// What comes after this stretch (setting): the next point's instruction or turn, or the destination
+if(nextTurnOn.checked){
+const wpsN = activeRoute.waypoints;
+let k = nextIndex;
+while(k < wpsN.length - 1 && wpsN[k].via) k++;
+const nx = wpsN[k];
+if(nx && k === wpsN.length - 1){ if(!(nextIndex === 1 && nx.arrival && wp.instruction)) arriveMsg = withNext(arriveMsg, nx.arrival ? nx.arrival.replace(/\.$/, '').replace(/^\S/, (c) => c.toLowerCase()) : t('thenDest'), nextDist); }
+else if(nx && nx.instruction) arriveMsg = withNext(arriveMsg, nx.instruction.split(', ')[0].split('. ' + t('thenWord') + ' ')[0].replace(/\.$/, '').replace(/^\S/, (c) => c.toLowerCase()), nextDist);
+else if(nx && (activeRouteTurns[k] === 'left' || activeRouteTurns[k] === 'right')) arriveMsg = withNext(arriveMsg, turnPhrase(activeRouteTurns[k]).replace(/\.$/, '').toLowerCase(), nextDist);
+}
+// The length and time of a planned route, at its start (setting)
+if(nextIndex === 1 && routeIntroOn.checked && activeRoute.meters){
+const endI = activeRoute.waypoints[activeRoute.waypoints.length - 1];
+arriveMsg = t('routeIntro').replace('{d}', formatDist(activeRoute.meters)).replace('{min}', activeRoute.minutes || Math.max(1, Math.round(activeRoute.meters / 75))) + (endI.arrival ? ' ' + t('destAtEnd').replace('{s}', endI.arrival) : '') + ' ' + arriveMsg;
 }
 if(wp.crossHead !== undefined && crossStraightOn.checked && !crossHold) arriveMsg += ' ' + startCrossHold({ heading: wp.crossHead, length: wp.crossLen, start: wp.crossStart, end: wp.crossEnd }, 'planned');
 announceEvent(arriveMsg);
@@ -3031,6 +3123,13 @@ const OVERPASS_URLS = ['https://overpass-api.de/api/interpreter', 'https://overp
 let overpassFirst = 0;
 // Public map servers are often busy. Ask the one that answered last time; if it hasn't answered in 3.5 s (or it
 // fails), ask the next one as well, and take whichever answers first.
+// When every map server is busy: once more after a few seconds
+async function overpassRetry(q, ms){
+const first = await overpassQuery(q, ms);
+if(first) return first;
+await new Promise((r) => setTimeout(r, 4000));
+return overpassQuery(q, ms);
+}
 function overpassQuery(q, ms){
 return new Promise((resolve) => {
 const n = OVERPASS_URLS.length, timers = [];
@@ -4371,10 +4470,10 @@ const begin = Math.min(man[i].begin_shape_index, shape.length - 1);
 let instr = man[i].instruction, turn = turnFromManeuver(man[i].type), j = i;
 // A stretch of only a few meters can't be told apart by GPS: say it together with the next instruction
 while(man[j].length * 1000 < 15 && j + 1 < man.length - 1){
-// (setting) the length of the short piece before "Then ..."
-if(pieceDistOn.checked) instr = instr.replace(/\.$/, '') + ', ' + formatDist(man[j].length * 1000) + '.';
+// One instruction: "Turn left and straight after that turn right onto X" (setting: "and after 4 m")
+const shortM = man[j].length * 1000;
 j++;
-instr += ' ' + t('thenWord') + ' ' + man[j].instruction.charAt(0).toLowerCase() + man[j].instruction.slice(1);
+instr = instr.replace(/\.$/, '') + ' ' + (pieceDistOn.checked ? t('andAfterD').replace('{d}', formatDist(shortM)) : t('andRightAfter')) + ' ' + man[j].instruction.charAt(0).toLowerCase() + man[j].instruction.slice(1);
 if(turn === 'straight') turn = turnFromManeuver(man[j].type);
 }
 const end = Math.min(man[j].end_shape_index, shape.length - 1);
@@ -4576,13 +4675,19 @@ else if(route.signals === null && kind === 'planFewestSignals') txt += ', ' + t(
 if(typeof route.stairs === 'number' && (route.stairs || kind === 'planNoSteps')) txt += ', ' + (route.stairs ? t('planStairs').replace('{n}', route.stairs) : t('planNoStairs'));
 return txt;
 }
+// The shortest kind of route comes first; the others keep their usual order
+function shortestFirst(vs){
+let best = -1;
+vs.forEach((v, i) => { if(v.route && (best < 0 || v.route.meters < vs[best].route.meters)) best = i; });
+return best <= 0 ? vs.slice() : [vs[best]].concat(vs.filter((v, i) => i !== best));
+}
 function openPlan(pl){
 const st = { msg: t('planLoading'), variants: [], busy: true };
 const sheet = {
 title: () => t('planTitle').replace('{name}', pl.name), trigger: null,
 render(body){
 body.appendChild(sheetEl('p', 'sheet-text', st.msg)).id = 'planMsg';
-if(st.variants.some((v) => v.route)) st.variants.forEach((v) => {
+if(st.variants.some((v) => v.route)) shortestFirst(st.variants).forEach((v) => {
 if(!v.route){ body.appendChild(sheetEl('p', 'sheet-text', t(v.label) + ': ' + t(v.reason || 'planVariantFailed') + '.')).dataset.variant = v.label; return; }
 sheetButton(body, t(v.label) + ': ' + (v.same ? t('planSameAs').replace('{v}', t(v.same)) + ', ' : '') + planSummary(v.route, v.label), () => openPlanVariant(v)).dataset.variant = v.label;
 });
@@ -4599,7 +4704,7 @@ else {
 const lat = pos.coords.latitude, lon = pos.coords.longitude;
 st.variants = await planAllKinds(lat, lon, pl);
 if(!st.variants.some((v) => v.route)) st.msg = t('planError');
-else st.msg = st.variants.map((v) => t(v.label) + ': ' + (!v.route ? t(v.reason || 'planVariantFailed') : (v.same ? t('planSameAs').replace('{v}', t(v.same)) + ', ' : '') + planSummary(v.route, v.label)) + '.').join(' ');
+else st.msg = shortestFirst(st.variants).map((v) => t(v.label) + ': ' + (!v.route ? t(v.reason || 'planVariantFailed') : (v.same ? t('planSameAs').replace('{v}', t(v.same)) + ', ' : '') + planSummary(v.route, v.label)) + '.').join(' ');
 }
 st.busy = false;
 if(topSheet() === sheet) renderSheet();
@@ -4667,7 +4772,7 @@ const first = seen[r.sig];
 if(first){ out.push({ label: k[0], route: first.route, same: first.label, of: first }); continue; }
 const route = await build(r);
 const v = { label: k[0], route: route };
-if(route) route.plan = { lat: pl.lat, lon: pl.lon, name: pl.name, kind: k[0] };
+if(route){ route.plan = { lat: pl.lat, lon: pl.lon, name: pl.name, kind: k[0] }; route.origin = { lat: lat, lon: lon }; }
 out.push(v);
 if(route) seen[r.sig] = v;
 }
@@ -4838,7 +4943,7 @@ const dNext = distToNextPoint(wps, i);
 const b = sheetEl('button', 'sheet-btn' + (i === cur ? ' primary' : ''), n + '. ' + (wp.instruction ? wp.instruction.replace(/\.$/, '') : wp.label) + (dNext !== null ? ', ' + formatDist(dNext) : '') + (wp.note ? ', ' + t('noteWord') + ': ' + wp.note : '') + (i === cur ? ', ' + t('pointCurrent') : i < cur ? ', ' + t('pointPassed') : ''));
 b.type = 'button';
 b.dataset.i = i;
-if(i === cur) b.setAttribute('aria-current', 'step');
+if(i === cur){ b.setAttribute('aria-current', 'step'); b.dataset.base = b.textContent; }
 b.addEventListener('click', () => {
 if(i === navStepsShown) return;
 // A tap (with VoiceOver: a double tap) could change the target by mistake; ask first
@@ -5140,6 +5245,10 @@ offRouteCourse: offRouteCourse.checked,
 autoRecalc: autoRecalc.checked,
 routeNameStreets: routeNameStreets.checked,
 navVibes: navVibes.checked,
+nextTurnOn: nextTurnOn.checked,
+alongLegOn: alongLegOn.checked,
+liveDistOn: liveDistOn.checked,
+routeIntroOn: routeIntroOn.checked,
 routeAnnounceEvery: routeAnnounceEvery.value,
 pointDistOn: pointDistOn.checked,
 pieceDistOn: pieceDistOn.checked,
@@ -5202,6 +5311,10 @@ if(typeof s.offRouteCourse === 'boolean') offRouteCourse.checked = s.offRouteCou
 if(typeof s.autoRecalc === 'boolean') autoRecalc.checked = s.autoRecalc;
 if(typeof s.routeNameStreets === 'boolean') routeNameStreets.checked = s.routeNameStreets;
 if(typeof s.navVibes === 'boolean') navVibes.checked = s.navVibes;
+if(typeof s.nextTurnOn === 'boolean') nextTurnOn.checked = s.nextTurnOn;
+if(typeof s.alongLegOn === 'boolean') alongLegOn.checked = s.alongLegOn;
+if(typeof s.liveDistOn === 'boolean') liveDistOn.checked = s.liveDistOn;
+if(typeof s.routeIntroOn === 'boolean') routeIntroOn.checked = s.routeIntroOn;
 if(s.routeAnnounceEvery && Array.from(routeAnnounceEvery.options).some((o) => o.value === s.routeAnnounceEvery)) routeAnnounceEvery.value = s.routeAnnounceEvery;
 if(typeof s.pointDistOn === 'boolean') pointDistOn.checked = s.pointDistOn;
 if(typeof s.pieceDistOn === 'boolean') pieceDistOn.checked = s.pieceDistOn;
@@ -5316,8 +5429,14 @@ else getPosition().then((p) => { if(topSheet() === sheet) renderSheet(); lookNea
 // Railway stations and halts of the map within 1 km, nearest first: [{name, lat, lon, d}]
 async function mapStationsNear(lat, lon){
 const q = '[out:json][timeout:15];node(around:1000,' + lat.toFixed(6) + ',' + lon.toFixed(6) + ')["railway"~"^(station|halt)$"]["name"];out;';
-const els = await overpassQuery(q, 12000);
-if(!els) return null;
+const els = await overpassRetry(q, 12000);
+if(!els){
+// The map servers are busy: the address service knows stations too
+const b = [lon - 0.0135, lat + 0.009, lon + 0.0135, lat - 0.009].map((x) => x.toFixed(5)).join(',');
+const nom = await fetchJson('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&bounded=1&viewbox=' + b + '&accept-language=' + lang + '&q=' + encodeURIComponent('železničná stanica'), 10000);
+if(!Array.isArray(nom)) return null;
+return nom.filter((j) => j.category === 'railway' && /^(station|halt)$/.test(j.type) && j.name).map((j) => ({ name: j.name, lat: parseFloat(j.lat), lon: parseFloat(j.lon), d: haversineMeters(lat, lon, parseFloat(j.lat), parseFloat(j.lon)) })).filter((x) => x.d <= 1000).sort((a, b) => a.d - b.d);
+}
 return els.filter((e) => e.tags && e.tags.name).map((e) => ({ name: e.tags.name, lat: e.lat, lon: e.lon, d: haversineMeters(lat, lon, e.lat, e.lon) })).sort((a, b) => a.d - b.d);
 }
 function createStation(st){
@@ -5560,7 +5679,7 @@ if(!pl0) return;
 sayEvent(t('stMapWorking'));
 const a = '(around:600,' + pl0.lat.toFixed(6) + ',' + pl0.lon.toFixed(6) + ')';
 const q = '[out:json][timeout:25];(way' + a + '["railway"="rail"]["railway:track_ref"];way' + a + '["railway"="platform"];way' + a + '["public_transport"="platform"]["train"="yes"];way' + a + '["highway"="steps"];node' + a + '["highway"="elevator"];way' + a + '["building"="train_station"];way' + a + '["railway"="station"]["building"];)->.all;.all out geom tags;way.all["building"]->.b;node(w.b)["entrance"];out;';
-const els = await overpassQuery(q, 20000);
+const els = await overpassRetry(q, 20000);
 const pl = placeById(id);
 if(!pl) return;
 if(!els){ sayEvent(t('stMapFail')); return; }
@@ -5842,7 +5961,7 @@ if(!ok) sayEvent(t('shGetFail'));
 document.getElementById('sharedRoutesBtn').addEventListener('click', () => { closeRoutesOverlay(); openShared(routesBtn); });
 
 
-[offRouteCourse, autoRecalc, routeNameStreets, navVibes, routeAnnounceEvery, pointDistOn, turnConfirmOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
+[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
 recalcBtn.addEventListener('click', recalcRoute);
 distRange.addEventListener('change', saveSettings);
 stepLength.addEventListener('change', saveSettings);
@@ -6136,6 +6255,22 @@ return wp.instruction.replace(/\.$/, '') + (wp.note ? ', ' + t('noteWord') + ': 
 }
 // The way back along a route. Your own points keep their names; a planned route's instructions only make
 // sense in their direction, so on the way back its turns are worked out again (your notes are kept)
+// A planned route starts on the nearest path, often 15-20 m from where you stood (your door). Going back, the
+// route then ends where you stood, or at your saved point there, and says which side it is on.
+function withOrigin(rev, r){
+if(!r || !r.origin || rev.length < 2) return rev;
+const saved = loadRoutes().filter((x) => x.waypoints && x.waypoints.length === 1 && x.type !== 'crossing').map((x) => ({ x: x, d: haversineMeters(r.origin.lat, r.origin.lon, x.waypoints[0].lat, x.waypoints[0].lon) })).filter((x) => x.d <= 30).sort((a, b) => a.d - b.d)[0];
+const goal = saved ? { lat: saved.x.waypoints[0].lat, lon: saved.x.waypoints[0].lon, label: saved.x.waypoints[0].label || saved.x.name } : { lat: r.origin.lat, lon: r.origin.lon, label: t('whereStarted') };
+const end = rev[rev.length - 1], before = rev[rev.length - 2];
+const off = haversineMeters(end.lat, end.lon, goal.lat, goal.lon);
+if(off < 6 || off > 40) return rev;
+const side = angleDiff(bearingDegrees(end.lat, end.lon, goal.lat, goal.lon), bearingDegrees(before.lat, before.lon, end.lat, end.lon));
+const out = rev.slice();
+// The end of the path: a silent point now; the place itself is the destination
+out[out.length - 1] = Object.assign({}, end, { via: true, turn: 'straight', label: t('viaWord') });
+out.push({ lat: goal.lat, lon: goal.lon, label: goal.label, dest: true, arrival: Math.abs(side) < 20 ? '' : t(side > 0 ? 'destSideR' : 'destSideL') });
+return out;
+}
 function reversedWaypoints(wps){
 const rev = wps.slice().reverse();
 if(!wps.some((w) => w.instruction)) return rev;
@@ -6289,7 +6424,7 @@ backBtn.textContent = '⇄ ' + (r.type === 'crossing' ? t('crossBack') : t('navi
 backBtn.addEventListener('click', () => {
 routesOverlay.hidden = true;
 if(r.type === 'crossing' && r.crossing){ startCrossing(r, true); return; }
-startRouteNav({ id: r.id, name: r.name, waypoints: reversedWaypoints(r.waypoints) });
+startRouteNav({ id: r.id, name: r.name, meters: r.meters, minutes: r.minutes, waypoints: withOrigin(reversedWaypoints(r.waypoints), r) });
 });
 
 const editBtn = document.createElement('button');
@@ -6299,6 +6434,13 @@ editBtn.addEventListener('click', () => { openEditRoute(r.id); });
 
 row2.appendChild(backBtn);
 row2.appendChild(editBtn);
+if(r.waypoints.length === 1 && r.type !== 'crossing'){
+const planBtn = document.createElement('button');
+planBtn.type = 'button'; planBtn.className = 'menubtn'; planBtn.style.flex = '1';
+planBtn.textContent = t('planHere');
+planBtn.addEventListener('click', () => { closeRoutesOverlay(); openPlan({ name: r.name, lat: r.waypoints[0].lat, lon: r.waypoints[0].lon }); });
+row2.appendChild(planBtn);
+}
 
 const row3 = document.createElement('div');
 row3.style.cssText = 'display:flex; gap:8px;';

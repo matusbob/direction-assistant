@@ -1,5 +1,6 @@
 // Map services replaced by real answers recorded with tests/record_fixtures.sh:
-// nz = Lesná 6 -> G. Bethlena 30 (Nové Zámky), ba = Nedbalova -> Hodžovo námestie (Bratislava)
+// nz = Lesná 6 -> G. Bethlena 30 (Nové Zámky), ba = Nedbalova -> Hodžovo námestie (Bratislava),
+// cer = Čerešňová 11 -> Lesná 6 (Nové Zámky, Slovak only)
 const fs = require('fs');
 const path = require('path');
 const FX = path.join(__dirname, 'fixtures');
@@ -41,7 +42,8 @@ async function install(page, mode = {}) {
     const kind = ped.walkway_factor ? 'named' : ped.shortest ? 'shortest' : ped.step_penalty ? 'nosteps' : 'default';
     log.route.push(kind + (req.alternates ? '+alt' : ''));
     if (mode.routeFail && mode.routeFail.includes(kind)) return r.abort();
-    const place = req.locations[0].lat < 48.05 ? 'nz' : 'ba';
+    // mode.place: another recorded walk (cer = Čerešňová 11 -> Lesná 6, Nové Zámky)
+    const place = mode.place || (req.locations[0].lat < 48.05 ? 'nz' : 'ba');
     const d = JSON.parse(read(place + '_route_' + kind + '_' + req.directions_options.language + '.json'));
     if (!req.alternates) delete d.alternates;
     return json(r, JSON.stringify(d));

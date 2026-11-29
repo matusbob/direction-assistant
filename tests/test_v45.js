@@ -30,7 +30,7 @@ const at = (p, north, east) => ({ lat: p.lat + north * M_LAT, lon: p.lon + east 
       sessionStorage.setItem('__seeded', '1');
       localStorage.setItem(a.sk, JSON.stringify(Object.assign({ lang: 'sk' }, a.settings)));
       if (a.routes) localStorage.setItem(a.rk, JSON.stringify(a.routes));
-    }, { sk: SETTINGS_KEY, rk: ROUTES_KEY, settings: Object.assign({ fastGps: true, approachCues: 'off', startAlignOn: false }, opts.settings || {}), routes: opts.routes || null });
+    }, { sk: SETTINGS_KEY, rk: ROUTES_KEY, settings: Object.assign({ fastGps: true, approachCues: 'off', startAlignOn: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false }, opts.settings || {}), routes: opts.routes || null });
     const log = await install(page, mode);
     await page.goto(APP);
     await face(page, opts.heading === undefined ? 45 : opts.heading);
@@ -55,14 +55,20 @@ const at = (p, north, east) => ({ lat: p.lat + north * M_LAT, lon: p.lon + east 
     await page.click('#actPlanBtn');
     await page.waitForFunction(() => { const e = document.getElementById('planMsg'); return e && !/Plánujem|Planning/.test(e.textContent); }, null, { timeout: 60000 });
   }
+  // The shortest kind is listed first (v57); the checks below look at the kinds in their usual order
+  const ORDER = ['planNamed', 'planRecommended', 'planShortest', 'planNoSteps', 'planFewestSignals', 'planFewestTurns'];
+  const usual = (v) => v.slice().sort((a, b) => ORDER.indexOf(a.split(' | ')[0]) - ORDER.indexOf(b.split(' | ')[0]));
   const variants = (page) => page.$$eval('#sheetBody [data-variant]', (els) => els.map((e) => e.dataset.variant + ' | ' + e.textContent));
   const startRecorded = async (page) => { await page.click('#routesBtn'); await page.click('#routeList .picker-item >> nth=0'); await page.waitForTimeout(300); };
 
   // ===== P1: Bratislava, a walk with traffic lights, a gate and bollards
   if (run('P1')) { const { ctx, page, log, errs } = await open({}, { geo: NEDBALOVA });
     await openPlan(page, 'Hodžovo námestie', '/Hodžovo/');
-    const v = await variants(page);
-    console.log('   ' + v.join('\n   '));
+    const v0 = await variants(page);
+    console.log('   ' + v0.join('\n   '));
+    const len = (x) => { const m = x.match(/: (?:rovnaká trasa ako [^,]+, )?([\d,]+) (k?m)/); return m ? parseFloat(m[1].replace(',', '.')) * (m[2] === 'km' ? 1000 : 1) : 1e9; };
+    check('P1: the shortest is listed first', v0.every((x) => len(v0[0]) <= len(x)), v0.map(len));
+    const v = usual(v0);
     check('P1: six kinds listed', v.length === 6 && v[3].startsWith('planNoSteps | Bez schodov: ') && v[4].startsWith('planFewestSignals | Najmenej semaforov: ') && v[5].startsWith('planFewestTurns | Najmenej odbočiek: '), v);
     check('P1: the summaries say how many traffic lights', v.filter((x) => /semaforov: \d/.test(x)).length >= 3, v);
     check('P1: Bez schodov says there are none', /, bez schodov$/.test(v[3]), v[3]);
@@ -84,7 +90,7 @@ const at = (p, north, east) => ({ lat: p.lat + north * M_LAT, lon: p.lon + east 
 
   if (run('P1b')) { const { ctx, page, errs } = await open({ traceNoNodes: true }, { geo: NEDBALOVA });
     await openPlan(page, 'Hodžovo námestie', '/Hodžovo/');
-    const v = await variants(page);
+    const v = usual(await variants(page));
     check('P1b: the router says nothing about lights: Najmenej semaforov says it cannot tell', v[4] === 'planFewestSignals | Najmenej semaforov: nedá sa zistiť, mapa nehlási, kde sú semafory.', v[4]);
     check('P1b: and the other kinds have no traffic light counts', !v.some((x) => /semafor/.test(x) && !/Najmenej semaforov/.test(x)), v);
     check('P1b: no page errors', errs.length === 0, errs);
@@ -115,7 +121,7 @@ const at = (p, north, east) => ({ lat: p.lat + north * M_LAT, lon: p.lon + east 
     await walk(page, ctx, [recorded.waypoints[0]].concat(line(recorded.waypoints[0], at(recorded.waypoints[0], -25, -25), 6)));
     const ev = await events(page);
     const off = ev.find((e) => /^Nie ste na trase\./.test(e));
-    check('P3: wrong way: says it, where the point is, and that you walk south-west while the point is north-east', /^Nie ste na trase\. Vzďaľujete sa od ďalšieho bodu, pravdepodobne idete nesprávnym smerom\. Je .*, \d+ m\. Idete na juhozápad, bod je smerom na severovýchod\.$/.test(off || ''), off || ev.slice(-4));
+    check('P3: wrong way: says it, where the point is, and that you walk south-west while the point is north-east', /^Nie ste na trase\. Vzďaľujete sa od ďalšieho bodu, pravdepodobne idete nesprávnym smerom\. Je .*, \d+ m\. Idete na juhozápad, bod je smerom na severovýchod\. Otočte sa a choďte na severovýchod\.$/.test(off || ''), off || ev.slice(-4));
     check('P3: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
@@ -127,7 +133,7 @@ const at = (p, north, east) => ({ lat: p.lat + north * M_LAT, lon: p.lon + east 
     await walk(page, ctx, [s].concat(line(side(s), side(at(vchod, 45, 34)), 7)));
     const ev = await events(page);
     const off = ev.find((e) => /^Nie ste na trase\./.test(e));
-    check('P3b: walked past a point: says so, with the point and where it is now', /^Nie ste na trase\. Pravdepodobne ste prešli okolo bodu: Vchod do parku\. Je .*, \d+ m\. Idete na severovýchod, bod je smerom na (juh|juhozápad|západ|juhovýchod)\.$/.test(off || ''), off || ev.slice(-5));
+    check('P3b: walked past a point: says so, with the point and where it is now', /^Nie ste na trase\. Pravdepodobne ste prešli okolo bodu: Vchod do parku\. Je .*, \d+ m\. Idete na severovýchod, bod je smerom na (juh|juhozápad|západ|juhovýchod)\.( Otočte sa a choďte na (juh|juhozápad|západ|juhovýchod)\.)?$/.test(off || ''), off || ev.slice(-5));
     check('P3b: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 

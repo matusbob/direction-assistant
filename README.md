@@ -2,7 +2,7 @@
 An accessible walking assistant for blind and visually impaired people. It helps you walk in a straight line, navigate routes you recorded yourself, find out where you are, explore places nearby and plan walking routes along streets. It uses the compass, GPS, spatial audio, voice and vibration, and it works with VoiceOver (iPhone) and TalkBack (Android) alone. Slovak and English.
 
 ## Links
-- **Web app (iPhone and any phone), current version 56:** https://matusbob.github.io/direction-assistant/
+- **Web app (iPhone and any phone), current version 57:** https://matusbob.github.io/direction-assistant/
   - Open it in Safari over this HTTPS link and allow motion/orientation and location when asked.
   - Install it: Share → Add to Home Screen. The home-screen icon always loads the newest version.
   - The version number is at the bottom of the screen, next to the language button.
@@ -14,7 +14,20 @@ An accessible walking assistant for blind and visually impaired people. It helps
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 56, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 57, https://matusbob.github.io/direction-assistant/) vie:
+
+- **Opravy navigácie po trase podľa skúšky Čerešňová 11 → Lesná 6** (nové vo verzii 57):
+  - krátke uhnutie je jeden pokyn: „Odbočte vľavo a hneď odbočte vpravo na Čerešňová, 227 m.“ (s nastavením vzdialenosti kúskov „… a po 4 m odbočte vpravo …“) namiesto dvoch pokynov za sebou;
+  - pri každom bode povie aj, čo príde potom: „Odbočte vpravo na chodník, 38 m. Potom odbočte vľavo na Hradná.“, na vlastnej trase „Teraz odbočte vľavo, potom 81 m a odbočte vpravo.“ (dá sa vypnúť);
+  - na začiatku plánovanej trasy najprv dĺžka, čas a strana cieľa: „452 m, asi 5 min. Na konci: Váš cieľ je vľavo. Choďte na sever, 21 m.“ (dá sa vypnúť);
+  - keď ideš opačným smerom: „Idete na juh, bod je smerom na sever. Otočte sa a choďte na sever.“;
+  - „Výborne, odbočili ste vpravo“ zaznie, až keď v novom smere naozaj prejdeš aspoň 5 m k ďalšiemu bodu, nie keď sa len otočíš na kraji chodníka;
+  - **trasa naspäť** pri uloženej plánovanej trase dovedie až na miesto, kde si stál pri plánovaní (napríklad pred dom, nie ku garážam na najbližšom chodníku), alebo k tvojmu uloženému bodu do 30 m od neho (napríklad „Domov“), a povie, či je vľavo alebo vpravo;
+  - pri plánovaní je **najkratšia trasa vždy prvá**, ostatné v obvyklom poradí;
+  - pri uloženom bode (napríklad „Domov“) tlačidlo **Naplánovať trasu sem (po uliciach)**;
+  - **vzdialenosť k ďalšiemu pokynu sa na obrazovke obnovuje pri každej polohe z GPS** (dá sa vypnúť): hore „48 m, Odbočte vpravo na Lesná“, a pri aktuálnom bode v Pokynoch trasy „…, aktuálny cieľ, do tohto bodu ešte 48 m“; sama sa nečíta, prečítaš si ju, keď chceš. Ako často sa mení, závisí od GPS: so zapnutými „Rýchlejšími aktualizáciami polohy“ zhruba každú sekundu (pri chôdzi asi každý 1–2 m), inak asi každé 3 s;
+  - **Stanice z mapy, keď je mapová služba vyťažená:** hľadanie stanice pri tebe aj „Doplniť z mapy“ to po pár sekundách skúsia ešte raz, a stanicu pri tebe nájde v takom prípade aj cez adresnú službu;
+  - **vedie pozdĺž trasy, nie šikmo cez ulicu** (dá sa vypnúť): kde mapa nemá chodník, čiara trasy ide stredom ulice (napríklad celá Čerešňová); keď si do 8 m od tejto čiary, smer je smer ulice, nie priamo k bodu v strede cesty, takže ťa nič neťahá na druhú stranu.
 
 - **Spoľahlivejší kompas pri Štart / Stop** (oprava vo verzii 47):
   - smer sa nastaví vždy z nových údajov kompasu, ako priemer viacerých, aj keď iPhone pošle prvé údaje neskôr (predtým v takom prípade smer ostal nenastavený a vybočenie sa nehlásilo); nikdy sa nepoužije smer z predchádzajúceho spustenia;
@@ -330,6 +343,9 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
   4. **Without steps:** steps are avoided wherever possible; the summary says "no steps", or how many flights remain.
   5. **Fewest traffic lights:** of all routes found (no more than 1.6 times as long as the shortest), the one with the fewest traffic lights. If the map doesn't say where the lights are, it says it can't tell.
   6. **Fewest turns:** of the same routes, the one with the fewest instructions.
+- **The shortest first** (version 57): the kind with the shortest route is listed (and said) first; the others keep the order above.
+- **A saved point** (a route with one point, for example "Domov") has **Plan a route here (along streets)** in Saved routes (version 57).
+- **Navigate back along a saved planned route** (version 57): a planned route starts on the nearest path, often 15-20 m from where you stood (your door). Going back, the route ends where you stood when you planned it, or at your own saved point within 30 m of it (by its name), and says which side it is on ("The destination is on the left."). The end of the path becomes a silent way point.
 - **Before you start**, opening a variant shows every instruction with its distance, with **Start navigation** and **Save to my routes**.
 - **Save to my routes** keeps the route in Saved routes (named "Route to ..., along named streets - date"). It waits until the street names are filled in. There, **Edit** lists its points (the silent way points that only carry the route's shape are left out):
   - each instruction point has a **Note** button: your own note is said right after the instruction when you reach that point, and is shown in the instructions list; an empty note removes it
@@ -339,7 +355,7 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - **How the instructions read:**
   - Unnamed sidewalks get the street they run along: "turn left onto the walkway, along G. Bethlena".
   - Sharp bends inside a long stretch are announced ("The route bends left"); gentle ones are followed silently.
-  - Stretches shorter than 15 m are joined into one instruction ("... Then turn left ..."). With "In joined instructions ..., also say the distance of each short piece" (version 49, off by default) each piece has its own distance: "Turn right onto the walkway, 5 m. Then turn left onto Lesná, 13 m. Then turn right onto S. H. Vajanského, 102 m." It applies to routes planned after turning it on (the text is made when the route is planned).
+  - Stretches shorter than 15 m are joined into one instruction (version 57: one sentence, "Turn left and straight after that turn right onto Čerešňová"; before: "... Then turn left ..."). With "In joined instructions ..., also say the distance of each short piece" (version 49, off by default) each piece has its own distance: "Turn right onto the walkway, 5 m. Then turn left onto Lesná, 13 m. Then turn right onto S. H. Vajanského, 102 m." It applies to routes planned after turning it on (the text is made when the route is planned).
   - **Pedestrian crossings** the route uses become part of the instructions, for example "over a pedestrian crossing across S. H. Vajanského", and "with traffic lights" when the router reports lights there. Each variant says how many crossings and traffic lights it has. Only crossings drawn in the map are known.
   - **Bollards and gates** on the path are said ("..., careful, a bollard", or on their own "Careful, a bollard on the path.", "Go through the gate.").
   - At the start the app says which way the first instruction is from where the phone points ("That is behind you"), and which side the destination is on ("At the end: your destination is on the left").
@@ -354,6 +370,12 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - **Crossings of a planned route** (experimental setting, off by default): arriving at a pedestrian crossing the map knows, the app holds the crossing's direction from the map ("I'll hold the direction across the crossing, 12 m."), with the same warnings as on a marked crossing, until "You have crossed."; then the route goes on.
 - **At the start of a route** (setting, on by default): which way to turn to the first point ("Start. Turn left by about 60 degrees, then 60 m." or "Go straight on"), then "Direction right, go." once the phone points that way.
 - **The screen reader is moved to the current point** when route navigation starts (setting, on by default): VoiceOver lands on "1. ..., current target" in Route instructions instead of staying where you were. While it is on the current point, it moves on with it when the next point becomes current. If you are elsewhere on the screen, it is left alone.
+- **What comes next** (version 57, setting "At each point of a route, also say what comes next", on by default): reaching a point also says the next instruction, "Turn right onto the walkway, 38 m. Then turn left and straight after that turn right onto Čerešňová."; at the last stretch "Then your destination is on the left."; on your own routes "Now turn left, then 81 m and turn right."
+- **The length at the start** (version 57, setting "At the start of a planned route, say its length and how long it takes", on by default): "452 m, about 5 min. At the end: your destination is on the left. Go north, 21 m."
+- **Turn around** (version 57): off the route and walking away from the point (135 degrees or more off), "You are walking south; the point is to the north. Turn around and go north."
+- **The distance on screen with every fix** (version 57, setting, on by default): the top of the screen shows "48 m, Turn right onto Lesná" and the current point of Route instructions ends with ", 48 m to this point", updated with every GPS fix (about every second with faster location updates, otherwise about every 3 s). Neither is read out by itself: the top is not a live region, and the current point keeps its place for VoiceOver.
+- **Along the route, not across the street** (version 57, setting "Guide along the route, not at an angle across the street to the point", on by default): where the map has no sidewalk, the route's line runs along the middle of the street (all of Čerešňová in Nové Zámky, for example). Within 8 m of the line, the direction used (for the fine direction correction and "it is ahead to the left") is the stretch's own direction, not straight at its point in the middle of the road, until 4 m before the point.
+- **"You turned right"** (version 57) is said only once the compass points the new way and you've come 5 m closer to the next point, not when you just turn at the curb.
 - **Leaving the route says more** (setting, on by default): besides "You are off the route", the app adds that you're moving away from the next point, probably the wrong way, and where that point is ("It is behind you, 40 m").
 - **Which way you walk, and a point you walked past** (setting, on by default): the off-route message also says which way you have been walking (from your last 8 m or more of GPS) and which way the point is ("You are walking south-west; the point is to the north-east."). If you came within 25 m of the next point without reaching it and are now moving away, it says "You have probably walked past the point: Turn left onto Lesná. It is behind you to the left, 26 m." When the warning comes is set with "Warn that I'm leaving the route once I've walked away from the next point by" (automatically, or 5–30 m).
 
@@ -405,6 +427,10 @@ All settings are remembered. New features are usually off by default, so nothing
 | Kedy povedať „teraz“ - at the point (as close as GPS can tell) / 1 / 2 / 3 m before | at the point |
 | Pri každom bode trasy povedať aj, ako ďaleko je ďalší - distance to the next point at each point | on |
 | Pri spojených pokynoch povedať vzdialenosť aj ku každému kúsku - distance of each short piece in joined instructions | off |
+| Pri každom bode trasy povedať aj, čo príde potom - what comes next at each point | on |
+| Na začiatku plánovanej trasy povedať jej dĺžku a ako dlho potrvá - length and time at the start | on |
+| Viesť pozdĺž trasy, nie šikmo cez ulicu k bodu - along the route's line, not at an angle across the street | on |
+| Vzdialenosť k ďalšiemu pokynu zobrazovať hore aj pri aktuálnom bode... - the distance on screen with every fix | on |
 | Na začiatku trasy povedať, kam sa otočiť - turn advice at the start of a route | on |
 | Na priechode upozorniť, keď vybočím o viac ako - crossing limit: 5 / 8 / 10 / 15 / 20 degrees | 10 degrees |
 | Počas prechodu potvrdzovať „smer správny“ - no / every 2 / 3 / 5 m | no |

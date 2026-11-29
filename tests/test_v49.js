@@ -1,5 +1,5 @@
-// Version 49: the distance of each short piece in joined instructions ("..., 5 m. Then turn left onto Lesná,
-// 13 m. Then ..."), a setting off by default. Run: node tests/test_v49.js
+// Version 49: the distance of each short piece in joined instructions ("... and after 5 m turn left onto Lesná
+// and after 13 m ..."; since v57 one sentence), a setting off by default. Run: node tests/test_v49.js
 const { chromium } = require(process.env.PLAYWRIGHT || '/opt/node22/lib/node_modules/playwright');
 const path = require('path');
 const { install, INIT, LESNA, decode, shapeOf } = require('./mocks.js');
@@ -20,7 +20,7 @@ const line = (a, b, stepM) => { const d = dist(a, b), n = Math.max(1, Math.round
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: a.lang, fastGps: true }, a.settings)));
+      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: a.lang, fastGps: true, nextTurnOn: false, routeIntroOn: false, liveDistOn: false }, a.settings)));
     }, { settings, lang });
     await install(page, {});
     await page.goto(APP);
@@ -40,29 +40,29 @@ const line = (a, b, stepM) => { const d = dist(a, b), n = Math.max(1, Math.round
   { const { ctx, page, errs } = await open({});
     check('V1: the setting is off by default, Slovak label', !(await page.isChecked('#pieceDistOn')) && /^Pri spojených pokynoch plánovanej trasy/.test(await page.textContent('#lblPieceDistOn')));
     const list = await planList(page);
-    check('V1: off: the joined instruction as before (one distance at the end)', list[1] === 'Odbočte vpravo na chodník. Potom odbočte vľavo na Lesná. Potom odbočte vpravo na S. H. Vajanského, 102 m.', list);
+    check('V1: off: the joined instruction as before (one distance at the end)', list[1] === 'Odbočte vpravo na chodník a hneď odbočte vľavo na Lesná a hneď odbočte vpravo na S. H. Vajanského, 102 m.', list);
     check('V1: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
   { const { ctx, page, errs } = await open({ pieceDistOn: true, approachCues: 'off' });
     const list = await planList(page);
-    check('V2: on: each short piece has its distance', list[1] === 'Odbočte vpravo na chodník, 5 m. Potom odbočte vľavo na Lesná, 13 m. Potom odbočte vpravo na S. H. Vajanského, 102 m.', list);
+    check('V2: on: each short piece has its distance', list[1] === 'Odbočte vpravo na chodník a po 5 m odbočte vľavo na Lesná a po 13 m odbočte vpravo na S. H. Vajanského, 102 m.', list);
     check('V2: other instructions unchanged', list[0] === 'Choďte na severovýchod po chodníku, pri ulici Lesná, 112 m.' && /^Odbočte vľavo na chodník, cez priechod pre chodcov cez ulicu S\. H\. Vajanského/.test(list[2]), list);
     await page.click('#planStartBtn'); await page.waitForTimeout(1000);
     const steps = await page.$$eval('#navStepsList .sheet-btn', (els) => els.map((e) => e.textContent));
-    check('V2: the instructions list during navigation too', steps[1] === '2. Odbočte vpravo na chodník, 5 m. Potom odbočte vľavo na Lesná, 13 m. Potom odbočte vpravo na S. H. Vajanského, 102 m', steps);
+    check('V2: the instructions list during navigation too', steps[1] === '2. Odbočte vpravo na chodník a po 5 m odbočte vľavo na Lesná a po 13 m odbočte vpravo na S. H. Vajanského, 102 m', steps);
     const shape = decode(shapeOf('nz_route_named_sk-SK.json'));
     let pts = [];
     for (let k = 0; k < 6; k++) pts = pts.concat(line(shape[k], shape[k + 1], 4));
     for (const p of pts) { await ctx.setGeolocation({ latitude: p.lat, longitude: p.lon, accuracy: 4 }); await page.waitForTimeout(1000); }
     const ev = await page.evaluate(() => window.__events.slice());
-    check('V2: and said aloud when you get there', ev.some((e) => e === 'Odbočte vpravo na chodník, 5 m. Potom odbočte vľavo na Lesná, 13 m. Potom odbočte vpravo na S. H. Vajanského, 102 m.'), ev.slice(-4));
+    check('V2: and said aloud when you get there', ev.some((e) => e === 'Odbočte vpravo na chodník a po 5 m odbočte vľavo na Lesná a po 13 m odbočte vpravo na S. H. Vajanského, 102 m.'), ev.slice(-4));
     check('V2: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
   { const { ctx, page } = await open({ pieceDistOn: true }, 'en');
     const list = await planList(page);
-    check('V3: English', /^Turn right onto the walkway, 5 m\. Then turn left onto Lesná, 13 m\. Then turn right onto S\. H\. Vajanského, 102 m\.$/.test(list[1]), list[1]);
+    check('V3: English', /^Turn right onto the walkway and after 5 m turn left onto Lesná and after 13 m turn right onto S\. H\. Vajanského, 102 m\.$/.test(list[1]), list[1]);
     await ctx.close(); }
 
   { const { ctx, page } = await open({});
