@@ -97,7 +97,7 @@ const at = (p, north, east) => ({ lat: p.lat + north * M_LAT, lon: p.lon + east 
     await walk(page, ctx, line(S[0], at(S[2], -20, -30), 5));
     await walk(page, ctx, [at(S[2], -20, -30), at(S[2], -18, -30), at(S[2], -16, -30), at(S[2], -14, -30)]);
     const ev = await events(page);
-    check('Q3: goes on to the nearest point by itself', ev.some((e) => /^Pokračujem k najbližšiemu bodu trasy: /.test(e)), ev.slice(-5));
+    check('Q3: goes on to the nearest point by itself', ev.some((e) => /^(Idete inou cestou\. )?Pokračujem k najbližšiemu bodu trasy: /.test(e)), ev.slice(-5));
     check('Q3: no page errors', errs.length === 0, errs);
     await ctx.close(); }
   if (run('Q3b')) { const { ctx, page } = await open({}, { routes: [recorded], settings: { autoRecalc: false } });

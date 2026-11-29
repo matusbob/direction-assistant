@@ -22,6 +22,8 @@ async function install(page, mode = {}) {
       log.trace++;
       if (mode.traceFail) return r.abort();
       const body = JSON.parse(r.request().postData() || '{}');
+      // A recorded track (the streets of a recorded route): mode.trackEdges, or nothing known there
+      if (Array.isArray(body.shape)) { log.track = (log.track || 0) + 1; return json(r, JSON.stringify({ edges: mode.trackEdges || [] })); }
       let txt = TRACES[body.encoded_polyline] ? read(TRACES[body.encoded_polyline]) : '{"edges":[]}';
       // An older answer without what the router knows about nodes (traffic lights, bollards...)
       if (mode.traceNoNodes) { const d = JSON.parse(txt); (d.edges || []).forEach((e) => delete e.end_node); txt = JSON.stringify(d); }
