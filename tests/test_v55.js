@@ -75,7 +75,7 @@ const STATION = { elements: [
     check('T1: the place opens with its description', (await page.textContent('#sheetTitle')) === 'Stanica Nové Zámky' && (await page.textContent('#sheetBody')).includes('Z haly prvé dvere vľavo do podchodu'));
     await page.click('#stMapBtn');
     await page.waitForFunction(() => window.__events.some((e) => /^Z mapy: /.test(e)), null, { timeout: 15000 });
-    check('T1: filled in from the map', (await lastEv(page)) === 'Z mapy: nástupištia 2, koľaje 3, schody 1, výťahy 1.', await lastEv(page));
+    check('T1: filled in from the map', (await lastEv(page)) === 'Z mapy: nástupištia 2, koľaje 3, schody 1, výťahy 1, staničná budova nie je v mape.', await lastEv(page));
     const b = await btns(page);
     check('T1: points from the map listed, nearest first', /^Nástupište 2 \(mapa\), \d+ m, /.test(b.find((x) => /Nástupište 2/.test(x)) || '') && b.some((x) => /^Schody \(mapa\)/.test(x)) && b.some((x) => /^Výťah \(mapa\)/.test(x)), b);
     check('T1: no page errors', errs.length === 0, errs);
@@ -94,7 +94,7 @@ const STATION = { elements: [
     await at(ctx, 16, 1); await page.waitForTimeout(1200);
     await page.click('#sheetBody .sheet-btn >> text=Kde som tu'); await page.waitForTimeout(800);
     const w = await lastEv(page);
-    check('T2: where am I: at my point, then the nearest stairs and lift', /^Ste pri: Schody do podchodu \(Vedú do podchodu, potom vpravo na 3\. koľaj\), \d+ m\. Najbližšie: Schody \(mapa\), \d+ m, .+\. Najbližšie: Výťah \(mapa\), \d+ m, /.test(w), w);
+    check('T2: where am I: at my point, then the nearest stairs and lift', /^(Ste na nástupišti 2\. )?Ste pri: Schody do podchodu \(Vedú do podchodu, potom vpravo na 3\. koľaj\), \d+ m\. Najbližšie: Schody \(mapa\), \d+ m, .+\. Najbližšie: Výťah \(mapa\), \d+ m, /.test(w), w);
     // A note on track 3
     await page.click('#sheetBody .sheet-btn >> text=Poznámky ku koľajam'); await page.waitForTimeout(300);
     check('T2: the tracks from the map', JSON.stringify(await btns(page)) === JSON.stringify(['Koľaj 1: bez poznámky', 'Koľaj 2: bez poznámky', 'Koľaj 3: bez poznámky']), await btns(page));
