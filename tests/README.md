@@ -45,6 +45,12 @@ Nedbalova → Hodžovo námestie in Bratislava, in Slovak and English, each kind
   own name filled in, closing the list, no internet, setting off), the point labels unchanged; another way towards the
   destination (no warning, "going another way"), away from it (warning, long vibrations), the turn vibrations left and
   right at 10 m, 5 m and now, setting off.
+- `test_v55.js` - version 55: stations and places with a made-up station (three tracks, a side and an island platform,
+  stairs, a lift): a new place, filled in from the map, your own point with a note, where am I here, notes on tracks,
+  the train stopping on each track in both directions and which side to get off (the track announced, a guess from GPS,
+  unsure between two tracks) with the platform's number, your own side by the compass, no direction of travel, export
+  and import, deleting; the shared stations and routes (downloaded, replaced, no internet, nothing yet), a route shared
+  as a file with its notes and imported again.
 - `record_fixtures.sh` - records the routing answers again (`bash tests/record_fixtures.sh`).
 - `test_regression.js` - the same walks (recorded route there and back, planned route, straight-line walking with drifts)
   in the published version (`origin/main`) and in this one, in Slovak and English: announcements, speech and

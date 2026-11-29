@@ -72,7 +72,12 @@ async function install(page, mode = {}) {
     if (mode.notesFail) return r.abort();
     return json(r, JSON.stringify({ type: 'Feature', properties: { id: 4242, status: 'open' } }));
   });
-  for (const h of ['https://overpass-api.de/**', 'https://overpass.private.coffee/**', 'https://maps.mail.ru/**', 'https://overpass.kumi.systems/**']) await page.route(h, (r) => r.abort());
+  // mode.station: a made-up station (tracks, platforms, stairs, a lift) for "Stations and places"; otherwise unreachable
+  for (const h of ['https://overpass-api.de/**', 'https://overpass.private.coffee/**', 'https://maps.mail.ru/**', 'https://overpass.kumi.systems/**']) await page.route(h, (r) => {
+    const q = decodeURIComponent(r.request().url());
+    if (mode.station && q.includes('railway:track_ref')) { log.station = (log.station || 0) + 1; return json(r, JSON.stringify(mode.station)); }
+    return r.abort();
+  });
   return log;
 }
 // Records what the app announces, speaks and vibrates

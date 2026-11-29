@@ -1,0 +1,4 @@
+{
+"about": "Stations, places and routes shared by users of Direction Assistant (Smerový asistent), published after a check. Each item: type (place or route), file (relative to this folder), name, desc, updated (YYYY-MM-DD).",
+"items": []
+}

@@ -219,6 +219,39 @@ const BRIDGE = (feed) => {
     check('A6: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
+  // ===== A7: stations and places in the Android app: the train watched with the app's GPS, a place saved through the app
+  if (run('A7')) {
+    const KX = 1 / (111320 * Math.cos(A0.lat * Math.PI / 180)), KY = 1 / 111320;
+    const P = (x, y) => ({ lat: A0.lat + y * KY, lon: A0.lon + x * KX });
+    const line = (x) => [P(x, -300), P(x, 300)].map((q) => ({ lat: q.lat, lon: q.lon }));
+    const box = (x1, x2) => [P(x1, -150), P(x2, -150), P(x2, 150), P(x1, 150), P(x1, -150)];
+    const place = { id: 'pl1', name: 'Stanica', desc: '', lat: A0.lat, lon: A0.lon, points: [], trackNotes: {},
+      tracks: [{ ref: '1', pts: line(0).map((q) => [q.lat, q.lon]) }, { ref: '2', pts: line(10).map((q) => [q.lat, q.lon]) }],
+      platforms: [{ ref: '3', pts: box(13, 19).map((q) => [q.lat, q.lon]) }] };
+    const { ctx, page, errs } = await open({}, { feed: true });
+    await page.evaluate((pl) => localStorage.setItem('directionAssistantPlaces', JSON.stringify([pl])), place);
+    await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(800);
+    await page.click('#stationsBtn'); await page.click('#sheetBody .sheet-btn >> text=Stanica'); await page.waitForTimeout(300);
+    await page.click('#stTrainBtn'); await page.waitForTimeout(300);
+    check('A7: the train is watched with the app\'s GPS (also with the screen locked)', (await calls(page, 'startRouteFeed')).length === 1 && !(await calls(page, 'keepScreenOn')).some((c) => c[1] === true), await calls(page, 'keepScreenOn'));
+    const fix = (x, y) => page.evaluate((q) => window.__androidFix({ lat: q.lat, lon: q.lon, acc: 5, speed: null, bearing: null, time: Date.now() }), P(x, y));
+    for (let k = -12; k <= 0; k++) { await fix(10, k * 10); await page.waitForTimeout(1000); }
+    for (let k = 0; k < 8; k++) { await fix(10 + (k % 2 ? 0.3 : -0.3), 0); await page.waitForTimeout(1000); }
+    check('A7: the stop is noticed', (await page.evaluate(() => window.__events.join(' | '))).includes('Vlak zastal v mieste Stanica.'), await page.evaluate(() => window.__events.slice(-2)));
+    const said = (await calls(page, 'speak')).map((c) => c[1]);
+    check('A7: said with the app\'s voice', said.some((t) => /^Vlak zastal/.test(t)), said.slice(-2));
+    await page.click('#pickerList .picker-item >> text=Koľaj 2'); await page.waitForTimeout(400);
+    check('A7: which side, with the platform number', (await page.evaluate(() => window.__events.slice(-1)[0])) === 'Vystupujte vpravo v smere jazdy. Nástupište 3.', await page.evaluate(() => window.__events.slice(-1)[0]));
+    // Stop in the notification ends the watch
+    await page.evaluate(() => window.__androidFeedStop()); await page.waitForTimeout(300);
+    check('A7: Stop in the notification ends watching the train', (await calls(page, 'stopRouteFeed')).length === 1 && (await page.evaluate(() => window.__events.slice(-1)[0])) === 'Vlak už nesledujem.');
+    // Export through the app
+    await page.click('#sheetBody .sheet-btn >> text=Exportovať (súbor)'); await page.waitForTimeout(300);
+    const sf = await calls(page, 'saveFile');
+    check('A7: a place saved through the app', sf.length === 1 && sf[0][1] === 'Stanica.json' && sf[0][2] === 'application/json' && JSON.parse(sf[0][3]).app === 'direction-assistant-place', sf.map((c) => c.slice(0, 3)));
+    check('A7: no page errors', errs.length === 0, errs);
+    await ctx.close(); }
+
   console.log(failed ? 'FAILED: ' + failed : 'ALL PASSED');
   await browser.close();
   process.exit(failed ? 1 : 0);

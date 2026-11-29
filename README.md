@@ -2,7 +2,7 @@
 An accessible walking assistant for blind and visually impaired people. It helps you walk in a straight line, navigate routes you recorded yourself, find out where you are, explore places nearby and plan walking routes along streets. It uses the compass, GPS, spatial audio, voice and vibration, and it works with VoiceOver (iPhone) and TalkBack (Android) alone. Slovak and English.
 
 ## Links
-- **Web app (iPhone and any phone), current version 54:** https://matusbob.github.io/direction-assistant/
+- **Web app (iPhone and any phone), current version 55:** https://matusbob.github.io/direction-assistant/
   - Open it in Safari over this HTTPS link and allow motion/orientation and location when asked.
   - Install it: Share → Add to Home Screen. The home-screen icon always loads the newest version.
   - The version number is at the bottom of the screen, next to the language button.
@@ -14,7 +14,7 @@ An accessible walking assistant for blind and visually impaired people. It helps
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 54, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 55, https://matusbob.github.io/direction-assistant/) vie:
 
 - **Spoľahlivejší kompas pri Štart / Stop** (oprava vo verzii 47):
   - smer sa nastaví vždy z nových údajov kompasu, ako priemer viacerých, aj keď iPhone pošle prvé údaje neskôr (predtým v takom prípade smer ostal nenastavený a vybočenie sa nehlásilo); nikdy sa nepoužije smer z predchádzajúceho spustenia;
@@ -92,6 +92,15 @@ An accessible walking assistant for blind and visually impaired people. It helps
   - sledovať miesto (priebežne hovorí, ako je ďaleko a kde)
   - uložiť ho
   - otvoriť spojenie MHD v Google Mapách
+- **Stanice a miesta** (nové vo verzii 55, tlačidlo v Rýchlych akciách): vlastná databáza miest, napríklad „Stanica Nové Zámky“ alebo „Stanica Bratislava hlavná“.
+  - Každé miesto má názov, popis (napríklad ako sa ide z haly na nástupištia) a body: vchod, dvere na nástupištia, schody, podchod, výťah, nástupište, pokladňa, iné, každý s vlastnou poznámkou. Bod pridáš tam, kde stojíš.
+  - **Doplniť z mapy:** nástupištia (s číslom, ak ho mapa má), očíslované koľaje, schody a výťahy z OpenStreetMap do 600 m. Tvoje body ostanú.
+  - **Kde som tu:** pri ktorom bode si a kde sú najbližšie schody, podchod, výťah, nástupište, dvere a vchod.
+  - **Poznámky ku koľajam**, napríklad „Od Bratislavy vystupovať vľavo“.
+  - **Vo vlaku: sledovať zastavenie** a **Na ktorú stranu vystúpiť:** počas jazdy aplikácia z GPS vie smer jazdy. Keď vlak zastane pri stanici, povie „Vlak zastal…“ a opýta sa, na ktorej koľaji (počuješ ju v hlásení). Z mapy zistí, na ktorej strane koľaje je nástupište, a povie „Vystupujte vľavo v smere jazdy.“; podľa kompasu aj či je to vľavo alebo vpravo od teba, tvoju poznámku ku koľaji a najbližšie schody vpredu alebo vzadu. Bez čísla koľaje to odhadne z GPS, len keď je odpoveď jednoznačná („Pravdepodobne: …“), inak povie, že to nevie s istotou. Skúšobné: závisí od GPS vo vlaku a od toho, ako dobre mapa pozná nástupištia.
+  - Keď mapa pozná číslo nástupišťa (napríklad v Bratislave hlavnej stanici 1 až 6), povie ho aj pri výstupe: „Vystupujte vľavo v smere jazdy. Nástupište 3.“
+  - **Exportovať / Importovať** miesto ako súbor, takže si ho môžete posielať.
+- **Zdieľané stanice a trasy** (nové vo verzii 55, v Staniciach a miestach aj v Uložených trasách): zoznam staníc, miest a trás, ktoré používatelia poslali a ktoré sú po kontrole zverejnené na webe aplikácie (`data/shared/`). Jedným ťuknutím sa stiahnu aj s bodmi a poznámkami; znova stiahnuté nahradia staršiu verziu (aplikácia sa najprv opýta). Vlastnú stanicu alebo trasu zdieľaš tak, že ju exportuješ (pri trase nové tlačidlo **Zdieľať trasu (súbor)**, uloží ju aj s poznámkami) a súbor pošleš správcovi aplikácie. Poznámky sú verejné, nepíš do nich nič osobné.
 - **Čo je blízko? (napr. na stanici).** Označ si body ako „Nástupište 3“, „Schody západ“, „Vchod do haly“. Keď stlačíš Čo je blízko?, povie, pri ktorom bode si („Ste pri: Nástupište 3, 3 m.“) a kde sú tvoje najbližšie schody, vchod, východ, výťah a nástupište, so vzdialenosťou a smerom (nové vo verzii 45, dá sa vypnúť). Funguje vonku, kde je GPS.
 - **Po spustení navigácie trasy** sa kurzor čítačky presunie na aktuálny bod v Pokynoch trasy a ostáva na aktuálnom bode, keď sa posúva (nové vo verzii 44, dá sa vypnúť v Nastaveniach).
 - **Na každej obrazovke** je tlačidlo Späť, na hlbších aj Hlavná obrazovka.
@@ -222,6 +231,26 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
   - **Another way, but closer and closer to the destination** (version 54): with recalculating by itself on, leaving the route while you've come 5 m or more nearer the destination over the last 15 m walked isn't warned about; when it recalculates it says "You're going another way, recalculating the route..." and "Route recalculated." (a recorded route: "You're going another way. Going on to the nearest point of the route: ..."). Moving away from the destination as well, the warning comes as before.
   - **Another way to a later point** (version 53): once you've been off the route, reaching any later point of it (within 10 m) goes on from there, and reaching the destination ends the route as usual. Not while you're following the route, so a route that comes back the same way isn't cut short.
 - **Stop tracking:** appears while you track a place.
+
+### Stations and places (version 55)
+**Stations and places** in Quick actions is your own database of places, for example "Nové Zámky station" or "Bratislava main station". The places are kept on the phone (like saved routes) and can be exported and imported as a file.
+- **New place here:** a name and a description (how to get from the hall to the platforms, say), at your position.
+- **Points** of a place: entrance, door to the platforms, stairs, underpass, lift, platform, ticket office or other, each with its own name and note, added where you stand. The list is nearest first, with distance and direction. A point can guide you there (as tracking a place), have its note edited, be renamed or deleted.
+- **Fill in from the map:** platforms (with their number when the map has one), numbered tracks (`railway:track_ref`), stairs and lifts from OpenStreetMap within 600 m. The map's points are replaced when filled in again; your own points stay.
+- **Where am I here:** the point you're at (within 15 m) with its note, then the nearest stairs, underpass, lift, platform, door and entrance with distance and direction.
+- **Notes on tracks:** one note per track number, said when you get off at that track ("from Bratislava, get off on the left").
+- **In the train: watch for the stop** (Android app: also with the screen locked) and **Which side to get off:**
+  - While the train moves, the direction of travel comes from GPS (at least 12 m in 4 s).
+  - When it has stood still for 4 s within 1.5 km of the place, it says "The train has stopped at ..." and asks for the track: the nearest tracks by GPS, "I don't know, guess from GPS", or another number.
+  - With the track: the platform side is taken from the map (platform outlines within 15 m of the track and 40 m along it, and your own platform points), seen in the direction of travel: "Get off on the left in the direction of travel." If the compass shows which way you face: "...so that's on your left." Then your note on that track and the nearest stairs, underpass or lift, ahead or behind.
+  - Without the track, from GPS: only when every track within 8 m of the nearest gives the same side ("Probably: ..."); otherwise "I can't tell for sure from GPS: on track 3 left, on track 2 right." Neighbouring tracks are about 4.5 m apart and GPS in a train is often off by 10 m or more, so the announced track is what to rely on.
+- **Export / Import** a place as a `.json` file (the Android app asks where to save it).
+- When the map knows the platform's number (Bratislava hlavná stanica: 1 to 6; Nové Zámky: not yet), getting off says it too: "Get off on the left in the direction of travel. Platform 3." Your own platform point counts as a platform as well, and its name is said.
+
+### Shared stations and routes (version 55)
+- **Shared stations and routes (download)**, in Stations and places and in Saved routes: the list in `data/shared/index.json` on this site, with what each item is and when it was updated. Pressing one downloads it into your places or your saved routes with all its points and notes; downloading it again replaces your copy after asking.
+- **To share your own:** export it (a place: Export (file); a route: the new **Share the route (file)** button, which keeps every point, note and kind, unlike GPX) and send the file to the app's maintainer. After a check it is added to `data/shared/` (an `items` entry: `type` place or route, `file`, `name`, `desc`, `updated`). The notes are public.
+- **Import a route** in Saved routes now takes a GPX file or a shared route file.
 
 ### Places nearby
 - **Choose how far to look:** 200 m, 500 m, 1, 2, 5, 10 or 30 km. The choice is remembered.
@@ -507,4 +536,5 @@ Source, build and test instructions: [`android/`](android/README.md).
   - Points of interest in Slovakia as small tiles (0.02° × 0.03°, about 2 × 2 km), with `meta.json` (date, tile list).
   - Derived from OpenStreetMap (© OpenStreetMap contributors, [ODbL](https://opendatacommons.org/licenses/odbl/)), made with `tools/poi/` (see [its README](tools/poi/README.md)).
 - `android/`: the Android app's source. `downloads/smerovy-asistent.apk` is its latest build, and `downloads/version.json` says its version and SHA-256 for the app's updates.
+- Your places (Stations and places) are kept in the browser's storage, like saved routes.
 - `tests/`: automated tests of the web app with recorded map answers (see [its README](tests/README.md)); `tests/test_android.js` tests the web app's side of the Android bridge.

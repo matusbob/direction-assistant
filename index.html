@@ -220,6 +220,7 @@ flex:none;
 <button type="button" id="savePlaceBtn" class="quickbtn"><span id="lblSavePlace">Save this place</span></button>
 <button type="button" id="markCrossingBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblMarkCrossing">Mark a crossing</span></button>
 <button type="button" id="reportMapBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblReportMap">Report to the map</span></button>
+<button type="button" id="stationsBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblStations">Stations and places</span></button>
 <button type="button" id="placesBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblPlaces">Places nearby (map)</span></button>
 <button type="button" id="searchBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblSearch">Search for a place</span></button>
 <button type="button" id="trackStopBtn" class="quickbtn wide" hidden></button>
@@ -509,8 +510,9 @@ flex:none;
 <button type="button" id="quickMarkBtn" class="picker-item" style="width:100%; margin-bottom:10px;"><span id="lblQuickMark">Save a point here</span></button>
 <button type="button" id="recordRouteBtn" class="picker-item" style="width:100%; margin-bottom:10px;"><span id="lblRecordRoute">Record new route</span></button>
 <button type="button" id="noteListBtn" class="picker-item" style="width:100%; margin-bottom:10px;"><span id="lblNoteList">Prepare a list of notes</span></button>
-<button type="button" id="importGpxBtn" class="picker-item" style="width:100%; margin-bottom:14px;"><span id="lblImportGpx">Import GPX file</span></button>
-<input type="file" id="gpxFileInput" accept=".gpx" style="display:none;">
+<button type="button" id="importGpxBtn" class="picker-item" style="width:100%; margin-bottom:10px;"><span id="lblImportGpx">Import GPX file</span></button>
+<button type="button" id="sharedRoutesBtn" class="picker-item" style="width:100%; margin-bottom:14px;"><span id="lblSharedRoutes">Shared stations and routes (download)</span></button>
+<input type="file" id="gpxFileInput" accept=".gpx,.json,application/json,application/gpx+xml" style="display:none;">
 <div id="routeList" class="picker-list"></div>
 <button type="button" id="routesCloseBtn" class="picker-close"><span id="lblRoutesClose">Close</span></button>
 </div>
@@ -585,13 +587,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 54</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 55</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 54;
+const APP_VERSION = 55;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -606,7 +608,7 @@ let NATIVE_VERSION = '';
 // the screen locked, and plays the beeps (older versions: the page's own GPS and compass, screen kept on)
 const NATIVE_FEED = !!(NATIVE && typeof NATIVE.startRouteFeed === 'function');
 const NATIVE_BEEP = !!(NATIVE && typeof NATIVE.beep === 'function');
-let nativeRoute = false;
+let nativeRoute = false, nativeTrain = false;
 if(NATIVE){ try{ NATIVE_VERSION = JSON.parse(nativeCall('info') || '{}').version || ''; }catch(e){} }
 const T = {
 en: {
@@ -670,6 +672,37 @@ streetsUpToNote: "Streets and intersections are included up to {r}.", streetsErr
 bendRight: "The route bends right.", bendLeft: "The route bends left.",
 backToMain: "Back to the main screen", mainScreen: "Main screen", toTop: "Back to the top of the screen",
 lblOffRouteHint: "When I leave the route, also say that I'm moving away and where the next point is",
+lblStations: "Stations and places", lblSharedRoutes: "Shared stations and routes (download)",
+stTitle: "Stations and places", stNone: "No places yet. A place is, for example, a station: its platforms, stairs, entrances and your notes.",
+stNew: "New place here (for example a station)", stNewName: "Name of the place (for example Nové Zámky station):", stNewDesc: "Description (optional), for example how to get from the hall to the platforms:",
+stImport: "Import a place (file)", stImported: "Place imported: {p}.", stImportBad: "This file isn't a place from this app.",
+stNearYou: "You are at: {p}, {d}.", stAway: "{p}, {d}",
+stDesc: "Description", stNoDesc: "No description.", stEditDesc: "Edit the description", stWhere: "Where am I here",
+stAddPoint: "Add a point here", stPointKind: "What is here?", stPointName: "Name of the point:", stPointNote: "Note (optional), for example where it leads:",
+stPoints: "Points ({n})", stPointNone: "No points yet. Add them with Add a point here, or from the map.",
+stNavigate: "Guide me there", stEditNote: "Edit the note", stRename: "Rename", stDelete: "Delete", stDeleteQ: "Delete {p}?", stDeleted: "Deleted.",
+stFromMap: "Fill in from the map (platforms, tracks, stairs, lifts)", stMapWorking: "Looking at the map around the place...", stMapDone: "From the map: {pl} platforms, {tr} tracks, {stp} stairs, {lf} lifts.", stMapFail: "The map couldn't be read (no internet or the service is busy).",
+stTrackNotes: "Notes on tracks", stTrackNote: "Note on track {r} (for example: from Bratislava, get off on the left):", stTrackNoteNone: "no note", stNoTracks: "The map shows no numbered tracks here. Use Fill in from the map first.",
+stExport: "Export (file)", stDeletePlace: "Delete this place", stDeletePlaceQ: "Delete the place {p} with all its points?",
+stAt: "You are at {p}, {d}.", stNearest: "Nearest: {p}, {d}, {dir}.", stNoPoints: "This place has no points near you.",
+noteWord2: "note",
+kindEntrance: "Entrance", kindDoor: "Door to the platforms", kindStairs: "Stairs", kindUnderpass: "Underpass", kindLift: "Lift", kindPlatform: "Platform", kindTicket: "Ticket office", kindOther: "Other",
+trainStart: "In the train: watch for the stop", trainStop: "Stop watching the train", trainOn: "Watching the train. When it stops at {p}, I'll ask which track and tell you which side to get off.", trainOff: "No longer watching the train.",
+trainStopped: "The train has stopped at {p}. Which track? If you heard it announced, choose it.", trainWhichTrack: "Which track?", trainGuess: "I don't know, guess from GPS",
+trainSide: "Which side to get off", trainNoCourse: "I don't know which way the train is going. Turn on In the train: watch for the stop while the train is still moving.",
+trainNoTrack: "Track {r} isn't on the map near you.", trainNoPlatform: "The map knows no platform beside track {r} here.",
+exitLeft: "Get off on the left in the direction of travel.", exitRight: "Get off on the right in the direction of travel.", exitBoth: "There are platforms on both sides.",
+exitProbably: "Probably: ", exitUnsure: "I can't tell for sure from GPS: {opts}. Choose the track you heard announced.", exitOpt: "on track {r} {side}", sideLeftW: "left", sideRightW: "right",
+facingFwd: "By the compass you're facing the direction of travel, so that's on your {side}.", facingBack: "By the compass you're facing against the direction of travel, so that's on your {side}.",
+trackNoteSay: "Your note on track {r}: {n}", trainNearestWay: "Nearest: {p}, {d} {ahead}.", aheadW: "ahead", behindW: "behind",
+exitPlatformN: "Platform {r}.", exitPlatformP: "{p}.",
+shTitle: "Shared stations and routes", shBtn: "Shared stations and routes (download)", shLoading: "Loading the list...", shFail: "The list couldn't be loaded. Check the internet connection.",
+shNone: "Nothing has been shared yet.", shHow: "To share your own station or route with others: export it (Export (file) at a place, Share the route (file) at a route) and send the file to the app's maintainer. After a check it is published here for everyone. The notes are public, so write nothing personal in them.",
+shPlace: "station or place", shRoute: "route", shUpdated: "updated {d}", shGot: "Downloaded: {p}.", shGetFail: "It couldn't be downloaded.", shReplace: "You already have {p} from here. Replace it with the newest version? (Your own changes to it would be lost.)",
+shareRoute: "Share the route (file)", routeImportedJson: "Route imported with its points and notes: {p}.",
+kindTrackN: "Track {r}", customTrack: "Another track (type its number)", fromMapWord: "map",
+stPointSaved: "Point saved: {p}.",
+trainNeedPlace: "Watching the train works from a place with tracks from the map.", trainBusy: "Not during guidance or recording.",
 lblNavVibes: "Vibrations during route navigation (phones that can vibrate, e.g. in the Android app): before a turn left 1 pulse, right 2 pulses (short at the first countdown, longer at the next, long at \"now\"); off the route 2 long, walking the opposite way 3 long",
 otherWay: "You're going another way.", otherWayRecalc: "You're going another way, recalculating the route...",
 lblRouteNameStreets: "When I finish recording a route, find the streets I walked along and offer names from them",
@@ -809,7 +842,7 @@ compassWarning: "Compass may be unreliable, try calibrating it by waving your ph
 editRoute: "Edit", editRouteTitle: "Edit route", renamePoint: "Rename", deletePoint: "Delete",
 lblUseNote: "From list", useNoteAria: "Use next prepared note", noteAssigned: "Note assigned:",
 confirmDeletePoint: "Delete point", editRouteDone: "Done",
-exportGpx: "Export GPX", importGpx: "Import GPX file",
+exportGpx: "Export GPX", importGpx: "Import a route (GPX or a shared route file)",
 gpxImportFailed: "Could not read any points from that file.", gpxImported: "Route imported.",
 navigateRoute: "Navigate", navigateBack: "Navigate back (reversed)",
 lblStraightSegment: "Straight segment", straightHoldLabel: "Straight segment",
@@ -894,6 +927,37 @@ streetsUpToNote: "Ulice a križovatky sú zahrnuté do {r}.", streetsError: "Uli
 bendRight: "Trasa zatáča doprava.", bendLeft: "Trasa zatáča doľava.",
 backToMain: "Späť na hlavnú obrazovku", mainScreen: "Hlavná obrazovka", toTop: "Späť na začiatok obrazovky",
 lblOffRouteHint: "Keď odídem z trasy, povedať aj to, že sa vzďaľujem, a kde je ďalší bod",
+lblStations: "Stanice a miesta", lblSharedRoutes: "Zdieľané stanice a trasy (stiahnuť)",
+stTitle: "Stanice a miesta", stNone: "Zatiaľ žiadne miesta. Miesto je napríklad stanica: jej nástupištia, schody, vchody a vaše poznámky.",
+stNew: "Nové miesto tu (napríklad stanica)", stNewName: "Názov miesta (napríklad Stanica Nové Zámky):", stNewDesc: "Popis (nepovinný), napríklad ako sa dostať z haly na nástupištia:",
+stImport: "Importovať miesto (súbor)", stImported: "Miesto importované: {p}.", stImportBad: "Tento súbor nie je miesto z tejto aplikácie.",
+stNearYou: "Ste pri: {p}, {d}.", stAway: "{p}, {d}",
+stDesc: "Popis", stNoDesc: "Bez popisu.", stEditDesc: "Upraviť popis", stWhere: "Kde som tu",
+stAddPoint: "Pridať bod tu", stPointKind: "Čo je tu?", stPointName: "Názov bodu:", stPointNote: "Poznámka (nepovinná), napríklad kam vedie:",
+stPoints: "Body ({n})", stPointNone: "Zatiaľ žiadne body. Pridáte ich tlačidlom Pridať bod tu alebo z mapy.",
+stNavigate: "Naviguj ma tam", stEditNote: "Upraviť poznámku", stRename: "Premenovať", stDelete: "Vymazať", stDeleteQ: "Vymazať {p}?", stDeleted: "Vymazané.",
+stFromMap: "Doplniť z mapy (nástupištia, koľaje, schody, výťahy)", stMapWorking: "Pozerám mapu okolo miesta...", stMapDone: "Z mapy: nástupištia {pl}, koľaje {tr}, schody {stp}, výťahy {lf}.", stMapFail: "Mapu sa nepodarilo načítať (nie je internet alebo je služba vyťažená).",
+stTrackNotes: "Poznámky ku koľajam", stTrackNote: "Poznámka ku koľaji {r} (napríklad: od Bratislavy vystupovať vľavo):", stTrackNoteNone: "bez poznámky", stNoTracks: "Mapa tu neukazuje očíslované koľaje. Najprv použite Doplniť z mapy.",
+stExport: "Exportovať (súbor)", stDeletePlace: "Vymazať toto miesto", stDeletePlaceQ: "Vymazať miesto {p} so všetkými bodmi?",
+stAt: "Ste pri: {p}, {d}.", stNearest: "Najbližšie: {p}, {d}, {dir}.", stNoPoints: "Toto miesto nemá body blízko vás.",
+noteWord2: "poznámka",
+kindEntrance: "Vchod", kindDoor: "Dvere na nástupištia", kindStairs: "Schody", kindUnderpass: "Podchod", kindLift: "Výťah", kindPlatform: "Nástupište", kindTicket: "Pokladňa", kindOther: "Iné",
+trainStart: "Vo vlaku: sledovať zastavenie", trainStop: "Ukončiť sledovanie vlaku", trainOn: "Sledujem vlak. Keď zastaví v mieste {p}, opýtam sa na koľaj a poviem, na ktorú stranu vystúpiť.", trainOff: "Vlak už nesledujem.",
+trainStopped: "Vlak zastal v mieste {p}. Na ktorej koľaji? Ak ste ju počuli v hlásení, vyberte ju.", trainWhichTrack: "Ktorá koľaj?", trainGuess: "Neviem, odhadni podľa GPS",
+trainSide: "Na ktorú stranu vystúpiť", trainNoCourse: "Neviem, ktorým smerom ide vlak. Zapnite Vo vlaku: sledovať zastavenie ešte počas jazdy.",
+trainNoTrack: "Koľaj {r} nie je na mape blízko vás.", trainNoPlatform: "Mapa tu nepozná nástupište pri koľaji {r}.",
+exitLeft: "Vystupujte vľavo v smere jazdy.", exitRight: "Vystupujte vpravo v smere jazdy.", exitBoth: "Nástupištia sú na oboch stranách.",
+exitProbably: "Pravdepodobne: ", exitUnsure: "Podľa GPS to neviem povedať s istotou: {opts}. Vyberte koľaj, ktorú ste počuli v hlásení.", exitOpt: "na koľaji {r} {side}", sideLeftW: "vľavo", sideRightW: "vpravo",
+facingFwd: "Podľa kompasu ste otočený v smere jazdy, teda {side} od vás.", facingBack: "Podľa kompasu ste otočený proti smeru jazdy, teda {side} od vás.",
+trackNoteSay: "Vaša poznámka ku koľaji {r}: {n}", trainNearestWay: "Najbližšie: {p}, {d} {ahead}.", aheadW: "vpredu", behindW: "vzadu",
+exitPlatformN: "Nástupište {r}.", exitPlatformP: "{p}.",
+shTitle: "Zdieľané stanice a trasy", shBtn: "Zdieľané stanice a trasy (stiahnuť)", shLoading: "Načítavam zoznam...", shFail: "Zoznam sa nepodarilo načítať. Skontrolujte pripojenie na internet.",
+shNone: "Zatiaľ tu nikto nič nezdieľal.", shHow: "Ak chcete s ostatnými zdieľať vlastnú stanicu alebo trasu: exportujte ju (pri mieste Exportovať (súbor), pri trase Zdieľať trasu (súbor)) a súbor pošlite správcovi aplikácie. Po kontrole ho zverejní tu pre všetkých. Poznámky budú verejné, nepíšte do nich nič osobné.",
+shPlace: "stanica alebo miesto", shRoute: "trasa", shUpdated: "aktualizované {d}", shGot: "Stiahnuté: {p}.", shGetFail: "Nepodarilo sa stiahnuť.", shReplace: "{p} odtiaľto už máte. Nahradiť najnovšou verziou? (Vaše vlastné zmeny v nej by sa stratili.)",
+shareRoute: "Zdieľať trasu (súbor)", routeImportedJson: "Trasa importovaná aj s bodmi a poznámkami: {p}.",
+kindTrackN: "Koľaj {r}", customTrack: "Iná koľaj (napíšte číslo)", fromMapWord: "mapa",
+stPointSaved: "Bod uložený: {p}.",
+trainNeedPlace: "Sledovanie vlaku funguje z miesta s koľajami z mapy.", trainBusy: "Nie počas vedenia alebo nahrávania.",
 lblNavVibes: "Vibrácie pri navigácii (na telefónoch, ktoré vedia vibrovať, napr. v Android aplikácii): pred odbočkou vľavo 1-krát, vpravo 2-krát (pri prvom odpočítaní krátko, pri ďalšom dlhšie, pri „teraz“ dlho); mimo trasy 2 dlhé, opačným smerom 3 dlhé",
 otherWay: "Idete inou cestou.", otherWayRecalc: "Idete inou cestou, prepočítavam trasu...",
 lblRouteNameStreets: "Keď dokončím nahrávanie trasy, zistiť, cez ktoré ulice som išiel, a ponúknuť podľa nich názov",
@@ -1033,7 +1097,7 @@ compassWarning: "Kompas môže byť nespoľahlivý, skús ho skalibrovať pohybo
 editRoute: "Upraviť", editRouteTitle: "Upraviť trasu", renamePoint: "Premenovať", deletePoint: "Zmazať",
 lblUseNote: "Zo zoznamu", useNoteAria: "Použiť ďalšiu pripravenú poznámku", noteAssigned: "Poznámka priradená:",
 confirmDeletePoint: "Zmazať bod", editRouteDone: "Hotovo",
-exportGpx: "Export GPX", importGpx: "Importovať GPX súbor",
+exportGpx: "Export GPX", importGpx: "Importovať trasu (GPX alebo súbor zdieľanej trasy)",
 gpxImportFailed: "Z tohto súboru sa nepodarilo prečítať žiadne body.", gpxImported: "Trasa importovaná.",
 navigateRoute: "Navigovať", navigateBack: "Navigovať späť (opačne)",
 lblStraightSegment: "Rovný úsek", straightHoldLabel: "Rovný úsek",
@@ -1095,7 +1159,7 @@ document.getElementById('lblRecordVoiceFeedback').textContent = t('lblRecordVoic
 document.getElementById('lblTotalDist').textContent = t('lblTotalDist');
 document.getElementById('lblAutoStart').textContent = t('lblAutoStart');
 document.getElementById('lblPauseOnLeave').textContent = t('lblPauseOnLeave');
-['lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
+['lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
 document.getElementById('appVersion').textContent = t('versionWord') + ' ' + APP_VERSION + (NATIVE_VERSION ? ' · Android ' + NATIVE_VERSION : '');
 document.getElementById('lblRecWhereAmI').textContent = t('lblWhereAmI');
 document.getElementById('lblRecRepeat').textContent = t('lblRepeatLast');
@@ -4874,6 +4938,7 @@ renderNavSteps();
 };
 // From the app's service during route navigation: a GPS fix, a compass reading, Stop in the notification
 window.__androidFix = function(c){
+if(nativeTrain && c){ trainFix({ latitude: c.lat, longitude: c.lon, accuracy: c.acc }); return; }
 if(!nativeRoute || !c) return;
 handleGPS({ coords: { latitude: c.lat, longitude: c.lon, accuracy: c.acc, speed: c.speed, heading: c.bearing, altitude: null, altitudeAccuracy: null }, timestamp: c.time || Date.now() });
 };
@@ -4882,6 +4947,7 @@ if(!nativeRoute || !o || typeof o.h !== 'number') return;
 handleOrientation({ webkitCompassHeading: o.h });
 };
 window.__androidFeedStop = function(){
+if(nativeTrain){ stopTrainWatch(true); return; }
 if(nativeRoute && navMode === 'route') stopRouteNav(false);
 };
 // Location wasn't allowed: no route without GPS
@@ -5182,6 +5248,466 @@ offRouteDist.addEventListener('change', saveSettings);
 offRouteHint.addEventListener('change', saveSettings);
 markCrossingBtn.addEventListener('click', openMarkCrossing);
 reportMapBtn.addEventListener('click', openReportMap);
+// ---------- Stations and places: your own points, notes, the map's platforms and tracks, the train ----------
+const PLACES_KEY = 'directionAssistantPlaces';
+const PLACE_KINDS = [['entrance', 'kindEntrance'], ['door', 'kindDoor'], ['stairs', 'kindStairs'], ['underpass', 'kindUnderpass'], ['lift', 'kindLift'], ['platform', 'kindPlatform'], ['ticket', 'kindTicket'], ['other', 'kindOther']];
+function loadPlaces(){ try{ const a = JSON.parse(localStorage.getItem(PLACES_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function savePlaces(a){ try{ localStorage.setItem(PLACES_KEY, JSON.stringify(a)); }catch(e){} }
+function storePlace(pl){ const a = loadPlaces(); const i = a.findIndex((x) => x.id === pl.id); if(i >= 0) a[i] = pl; else a.push(pl); savePlaces(a); }
+function placeById(id){ return loadPlaces().find((x) => x.id === id) || null; }
+const stationsBtn = document.getElementById('stationsBtn');
+// Local flat coordinates in meters around a point (x east, y north): good enough within a station
+function toXY(o, p){ return { x: (p.lon - o.lon) * 111320 * Math.cos(o.lat * Math.PI / 180), y: (p.lat - o.lat) * 111320 }; }
+function freshPos(){ return latestPos && performance.now() - latestPos.time < 20000 ? { lat: latestPos.coords.latitude, lon: latestPos.coords.longitude } : null; }
+function placePointText(pt, pos, heading){
+let txt = pt.label;
+if(pos){ txt += ', ' + formatDist(haversineMeters(pos.lat, pos.lon, pt.lat, pt.lon)) + ', ' + describeDirection(bearingDegrees(pos.lat, pos.lon, pt.lat, pt.lon), heading); }
+if(pt.note) txt += ', ' + t('noteWord2') + ': ' + pt.note;
+return txt;
+}
+function openStations(){
+ensureHeadingSensor();
+const sheet = {
+title: () => t('stTitle'), trigger: stationsBtn,
+render(body){
+const places = loadPlaces();
+const pos = freshPos();
+if(!places.length) body.appendChild(sheetEl('p', 'sheet-text', t('stNone')));
+const withD = places.map((pl) => ({ pl, d: pos ? haversineMeters(pos.lat, pos.lon, pl.lat, pl.lon) : null }));
+if(pos) withD.sort((a, b) => a.d - b.d);
+withD.forEach(({ pl, d }, i) => {
+const txt = d !== null && i === 0 && d <= 1000 ? t('stNearYou').replace('{p}', pl.name).replace('{d}', formatDist(d)) : (d !== null ? t('stAway').replace('{p}', pl.name).replace('{d}', formatDist(d)) : pl.name);
+sheetButton(body, txt, () => openPlace(pl.id), i === 0 && d !== null && d <= 1000);
+});
+sheetButton(body, t('stNew'), newPlace).id = 'stNewBtn';
+sheetButton(body, t('stImport'), importPlace).id = 'stImportBtn';
+sheetButton(body, t('shBtn'), () => openShared()).id = 'stSharedBtn';
+}
+};
+openSheet(sheet);
+// The distances once the position is known
+if(!freshPos()) getPosition().then(() => { if(topSheet() === sheet) renderSheet(); }, () => {});
+}
+async function newPlace(){
+const name = window.prompt(t('stNewName'), '');
+if(!name || !name.trim()) return;
+const desc = window.prompt(t('stNewDesc'), '') || '';
+let pos;
+try{ pos = await getPosition(); }catch(e){ sayEvent(t('errNoGPS')); return; }
+const pl = { id: 'pl' + Date.now().toString(36), name: name.trim(), desc: desc.trim(), lat: pos.coords.latitude, lon: pos.coords.longitude, points: [], tracks: [], platforms: [], trackNotes: {}, createdAt: Date.now() };
+storePlace(pl);
+openPlace(pl.id);
+}
+function importPlace(){
+const inp = document.createElement('input');
+inp.type = 'file'; inp.accept = '.json,application/json';
+inp.addEventListener('change', () => {
+const f = inp.files && inp.files[0];
+if(!f) return;
+const rd = new FileReader();
+rd.onload = () => {
+if(!importPlaceData(String(rd.result), null)){ sayEvent(t('stImportBad')); return; }
+renderSheet();
+};
+rd.readAsText(f);
+});
+inp.click();
+}
+function exportPlace(pl){
+const data = JSON.stringify(Object.assign({ app: 'direction-assistant-place' }, pl));
+const name = (pl.name || 'place').replace(/[^\w\- ]/g, '') + '.json';
+if(NATIVE && nativeCall('saveFile', name, 'application/json', data) === true) return;
+const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function openPlace(id){
+const sheet = {
+title: () => { const pl = placeById(id); return pl ? pl.name : ''; },
+render(body){
+const pl = placeById(id);
+if(!pl){ closeSheet(); return; }
+const pos = freshPos(), heading = currentKnownHeading();
+body.appendChild(sheetEl('h3', 'sheet-h', t('stDesc')));
+body.appendChild(sheetEl('p', 'sheet-text', pl.desc || t('stNoDesc')));
+sheetButton(body, t('stEditDesc'), () => { const v = window.prompt(t('stNewDesc'), pl.desc || ''); if(v === null) return; pl.desc = v.trim(); storePlace(pl); renderSheet(); });
+sheetButton(body, t('stWhere'), () => whereInPlace(id), true);
+sheetButton(body, trainWatch && trainWatch.placeId === id ? t('trainStop') : t('trainStart'), () => { if(trainWatch && trainWatch.placeId === id) stopTrainWatch(true); else startTrainWatch(id); renderSheet(); }).id = 'stTrainBtn';
+sheetButton(body, t('trainSide'), () => askTrack(id)).id = 'stSideBtn';
+sheetButton(body, t('stAddPoint'), () => addPlacePoint(id)).id = 'stAddBtn';
+body.appendChild(sheetEl('h3', 'sheet-h', t('stPoints').replace('{n}', pl.points.length)));
+if(!pl.points.length) body.appendChild(sheetEl('p', 'sheet-text', t('stPointNone')));
+const pts = pl.points.slice();
+if(pos) pts.sort((a, b) => haversineMeters(pos.lat, pos.lon, a.lat, a.lon) - haversineMeters(pos.lat, pos.lon, b.lat, b.lon));
+pts.forEach((pt) => { sheetButton(body, placePointText(pt, pos, heading), () => openPlacePoint(id, pt.id)).className = 'sheet-btn st-point'; });
+sheetButton(body, t('stTrackNotes'), () => openTrackNotes(id));
+sheetButton(body, t('stFromMap'), () => fillPlaceFromMap(id)).id = 'stMapBtn';
+sheetButton(body, t('stExport'), () => exportPlace(pl));
+sheetButton(body, t('stDeletePlace'), () => {
+if(!window.confirm(t('stDeletePlaceQ').replace('{p}', pl.name))) return;
+if(trainWatch && trainWatch.placeId === id) stopTrainWatch(false);
+savePlaces(loadPlaces().filter((x) => x.id !== id));
+sayEvent(t('stDeleted'));
+closeSheet();
+});
+}
+};
+openSheet(sheet);
+if(!freshPos()) getPosition().then(() => { if(topSheet() === sheet) renderSheet(); }, () => {});
+}
+function addPlacePoint(id){
+openLabelPicker(document.getElementById('stAddBtn') || stationsBtn, async (kindLabel) => {
+const name = window.prompt(t('stPointName'), kindLabel);
+if(!name || !name.trim()) return;
+const note = window.prompt(t('stPointNote'), '') || '';
+let pos;
+try{ pos = await getPosition(); }catch(e){ sayEvent(t('errNoGPS')); return; }
+const pl = placeById(id);
+if(!pl) return;
+const kind = (PLACE_KINDS.find((k) => t(k[1]) === kindLabel) || ['other'])[0];
+pl.points.push({ id: 'pt' + Date.now().toString(36), kind: kind, label: name.trim(), note: note.trim(), lat: pos.coords.latitude, lon: pos.coords.longitude, acc: Math.round(pos.coords.accuracy) });
+storePlace(pl);
+sayEvent(t('stPointSaved').replace('{p}', name.trim()));
+renderSheet();
+}, { labels: PLACE_KINDS.map((k) => t(k[1])), title: t('stPointKind'), customText: t('customLabel') });
+}
+function openPlacePoint(id, ptId){
+openSheet({
+title: () => { const pl = placeById(id); const pt = pl && pl.points.find((x) => x.id === ptId); return pt ? pt.label : ''; },
+render(body){
+const pl = placeById(id); const pt = pl && pl.points.find((x) => x.id === ptId);
+if(!pt){ closeSheet(); return; }
+body.appendChild(sheetEl('p', 'sheet-text', placePointText(pt, freshPos(), currentKnownHeading())));
+sheetButton(body, t('stNavigate'), () => { closeSheet(true); startTracking({ name: pt.label, lat: pt.lat, lon: pt.lon }); }, true);
+sheetButton(body, t('stEditNote'), () => { const v = window.prompt(t('stPointNote'), pt.note || ''); if(v === null) return; pt.note = v.trim(); storePlace(pl); renderSheet(); });
+sheetButton(body, t('stRename'), () => { const v = window.prompt(t('stPointName'), pt.label); if(!v || !v.trim()) return; pt.label = v.trim(); storePlace(pl); renderSheet(); });
+sheetButton(body, t('stDelete'), () => { if(!window.confirm(t('stDeleteQ').replace('{p}', pt.label))) return; pl.points = pl.points.filter((x) => x.id !== ptId); storePlace(pl); sayEvent(t('stDeleted')); closeSheet(); });
+}
+});
+}
+function trackRefs(pl){
+const refs = [];
+(pl.tracks || []).forEach((tr) => { if(tr.ref && !refs.includes(tr.ref)) refs.push(tr.ref); });
+return refs.sort((a, b) => (parseInt(a, 10) || 999) - (parseInt(b, 10) || 999) || String(a).localeCompare(String(b)));
+}
+function openTrackNotes(id){
+openSheet({
+title: () => t('stTrackNotes'),
+render(body){
+const pl = placeById(id);
+if(!pl){ closeSheet(); return; }
+const refs = trackRefs(pl);
+if(!refs.length) body.appendChild(sheetEl('p', 'sheet-text', t('stNoTracks')));
+refs.forEach((r) => sheetButton(body, t('kindTrackN').replace('{r}', r) + ': ' + ((pl.trackNotes || {})[r] || t('stTrackNoteNone')), () => {
+const v = window.prompt(t('stTrackNote').replace('{r}', r), (pl.trackNotes || {})[r] || '');
+if(v === null) return;
+pl.trackNotes = pl.trackNotes || {};
+if(v.trim()) pl.trackNotes[r] = v.trim(); else delete pl.trackNotes[r];
+storePlace(pl); renderSheet();
+}));
+}
+});
+}
+async function whereInPlace(id){
+let pos;
+try{ pos = await getPosition(); }catch(e){ sayEvent(t('errNoGPS')); return; }
+const pl = placeById(id);
+if(!pl) return;
+const here = { lat: pos.coords.latitude, lon: pos.coords.longitude }, heading = currentKnownHeading();
+const pts = pl.points.map((pt) => ({ pt, d: haversineMeters(here.lat, here.lon, pt.lat, pt.lon) })).filter((x) => x.d <= 300).sort((a, b) => a.d - b.d);
+if(!pts.length){ sayEvent(t('stNoPoints')); return; }
+const parts = [];
+if(pts[0].d <= 15) parts.push(t('stAt').replace('{p}', pts[0].pt.label + (pts[0].pt.note ? ' (' + pts[0].pt.note + ')' : '')).replace('{d}', formatDist(pts[0].d)));
+// The nearest of each kind (stairs, underpass, lift, platform, entrance, door)
+['stairs', 'underpass', 'lift', 'platform', 'door', 'entrance'].forEach((k) => {
+const hit = pts.find((x) => x.pt.kind === k && !(pts[0].d <= 15 && x === pts[0]));
+if(hit) parts.push(t('stNearest').replace('{p}', hit.pt.label).replace('{d}', formatDist(hit.d)).replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, hit.pt.lat, hit.pt.lon), heading)));
+});
+if(!parts.length) parts.push(t('stNearest').replace('{p}', pts[0].pt.label).replace('{d}', formatDist(pts[0].d)).replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, pts[0].pt.lat, pts[0].pt.lon), heading)));
+sayEvent(parts.join(' '));
+}
+// Platforms (with their numbers), numbered tracks, stairs and lifts within 600 m, from OpenStreetMap
+async function fillPlaceFromMap(id){
+const pl0 = placeById(id);
+if(!pl0) return;
+sayEvent(t('stMapWorking'));
+const a = '(around:600,' + pl0.lat.toFixed(6) + ',' + pl0.lon.toFixed(6) + ')';
+const q = '[out:json][timeout:25];(way' + a + '["railway"="rail"]["railway:track_ref"];way' + a + '["railway"="platform"];way' + a + '["public_transport"="platform"]["train"="yes"];way' + a + '["highway"="steps"];node' + a + '["highway"="elevator"];);out geom tags;';
+const els = await overpassQuery(q, 20000);
+const pl = placeById(id);
+if(!pl) return;
+if(!els){ sayEvent(t('stMapFail')); return; }
+const geom = (e) => (e.geometry || []).map((g) => [g.lat, g.lon]);
+const mid = (g) => g.length ? { lat: g.reduce((s, x) => s + x[0], 0) / g.length, lon: g.reduce((s, x) => s + x[1], 0) / g.length } : null;
+const tracks = [], platforms = [], mapPts = [];
+const seenPf = {};
+els.forEach((e) => {
+const tg = e.tags || {};
+if(e.type === 'way' && tg.railway === 'rail' && tg['railway:track_ref']){ tracks.push({ ref: String(tg['railway:track_ref']), pts: geom(e) }); return; }
+if(e.type === 'way' && (tg.railway === 'platform' || tg.public_transport === 'platform')){
+if(seenPf[e.id]) return; seenPf[e.id] = true;
+const ref = tg.ref || tg.local_ref || '';
+const g = geom(e); platforms.push({ ref: ref, pts: g });
+const c = mid(g); if(c) mapPts.push({ kind: 'platform', label: t('kindPlatform') + (ref ? ' ' + ref : '') + ' (' + t('fromMapWord') + ')', lat: c.lat, lon: c.lon });
+return;
+}
+if(e.type === 'way' && tg.highway === 'steps'){ const c = mid(geom(e)); if(c) mapPts.push({ kind: 'stairs', label: t('kindStairs') + ' (' + t('fromMapWord') + ')', lat: c.lat, lon: c.lon }); return; }
+if(e.type === 'node' && tg.highway === 'elevator') mapPts.push({ kind: 'lift', label: t('kindLift') + ' (' + t('fromMapWord') + ')', lat: e.lat, lon: e.lon });
+});
+pl.tracks = tracks; pl.platforms = platforms; pl.mapAt = Date.now();
+// Points from the map are replaced; your own points stay
+pl.points = pl.points.filter((x) => !x.fromMap).concat(mapPts.map((x, i) => Object.assign({ id: 'm' + i + Date.now().toString(36), fromMap: true, note: '' }, x)));
+storePlace(pl);
+sayEvent(t('stMapDone').replace('{pl}', platforms.length).replace('{tr}', trackRefs(pl).length).replace('{stp}', mapPts.filter((x) => x.kind === 'stairs').length).replace('{lf}', mapPts.filter((x) => x.kind === 'lift').length));
+renderSheet();
+}
+
+// ----- In the train: when it stops, which side to get off
+let trainWatch = null;
+function startTrainWatch(id){
+if(running || recording) { sayEvent(t('trainBusy')); return; }
+const pl = placeById(id);
+if(!pl || !trackRefs(pl).length){ sayEvent(t('trainNeedPlace')); return; }
+if(trainWatch) stopTrainWatch(false);
+// Pressed by you, so the compass may be asked for (your own left or right when the train stops)
+ensureHeadingSensor(true);
+trainWatch = { placeId: id, fixes: [], course: null, moving: false, slowSince: 0, asked: false, watchId: null };
+if(NATIVE_FEED && nativeCall('startRouteFeed', pl.name) === true) nativeTrain = true;
+else if(navigator.geolocation){ trainWatch.watchId = navigator.geolocation.watchPosition((p) => trainFix(p.coords), () => {}, { enableHighAccuracy: true }); requestWakeLock(); }
+sayEvent(t('trainOn').replace('{p}', pl.name));
+}
+function stopTrainWatch(say){
+if(!trainWatch) return;
+if(nativeTrain){ nativeTrain = false; nativeCall('stopRouteFeed'); }
+if(trainWatch.watchId !== null) navigator.geolocation.clearWatch(trainWatch.watchId);
+trainWatch = null;
+releaseWakeLock();
+if(say) sayEvent(t('trainOff'));
+if(!sheetOverlay.hidden) renderSheet();
+}
+function trainFix(c){
+if(!trainWatch || !c || c.accuracy > 60) return;
+rememberFix(c);
+const now = performance.now();
+const f = { lat: c.latitude, lon: c.longitude, t: now, acc: c.accuracy };
+trainWatch.fixes.push(f);
+while(trainWatch.fixes.length && now - trainWatch.fixes[0].t > 180000) trainWatch.fixes.shift();
+// Speed over the last 4 s or more
+const old = trainWatch.fixes.slice().reverse().find((x) => now - x.t >= 4000);
+if(!old) return;
+const dist = haversineMeters(old.lat, old.lon, f.lat, f.lon), v = dist / ((now - old.t) / 1000);
+if(v >= 3 && dist >= 12){
+// The direction of travel: kept from the last stretch the train really moved
+trainWatch.course = bearingDegrees(old.lat, old.lon, f.lat, f.lon);
+trainWatch.moving = true; trainWatch.slowSince = 0; trainWatch.asked = false;
+return;
+}
+// Standing: under 0.8 m/s over the last 3 s, for 3 s (so it's said about 6 s after the train stops)
+const old3 = trainWatch.fixes.slice().reverse().find((x) => now - x.t >= 3000);
+const v3 = old3 ? haversineMeters(old3.lat, old3.lon, f.lat, f.lon) / ((now - old3.t) / 1000) : v;
+if(v3 < 0.8){
+if(!trainWatch.slowSince) trainWatch.slowSince = now;
+const pl = placeById(trainWatch.placeId);
+if(trainWatch.moving && !trainWatch.asked && now - trainWatch.slowSince >= 3000 && pl && haversineMeters(f.lat, f.lon, pl.lat, pl.lon) <= 1500){
+trainWatch.asked = true; trainWatch.moving = false;
+sayEvent(t('trainStopped').replace('{p}', pl.name));
+askTrack(pl.id);
+}
+} else trainWatch.slowSince = 0;
+}
+// Where the train stands: the average of the fixes since it stopped (or the last few)
+function trainPos(){
+if(!trainWatch || !trainWatch.fixes.length) return null;
+const fx = trainWatch.slowSince ? trainWatch.fixes.filter((x) => x.t >= trainWatch.slowSince) : trainWatch.fixes.slice(-5);
+const use = fx.length ? fx : trainWatch.fixes.slice(-5);
+return { lat: use.reduce((s, x) => s + x.lat, 0) / use.length, lon: use.reduce((s, x) => s + x.lon, 0) / use.length };
+}
+async function askTrack(id){
+const pl = placeById(id);
+if(!pl) return;
+const refs = trackRefs(pl);
+if(!refs.length){ sayEvent(t('stNoTracks')); return; }
+let pos = trainPos();
+if(!pos){ try{ const p = await getPosition(); pos = { lat: p.coords.latitude, lon: p.coords.longitude }; }catch(e){ sayEvent(t('errNoGPS')); return; } }
+// Nearest tracks first
+const near = refs.map((r) => ({ r, d: nearestOnTrack(pl, r, pos) })).filter((x) => x.d && x.d.dist <= 60).sort((a, b) => a.d.dist - b.d.dist).map((x) => x.r);
+const labels = near.map((r) => t('kindTrackN').replace('{r}', r)).concat([t('trainGuess')]);
+openLabelPicker(document.getElementById('stSideBtn') || stationsBtn, (lbl) => {
+// One of the listed tracks, the guess, or a number typed in
+const typed = lbl === t('trainGuess') ? null : lbl.replace(/^\D*/, '').trim();
+const r = near.find((x) => t('kindTrackN').replace('{r}', x) === lbl) || (typed ? (refs.find((x) => x.toLowerCase() === typed.toLowerCase()) || typed) : null);
+sayEvent(exitSideText(pl, pos, trainWatch && trainWatch.course, r || null));
+}, { labels: labels, title: t('trainWhichTrack'), customText: t('customTrack'), customPrompt: t('trainWhichTrack'), customDefault: '' });
+}
+// The nearest point of a track (any of its pieces) to a position: { dist, a, b, p } in local meters around pos
+function nearestOnTrack(pl, ref, pos){
+let best = null;
+(pl.tracks || []).forEach((tr) => {
+if(tr.ref !== ref) return;
+for(let k = 0; k + 1 < tr.pts.length; k++){
+const A = toXY(pos, { lat: tr.pts[k][0], lon: tr.pts[k][1] }), B = toXY(pos, { lat: tr.pts[k + 1][0], lon: tr.pts[k + 1][1] });
+const dx = B.x - A.x, dy = B.y - A.y, L2 = dx * dx + dy * dy || 1;
+const u = Math.max(0, Math.min(1, (-A.x * dx - A.y * dy) / L2));
+const P = { x: A.x + u * dx, y: A.y + u * dy };
+const dist = Math.hypot(P.x, P.y);
+if(!best || dist < best.dist) best = { dist, a: A, b: B, p: P };
+}
+});
+return best;
+}
+// Which side of the track the platform is, seen in the direction of travel: 'left' | 'right' | 'both' | null
+function platformSide(pl, pos, seg, course){
+let tx = seg.b.x - seg.a.x, ty = seg.b.y - seg.a.y;
+const L = Math.hypot(tx, ty) || 1; tx /= L; ty /= L;
+const cx = Math.sin(course * Math.PI / 180), cy = Math.cos(course * Math.PI / 180);
+if(tx * cx + ty * cy < 0){ tx = -tx; ty = -ty; }
+const sides = { left: Infinity, right: Infinity }, refs = { left: '', right: '' };
+const consider = (q, ref) => {
+const rx = q.x - seg.p.x, ry = q.y - seg.p.y;
+const along = rx * tx + ry * ty, lat = tx * ry - ty * rx;
+if(Math.abs(along) > 40 || Math.abs(lat) < 0.8 || Math.abs(lat) > 15) return;
+const k = lat > 0 ? 'left' : 'right';
+if(Math.abs(lat) < sides[k]){ sides[k] = Math.abs(lat); refs[k] = ref || ''; }
+};
+(pl.platforms || []).forEach((pf) => {
+const g = pf.pts.map((x) => toXY(pos, { lat: x[0], lon: x[1] }));
+for(let k = 0; k < g.length; k++){
+consider(g[k], pf.ref);
+if(k + 1 < g.length){ const n = Math.ceil(Math.hypot(g[k + 1].x - g[k].x, g[k + 1].y - g[k].y) / 2); for(let j = 1; j < n; j++) consider({ x: g[k].x + (g[k + 1].x - g[k].x) * j / n, y: g[k].y + (g[k + 1].y - g[k].y) * j / n }, pf.ref); }
+}
+});
+// Your own platform points count too; their name is said as the platform
+pl.points.filter((x) => x.kind === 'platform' && !x.fromMap).forEach((x) => consider(toXY(pos, x), x.label));
+if(sides.left === Infinity && sides.right === Infinity) return null;
+if(sides.left !== Infinity && sides.right !== Infinity && Math.abs(sides.left - sides.right) < 3) return { side: 'both', ref: '' };
+const side = sides.left < sides.right ? 'left' : 'right';
+return { side: side, ref: refs[side] };
+}
+function exitSideText(pl, pos, course, ref){
+if(course === null || course === undefined) return t('trainNoCourse');
+let side = null, used = ref, probably = false, pfRef = '';
+if(ref){
+const seg = nearestOnTrack(pl, ref, pos);
+if(!seg || seg.dist > 80) return t('trainNoTrack').replace('{r}', ref);
+const ps = platformSide(pl, pos, seg, course);
+if(!ps) return t('trainNoPlatform').replace('{r}', ref);
+side = ps.side; pfRef = ps.ref;
+} else {
+// From GPS alone: the tracks within 8 m of the nearest must all give the same side
+const cands = trackRefs(pl).map((r) => ({ r, seg: nearestOnTrack(pl, r, pos) })).filter((x) => x.seg && x.seg.dist <= 40).sort((a, b) => a.seg.dist - b.seg.dist);
+if(!cands.length) return t('trainNoTrack').replace('{r}', '?');
+const close = cands.filter((x) => x.seg.dist <= cands[0].seg.dist + 8).map((x) => { const ps = platformSide(pl, pos, x.seg, course); return { r: x.r, side: ps ? ps.side : null, pf: ps ? ps.ref : '' }; }).filter((x) => x.side);
+if(!close.length) return t('trainNoPlatform').replace('{r}', cands[0].r);
+if(close.some((x) => x.side !== close[0].side)) return t('exitUnsure').replace('{opts}', close.map((x) => t('exitOpt').replace('{r}', x.r).replace('{side}', t(x.side === 'left' ? 'sideLeftW' : x.side === 'right' ? 'sideRightW' : 'exitBoth').replace(/\.$/, ''))).join(', '));
+side = close[0].side; used = close[0].r; probably = true; pfRef = close[0].pf;
+}
+let txt = (probably ? t('exitProbably') : '') + t(side === 'left' ? 'exitLeft' : side === 'right' ? 'exitRight' : 'exitBoth');
+if(probably) txt = txt.replace(/^(.+?: )(\S)/, (m, a, b) => a + b.toLowerCase());
+// The platform's number (from the map) or the name of your own platform point
+if(pfRef && side !== 'both') txt += ' ' + (/^\d+[a-z]?$/i.test(pfRef) ? t('exitPlatformN').replace('{r}', pfRef) : t('exitPlatformP').replace('{p}', pfRef));
+// Your own left or right, when the compass says which way you face
+const h = currentKnownHeading();
+if(h !== null && side !== 'both'){
+const dd = Math.abs(angleDiff(h, course));
+if(dd <= 50) txt += ' ' + t('facingFwd').replace('{side}', t(side === 'left' ? 'sideLeftW' : 'sideRightW'));
+else if(dd >= 130) txt += ' ' + t('facingBack').replace('{side}', t(side === 'left' ? 'sideRightW' : 'sideLeftW'));
+}
+const note = used && pl.trackNotes && pl.trackNotes[used];
+if(note) txt += ' ' + t('trackNoteSay').replace('{r}', used).replace('{n}', note.replace(/([^.!?])$/, '$1.'));
+// The nearest stairs, underpass or lift, ahead or behind along the train
+const cx = Math.sin(course * Math.PI / 180), cy = Math.cos(course * Math.PI / 180);
+const ways = pl.points.filter((x) => ['stairs', 'underpass', 'lift'].includes(x.kind)).map((x) => ({ x, d: haversineMeters(pos.lat, pos.lon, x.lat, x.lon) })).filter((x) => x.d <= 250).sort((a, b) => a.d - b.d);
+if(ways.length){
+const q = toXY(pos, ways[0].x);
+txt += ' ' + t('trainNearestWay').replace('{p}', ways[0].x.label).replace('{d}', formatDist(ways[0].d)).replace('{ahead}', t(q.x * cx + q.y * cy >= 0 ? 'aheadW' : 'behindW'));
+}
+return txt;
+}
+stationsBtn.addEventListener('click', openStations);
+// ---------- Shared stations and routes: published on the app's own site, downloaded by anyone ----------
+const SHARED_BASE = 'https://matusbob.github.io/direction-assistant/data/shared/';
+function exportRouteJSON(r){
+const copy = JSON.parse(JSON.stringify(r));
+delete copy.namesPromise; delete copy.streetsDone;
+const data = JSON.stringify(Object.assign({ app: 'direction-assistant-route' }, copy));
+const name = (r.name || 'route').replace(/[^\w\- ]/g, '') + '.json';
+if(NATIVE && nativeCall('saveFile', name, 'application/json', data) === true) return;
+const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+// A route file of this app into Saved routes; shared: {id, updated} of the shared list (then a newer copy replaces the old)
+function importRouteData(text, shared){
+let r = null;
+try{ r = JSON.parse(text); }catch(e){ r = null; }
+if(!r || r.app !== 'direction-assistant-route' || !r.name || !Array.isArray(r.waypoints) || !r.waypoints.length || r.waypoints.some((w) => typeof w.lat !== 'number' || typeof w.lon !== 'number')) return false;
+delete r.app;
+let routes = loadRoutes();
+if(shared){ r.sharedId = shared.id; r.sharedUpdated = shared.updated || ''; routes = routes.filter((x) => x.sharedId !== shared.id); }
+r.id = Date.now().toString(36);
+r.createdAt = Date.now();
+routes.push(r);
+try{ localStorage.setItem(ROUTES_KEY, JSON.stringify(routes)); }catch(e){}
+sayEvent(shared ? t('shGot').replace('{p}', r.name) : t('routeImportedJson').replace('{p}', r.name));
+renderRouteList();
+return true;
+}
+function importPlaceData(text, shared){
+let pl = null;
+try{ pl = JSON.parse(text); }catch(e){ pl = null; }
+if(!pl || pl.app !== 'direction-assistant-place' || !pl.name || typeof pl.lat !== 'number' || !Array.isArray(pl.points)) return false;
+delete pl.app;
+pl.id = 'pl' + Date.now().toString(36);
+pl.tracks = Array.isArray(pl.tracks) ? pl.tracks : []; pl.platforms = Array.isArray(pl.platforms) ? pl.platforms : []; pl.trackNotes = pl.trackNotes || {};
+let places = loadPlaces();
+if(shared){ pl.sharedId = shared.id; pl.sharedUpdated = shared.updated || ''; places = places.filter((x) => x.sharedId !== shared.id); }
+places.push(pl);
+savePlaces(places);
+sayEvent(t(shared ? 'shGot' : 'stImported').replace('{p}', pl.name));
+return true;
+}
+function sharedDate(d){
+const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || '');
+return m ? (lang === 'sk' ? parseInt(m[3], 10) + '. ' + parseInt(m[2], 10) + '. ' + m[1] : m[1] + '-' + m[2] + '-' + m[3]) : '';
+}
+function openShared(trigger){
+const st = { text: t('shLoading'), items: null };
+const sheet = {
+title: () => t('shTitle'), trigger: trigger || stationsBtn,
+render(body){
+if(!st.items){ body.appendChild(sheetEl('p', 'sheet-text', st.text)).id = 'shStatus'; }
+else if(!st.items.length) body.appendChild(sheetEl('p', 'sheet-text', t('shNone'))).id = 'shStatus';
+(st.items || []).forEach((it) => {
+const kind = it.type === 'route' ? t('shRoute') : t('shPlace');
+const upd = it.updated ? ', ' + t('shUpdated').replace('{d}', sharedDate(it.updated)) : '';
+sheetButton(body, it.name + ' (' + kind + ')' + upd + (it.desc ? '. ' + it.desc : ''), () => getShared(it)).className = 'sheet-btn sh-item';
+});
+body.appendChild(sheetEl('p', 'sheet-text', t('shHow')));
+}
+};
+openSheet(sheet);
+fetchJson(SHARED_BASE + 'index.json?t=' + Date.now(), 10000).then((d) => {
+if(d && Array.isArray(d.items)) st.items = d.items.filter((it) => it && it.name && it.file && /^[\w\-\/]+\.json$/.test(it.file) && !/\.\./.test(it.file));
+else st.text = t('shFail');
+if(topSheet() === sheet) renderSheet();
+if(!st.items) sayEvent(st.text);
+});
+}
+async function getShared(it){
+const id = it.file;
+const have = it.type === 'route' ? loadRoutes().find((x) => x.sharedId === id) : loadPlaces().find((x) => x.sharedId === id);
+if(have && !window.confirm(t('shReplace').replace('{p}', have.name))) return;
+let text = null;
+try{
+const r = await fetch(SHARED_BASE + it.file + '?t=' + Date.now());
+text = r.ok ? await r.text() : null;
+}catch(e){ text = null; }
+const ok = text && (it.type === 'route' ? importRouteData(text, { id: id, updated: it.updated }) : importPlaceData(text, { id: id, updated: it.updated }));
+if(!ok) sayEvent(t('shGetFail'));
+}
+document.getElementById('sharedRoutesBtn').addEventListener('click', () => { closeRoutesOverlay(); openShared(routesBtn); });
+
+
 [offRouteCourse, autoRecalc, routeNameStreets, navVibes, routeAnnounceEvery, pointDistOn, turnConfirmOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
 recalcBtn.addEventListener('click', recalcRoute);
 distRange.addEventListener('change', saveSettings);
@@ -5541,7 +6067,10 @@ return { lat: lat, lon: lon, label: label };
 function importGPXFile(file){
 const reader = new FileReader();
 reader.onload = () => {
-const waypoints = parseGPX(String(reader.result));
+const text = String(reader.result);
+// A shared route file of this app: everything kept (points, notes, kinds)
+if(/^\s*\{/.test(text)){ if(!importRouteData(text, null)) { announceEvent(t('gpxImportFailed')); if(voiceMode.value !== 'off') speak(t('gpxImportFailed')); } return; }
+const waypoints = parseGPX(text);
 if(waypoints.length === 0){ announceEvent(t('gpxImportFailed')); if(voiceMode.value !== 'off') speak(t('gpxImportFailed')); return; }
 const name = window.prompt(t('routeNamePrompt'), file.name.replace(/\.gpx$/i, ''));
 if(name && name.trim()){
@@ -5656,7 +6185,12 @@ renderRouteList();
 }
 });
 
+const shareBtn = document.createElement('button');
+shareBtn.type = 'button'; shareBtn.className = 'menubtn'; shareBtn.style.flex = '1';
+shareBtn.textContent = t('shareRoute');
+shareBtn.addEventListener('click', () => { exportRouteJSON(r); });
 row3.appendChild(exportBtn);
+row3.appendChild(shareBtn);
 row3.appendChild(delBtn);
 
 wrapper.appendChild(navBtn);
