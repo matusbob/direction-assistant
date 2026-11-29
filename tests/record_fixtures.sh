@@ -1,6 +1,6 @@
 #!/bin/bash
 # Records the routing service's real answers used by the tests (tests/fixtures).
-# Two walks: Lesná 6 -> G. Bethlena 30 (Nové Zámky) and Nedbalova -> Hodžovo námestie (Bratislava, with traffic
+# Three walks: Lesná 6 -> G. Bethlena 30 and Čerešňová 11 -> Lesná 6 (Nové Zámky), and Nedbalova -> Hodžovo námestie (Bratislava, with traffic
 # lights, a gate and a bollard). Run from the repository root: bash tests/record_fixtures.sh
 set -e
 cd "$(dirname "$0")/fixtures"
@@ -22,6 +22,8 @@ route() { # name from_lat from_lon to_lat to_lon
 }
 route nz 47.97663 18.160866 47.9793543 18.1627105
 route ba 48.1440 17.1110 48.1486 17.1077
+# Čerešňová 11 -> Lesná 6 (the user's walk, version 57)
+route cer 47.975534 18.155965 47.976629 18.160866
 # What the router knows about every different path (crossings, lights, steps, bollards, gates)
 python3 - <<'EOF'
 import json, glob, subprocess, time, hashlib

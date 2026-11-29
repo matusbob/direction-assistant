@@ -24,7 +24,7 @@ const A0 = { lat: 47.97663, lon: 18.16087 };
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, approachCues: 'off', startAlignOn: false }, a.settings)));
+      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, approachCues: 'off', startAlignOn: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false }, a.settings)));
       if (a.routes) localStorage.setItem('directionAssistantRoutes', JSON.stringify(a.routes));
     }, { settings, routes: routes || null });
     const log = await install(page, mode);

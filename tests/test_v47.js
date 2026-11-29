@@ -29,7 +29,7 @@ const crossing = { id: 'x1', name: 'Lesná cez Vajanského', createdAt: 1, type:
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true }, a.settings)));
+      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, nextTurnOn: false, routeIntroOn: false, liveDistOn: false }, a.settings)));
       if (a.routes) localStorage.setItem('directionAssistantRoutes', JSON.stringify(a.routes));
     }, { settings: opts.settings || {}, routes: opts.routes || null });
     const log = await install(page, {});

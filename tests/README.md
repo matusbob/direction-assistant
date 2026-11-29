@@ -1,7 +1,7 @@
 # Tests of the web app
 
 Browser tests (Playwright with Chromium) of `smerasistentv3.html`. The map services are replaced by real answers
-recorded with `record_fixtures.sh` (`fixtures/`: Valhalla routes Lesná 6 → G. Bethlena 30 in Nové Zámky and
+recorded with `record_fixtures.sh` (`fixtures/`: Valhalla routes Lesná 6 → G. Bethlena 30 and Čerešňová 11 → Lesná 6 in Nové Zámky and
 Nedbalova → Hodžovo námestie in Bratislava, in Slovak and English, each kind of route, and what the router knows about each path), so the tests don't depend on the internet. GPS and compass are simulated.
 
 - `test_plan_routes.js` - planned walking routes: all three kinds listed (and "same route as"), a kind that failed,
@@ -52,6 +52,7 @@ Nedbalova → Hodžovo námestie in Bratislava, in Slovak and English, each kind
   and import, deleting; the shared stations and routes (downloaded, replaced, no internet, nothing yet), a route shared
   as a file with its notes and imported again.
 - `test_v56.js` - version 56: a station of the map near you made a place (and not offered again), none nearby, a
+- `test_v57.js` - version 57, on the real route Čerešňová 11 -> Lesná 6 (fixtures `cer_*`): plan a route to a saved point, the shortest first, a short jog as one instruction (with and without the piece's distance), the whole walk with the length, time and side at the start and what comes next at each point, both settings off and remembered, "Turn around" when walking the opposite way, "you turned right" only after walking the new way, back along a planned route to where it started or to your saved point there, walking on the sidewalk 5 m beside a route line in the middle of the street without drift warnings (and with the setting off as before), the distance to the next instruction at the top and at the current point updated with every fix (off: as before).
   station by its name (address service, then the map, several to choose, none), the station building and its entrance
   from the map, where am I in the hall and on a platform, your link and the ŽSR train position opened.
 - `record_fixtures.sh` - records the routing answers again (`bash tests/record_fixtures.sh`).

@@ -32,7 +32,7 @@ const toward = (a, b, fromEndM) => { const d = dist(a, b); const f = 1 - fromEnd
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', startAlignOn: false }, a.settings)));
+      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', startAlignOn: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false }, a.settings)));
       if (a.routes) localStorage.setItem('directionAssistantRoutes', JSON.stringify(a.routes));
     }, { settings: opts.settings || {}, routes: opts.routes || null });
     const log = await install(page, {});
