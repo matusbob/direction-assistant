@@ -2,7 +2,7 @@
 An accessible walking assistant for blind and visually impaired people. It helps you walk in a straight line, navigate routes you recorded yourself, find out where you are, explore places nearby and plan walking routes along streets. It uses the compass, GPS, spatial audio, voice and vibration, and it works with VoiceOver (iPhone) and TalkBack (Android) alone. Slovak and English.
 
 ## Links
-- **Web app (iPhone and any phone), current version 55:** https://matusbob.github.io/direction-assistant/
+- **Web app (iPhone and any phone), current version 56:** https://matusbob.github.io/direction-assistant/
   - Open it in Safari over this HTTPS link and allow motion/orientation and location when asked.
   - Install it: Share → Add to Home Screen. The home-screen icon always loads the newest version.
   - The version number is at the bottom of the screen, next to the language button.
@@ -14,7 +14,7 @@ An accessible walking assistant for blind and visually impaired people. It helps
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 55, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 56, https://matusbob.github.io/direction-assistant/) vie:
 
 - **Spoľahlivejší kompas pri Štart / Stop** (oprava vo verzii 47):
   - smer sa nastaví vždy z nových údajov kompasu, ako priemer viacerých, aj keď iPhone pošle prvé údaje neskôr (predtým v takom prípade smer ostal nenastavený a vybočenie sa nehlásilo); nikdy sa nepoužije smer z predchádzajúceho spustenia;
@@ -98,6 +98,9 @@ An accessible walking assistant for blind and visually impaired people. It helps
   - **Kde som tu:** pri ktorom bode si a kde sú najbližšie schody, podchod, výťah, nástupište, dvere a vchod.
   - **Poznámky ku koľajam**, napríklad „Od Bratislavy vystupovať vľavo“.
   - **Vo vlaku: sledovať zastavenie** a **Na ktorú stranu vystúpiť:** počas jazdy aplikácia z GPS vie smer jazdy. Keď vlak zastane pri stanici, povie „Vlak zastal…“ a opýta sa, na ktorej koľaji (počuješ ju v hlásení). Z mapy zistí, na ktorej strane koľaje je nástupište, a povie „Vystupujte vľavo v smere jazdy.“; podľa kompasu aj či je to vľavo alebo vpravo od teba, tvoju poznámku ku koľaji a najbližšie schody vpredu alebo vzadu. Bez čísla koľaje to odhadne z GPS, len keď je odpoveď jednoznačná („Pravdepodobne: …“), inak povie, že to nevie s istotou. Skúšobné: závisí od GPS vo vlaku a od toho, ako dobre mapa pozná nástupištia.
+  - **Stanica z mapy jedným ťuknutím** (nové vo verzii 56): keď otvoríš Stanice a miesta pri železničnej stanici alebo zastávke (do 1 km), ponúkne „Stanica z mapy: Šurany, 120 m“ a vytvorí ju aj s nástupišťami, koľajami, schodmi, výťahmi, staničnou budovou a jej vchodmi. **Nová stanica podľa názvu** (napríklad „Bratislava hlavna“, aj bez dĺžňov) si pripravíš vopred z domu.
+  - **Hala a nástupištia** (nové vo verzii 56): Kde som tu povie „Ste v staničnej budove. Nástupištia: vpredu vľavo, 25 m.“, na nástupišti „Ste na nástupišti 2.“ (číslo, ak ho mapa má) a kde je staničná budova. Čo mapa nevie, doplníš bodmi a poznámkami.
+  - **Vlaky** (nové vo verzii 56): pri stanici tlačidlo **Kde je vlak podľa čísla (ŽSR)** (oficiálna stránka Pohyb vlaku na tis.zsr.sk: poloha a meškanie vlaku podľa jeho čísla) a **vlastný odkaz na príchody a odchody** tej stanice, ktorý si nastavíš. Tlačidlo **Informačné tabule: príchody a odchody (ŽSR)** otvorí oficiálnu aplikáciu [aplikacie.zsr.sk/TabuleZsr](https://aplikacie.zsr.sk/TabuleZsr/) (odkazuje na ňu aj vlaky.sk): zoznam staníc a pri stanici tabuľka s časom, vlakom, cieľom, nástupišťom, koľajou a meškaním, prístupná čítačke obrazovky (podľa [článku Jána Podolinského na Blind Revue](https://blindrevue.sk/informacne-tabule-o-prichodoch-a-odchodoch-vlakov-zsr-aj-pre-nevidiacich/)). Podľa poznámky v článku z 25. 5. 2026 je služba teraz nedostupná a 29. 11. 2026 server odpovedal „nedostupné“; keď ju ŽSR znova spustia, tlačidlo bude fungovať.
   - Keď mapa pozná číslo nástupišťa (napríklad v Bratislave hlavnej stanici 1 až 6), povie ho aj pri výstupe: „Vystupujte vľavo v smere jazdy. Nástupište 3.“
   - **Exportovať / Importovať** miesto ako súbor, takže si ho môžete posielať.
 - **Zdieľané stanice a trasy** (nové vo verzii 55, v Staniciach a miestach aj v Uložených trasách): zoznam staníc, miest a trás, ktoré používatelia poslali a ktoré sú po kontrole zverejnené na webe aplikácie (`data/shared/`). Jedným ťuknutím sa stiahnu aj s bodmi a poznámkami; znova stiahnuté nahradia staršiu verziu (aplikácia sa najprv opýta). Vlastnú stanicu alebo trasu zdieľaš tak, že ju exportuješ (pri trase nové tlačidlo **Zdieľať trasu (súbor)**, uloží ju aj s poznámkami) a súbor pošleš správcovi aplikácie. Poznámky sú verejné, nepíš do nich nič osobné.
@@ -234,10 +237,13 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 
 ### Stations and places (version 55)
 **Stations and places** in Quick actions is your own database of places, for example "Nové Zámky station" or "Bratislava main station". The places are kept on the phone (like saved routes) and can be exported and imported as a file.
+- **A station of the map near you** (version 56): opening Stations and places within 1 km of a railway station or halt of the map that isn't one of your places yet offers "Station from the map: Šurany, 120 m"; one press makes it a place named like the station, at the station, and fills it in from the map.
+- **New station by its name** (version 56): the station is looked up with the address service ("železničná stanica <name>", so it's found with or without accents; then the map itself by the words of the name), for example to prepare Bratislava hlavná stanica at home. Several found: you choose.
 - **New place here:** a name and a description (how to get from the hall to the platforms, say), at your position.
 - **Points** of a place: entrance, door to the platforms, stairs, underpass, lift, platform, ticket office or other, each with its own name and note, added where you stand. The list is nearest first, with distance and direction. A point can guide you there (as tracking a place), have its note edited, be renamed or deleted.
-- **Fill in from the map:** platforms (with their number when the map has one), numbered tracks (`railway:track_ref`), stairs and lifts from OpenStreetMap within 600 m. The map's points are replaced when filled in again; your own points stay.
-- **Where am I here:** the point you're at (within 15 m) with its note, then the nearest stairs, underpass, lift, platform, door and entrance with distance and direction.
+- **Fill in from the map:** platforms (with their number when the map has one), numbered tracks (`railway:track_ref`), stairs, lifts, and (version 56) the station building (`building=train_station`) with its entrances, from OpenStreetMap within 600 m. The map's points are replaced when filled in again; your own points stay.
+- **Where am I here:** (version 56) in the station building ("You are in the station building.") or on a platform ("You are on platform 2." when the map knows its number), where the nearest platform is ("Platforms: ahead on the left, 25 m.") and where the station building is, from their outlines on the map; then the point you're at (within 15 m) with its note, and the nearest stairs, underpass, lift, platform, door and entrance with distance and direction. It takes a GPS fix from that moment.
+- **Trains** (version 56): **Where is a train, by its number (ŽSR)** opens the official "Pohyb vlaku" page (tis.zsr.sk: a train's position and delay by its number) in the browser; **Arrivals and departures (your link)** opens a page you set for that station (an https address). **Information boards: arrivals and departures (ŽSR)** opens ŽSR's official board app, https://aplikacie.zsr.sk/TabuleZsr/ (also linked from vlaky.sk): a list of stations, and for a station a table with time, train, destination, platform, track and delay that works with a screen reader (described in a Blind Revue article by Ján Podolinský). A note on that article from 25 May 2026 says the service is unavailable for now, and on 29 November 2026 the server answered "Service Unavailable"; once ŽSR runs it again, the button works. The station is chosen in the app (no address for one station was found).
 - **Notes on tracks:** one note per track number, said when you get off at that track ("from Bratislava, get off on the left").
 - **In the train: watch for the stop** (Android app: also with the screen locked) and **Which side to get off:**
   - While the train moves, the direction of travel comes from GPS (at least 12 m in 4 s).

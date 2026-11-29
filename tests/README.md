@@ -51,6 +51,9 @@ Nedbalova → Hodžovo námestie in Bratislava, in Slovak and English, each kind
   unsure between two tracks) with the platform's number, your own side by the compass, no direction of travel, export
   and import, deleting; the shared stations and routes (downloaded, replaced, no internet, nothing yet), a route shared
   as a file with its notes and imported again.
+- `test_v56.js` - version 56: a station of the map near you made a place (and not offered again), none nearby, a
+  station by its name (address service, then the map, several to choose, none), the station building and its entrance
+  from the map, where am I in the hall and on a platform, your link and the ŽSR train position opened.
 - `record_fixtures.sh` - records the routing answers again (`bash tests/record_fixtures.sh`).
 - `test_regression.js` - the same walks (recorded route there and back, planned route, straight-line walking with drifts)
   in the published version (`origin/main`) and in this one, in Slovak and English: announcements, speech and

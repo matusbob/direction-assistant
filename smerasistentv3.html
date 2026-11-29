@@ -587,13 +587,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 55</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 56</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 55;
+const APP_VERSION = 56;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -696,6 +696,11 @@ exitProbably: "Probably: ", exitUnsure: "I can't tell for sure from GPS: {opts}.
 facingFwd: "By the compass you're facing the direction of travel, so that's on your {side}.", facingBack: "By the compass you're facing against the direction of travel, so that's on your {side}.",
 trackNoteSay: "Your note on track {r}: {n}", trainNearestWay: "Nearest: {p}, {d} {ahead}.", aheadW: "ahead", behindW: "behind",
 exitPlatformN: "Platform {r}.", exitPlatformP: "{p}.",
+kindHall: "Station building / hall", stFromMapNear: "Station from the map: {p}, {d} (create it with its platforms and tracks)", stByName: "New station by its name (for example Bratislava hlavná)",
+stByNamePrompt: "Name of the station (for example Šurany or Bratislava hlavná):", stByNameNone: "No station named {q} found on the map.", stByNameTitle: "Stations found", stLooking: "Looking for stations on the map...",
+stPlatforms: "Platforms: {dir}, {d}.", stOnPlatform: "You are on a platform.", stOnPlatformN: "You are on platform {r}.", stInHall: "You are in the station building.", stHall: "Station building: {dir}, {d}.",
+stLink: "Arrivals and departures (your link)", stSetLink: "Set a link to arrivals and departures", stLinkPrompt: "Address of a page with this station's arrivals and departures (it opens in the browser):", stLinkBad: "That isn't a web address (it must begin with https://).",
+stTrainPos: "Where is a train, by its number (ŽSR)", stBoards: "Information boards: arrivals and departures (ŽSR)", stMapDone2: "From the map: {pl} platforms, {tr} tracks, {stp} stairs, {lf} lifts, the station building {hb}.", hbYes: "yes", hbNo: "not mapped",
 shTitle: "Shared stations and routes", shBtn: "Shared stations and routes (download)", shLoading: "Loading the list...", shFail: "The list couldn't be loaded. Check the internet connection.",
 shNone: "Nothing has been shared yet.", shHow: "To share your own station or route with others: export it (Export (file) at a place, Share the route (file) at a route) and send the file to the app's maintainer. After a check it is published here for everyone. The notes are public, so write nothing personal in them.",
 shPlace: "station or place", shRoute: "route", shUpdated: "updated {d}", shGot: "Downloaded: {p}.", shGetFail: "It couldn't be downloaded.", shReplace: "You already have {p} from here. Replace it with the newest version? (Your own changes to it would be lost.)",
@@ -951,6 +956,11 @@ exitProbably: "Pravdepodobne: ", exitUnsure: "Podľa GPS to neviem povedať s is
 facingFwd: "Podľa kompasu ste otočený v smere jazdy, teda {side} od vás.", facingBack: "Podľa kompasu ste otočený proti smeru jazdy, teda {side} od vás.",
 trackNoteSay: "Vaša poznámka ku koľaji {r}: {n}", trainNearestWay: "Najbližšie: {p}, {d} {ahead}.", aheadW: "vpredu", behindW: "vzadu",
 exitPlatformN: "Nástupište {r}.", exitPlatformP: "{p}.",
+kindHall: "Staničná budova / hala", stFromMapNear: "Stanica z mapy: {p}, {d} (vytvoriť aj s nástupišťami a koľajami)", stByName: "Nová stanica podľa názvu (napríklad Bratislava hlavná)",
+stByNamePrompt: "Názov stanice (napríklad Šurany alebo Bratislava hlavná):", stByNameNone: "Na mape som nenašiel stanicu s názvom {q}.", stByNameTitle: "Nájdené stanice", stLooking: "Hľadám stanice na mape...",
+stPlatforms: "Nástupištia: {dir}, {d}.", stOnPlatform: "Ste na nástupišti.", stOnPlatformN: "Ste na nástupišti {r}.", stInHall: "Ste v staničnej budove.", stHall: "Staničná budova: {dir}, {d}.",
+stLink: "Príchody a odchody (váš odkaz)", stSetLink: "Nastaviť odkaz na príchody a odchody", stLinkPrompt: "Adresa stránky s príchodmi a odchodmi tejto stanice (otvorí sa v prehliadači):", stLinkBad: "To nie je webová adresa (musí začínať https://).",
+stTrainPos: "Kde je vlak podľa čísla (ŽSR)", stBoards: "Informačné tabule: príchody a odchody (ŽSR)", stMapDone2: "Z mapy: nástupištia {pl}, koľaje {tr}, schody {stp}, výťahy {lf}, staničná budova {hb}.", hbYes: "áno", hbNo: "nie je v mape",
 shTitle: "Zdieľané stanice a trasy", shBtn: "Zdieľané stanice a trasy (stiahnuť)", shLoading: "Načítavam zoznam...", shFail: "Zoznam sa nepodarilo načítať. Skontrolujte pripojenie na internet.",
 shNone: "Zatiaľ tu nikto nič nezdieľal.", shHow: "Ak chcete s ostatnými zdieľať vlastnú stanicu alebo trasu: exportujte ju (pri mieste Exportovať (súbor), pri trase Zdieľať trasu (súbor)) a súbor pošlite správcovi aplikácie. Po kontrole ho zverejní tu pre všetkých. Poznámky budú verejné, nepíšte do nich nič osobné.",
 shPlace: "stanica alebo miesto", shRoute: "trasa", shUpdated: "aktualizované {d}", shGot: "Stiahnuté: {p}.", shGetFail: "Nepodarilo sa stiahnuť.", shReplace: "{p} odtiaľto už máte. Nahradiť najnovšou verziou? (Vaše vlastné zmeny v nej by sa stratili.)",
@@ -5250,10 +5260,14 @@ markCrossingBtn.addEventListener('click', openMarkCrossing);
 reportMapBtn.addEventListener('click', openReportMap);
 // ---------- Stations and places: your own points, notes, the map's platforms and tracks, the train ----------
 const PLACES_KEY = 'directionAssistantPlaces';
-const PLACE_KINDS = [['entrance', 'kindEntrance'], ['door', 'kindDoor'], ['stairs', 'kindStairs'], ['underpass', 'kindUnderpass'], ['lift', 'kindLift'], ['platform', 'kindPlatform'], ['ticket', 'kindTicket'], ['other', 'kindOther']];
+const PLACE_KINDS = [['hall', 'kindHall'], ['entrance', 'kindEntrance'], ['door', 'kindDoor'], ['stairs', 'kindStairs'], ['underpass', 'kindUnderpass'], ['lift', 'kindLift'], ['platform', 'kindPlatform'], ['ticket', 'kindTicket'], ['other', 'kindOther']];
 function loadPlaces(){ try{ const a = JSON.parse(localStorage.getItem(PLACES_KEY) || '[]'); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
 function savePlaces(a){ try{ localStorage.setItem(PLACES_KEY, JSON.stringify(a)); }catch(e){} }
 function storePlace(pl){ const a = loadPlaces(); const i = a.findIndex((x) => x.id === pl.id); if(i >= 0) a[i] = pl; else a.push(pl); savePlaces(a); }
+// A page of another site: in the browser (the Android app opens it outside)
+function openOutside(url){
+try{ window.open(url, '_blank', 'noopener'); }catch(e){}
+}
 function placeById(id){ return loadPlaces().find((x) => x.id === id) || null; }
 const stationsBtn = document.getElementById('stationsBtn');
 // Local flat coordinates in meters around a point (x east, y north): good enough within a station
@@ -5279,14 +5293,69 @@ withD.forEach(({ pl, d }, i) => {
 const txt = d !== null && i === 0 && d <= 1000 ? t('stNearYou').replace('{p}', pl.name).replace('{d}', formatDist(d)) : (d !== null ? t('stAway').replace('{p}', pl.name).replace('{d}', formatDist(d)) : pl.name);
 sheetButton(body, txt, () => openPlace(pl.id), i === 0 && d !== null && d <= 1000);
 });
+// (not once it has become one of your places)
+if(nearStation && !places.some((pl) => haversineMeters(pl.lat, pl.lon, nearStation.lat, nearStation.lon) < 300)) sheetButton(body, t('stFromMapNear').replace('{p}', nearStation.name).replace('{d}', formatDist(nearStation.d)), () => createStation(nearStation), true).id = 'stNearMapBtn';
 sheetButton(body, t('stNew'), newPlace).id = 'stNewBtn';
+sheetButton(body, t('stByName'), stationByName).id = 'stByNameBtn';
 sheetButton(body, t('stImport'), importPlace).id = 'stImportBtn';
 sheetButton(body, t('shBtn'), () => openShared()).id = 'stSharedBtn';
 }
 };
+let nearStation = null;
 openSheet(sheet);
-// The distances once the position is known
-if(!freshPos()) getPosition().then(() => { if(topSheet() === sheet) renderSheet(); }, () => {});
+// The distances once the position is known, and a railway station of the map near you that isn't a place yet
+const lookNear = (lat, lon) => mapStationsNear(lat, lon).then((list) => {
+const places = loadPlaces();
+const st = (list || []).filter((x) => !places.some((pl) => haversineMeters(pl.lat, pl.lon, x.lat, x.lon) < 300))[0];
+if(st && topSheet() === sheet){ nearStation = st; renderSheet(); }
+});
+const fp = freshPos();
+if(fp) lookNear(fp.lat, fp.lon);
+else getPosition().then((p) => { if(topSheet() === sheet) renderSheet(); lookNear(p.coords.latitude, p.coords.longitude); }, () => {});
+}
+// Railway stations and halts of the map within 1 km, nearest first: [{name, lat, lon, d}]
+async function mapStationsNear(lat, lon){
+const q = '[out:json][timeout:15];node(around:1000,' + lat.toFixed(6) + ',' + lon.toFixed(6) + ')["railway"~"^(station|halt)$"]["name"];out;';
+const els = await overpassQuery(q, 12000);
+if(!els) return null;
+return els.filter((e) => e.tags && e.tags.name).map((e) => ({ name: e.tags.name, lat: e.lat, lon: e.lon, d: haversineMeters(lat, lon, e.lat, e.lon) })).sort((a, b) => a.d - b.d);
+}
+function createStation(st){
+const pl = { id: 'pl' + Date.now().toString(36), name: st.name, desc: '', lat: st.lat, lon: st.lon, points: [], tracks: [], platforms: [], buildings: [], trackNotes: {}, createdAt: Date.now(), fromMapStation: true };
+storePlace(pl);
+openPlace(pl.id);
+fillPlaceFromMap(pl.id);
+}
+// Stations in Slovakia whose name has these words, from the map
+async function stationByName(){
+const q0 = window.prompt(t('stByNamePrompt'), '');
+if(!q0 || !q0.trim()) return;
+const words = q0.trim().replace(/[\\"^$.*+?()[\]{}|]/g, ' ').split(/\s+/).filter((w) => w.length >= 2).slice(0, 4);
+if(!words.length) return;
+sayEvent(t('stLooking'));
+let list = null;
+// The address service knows stations: "železničná stanica Šurany" finds it written with or without accents
+const nom = await fetchJson('https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=sk&limit=10&accept-language=' + lang + '&q=' + encodeURIComponent('železničná stanica ' + q0.trim()), 10000);
+if(Array.isArray(nom)) list = nom.filter((j) => j.category === 'railway' && /^(station|halt)$/.test(j.type) && j.name).map((j) => ({ name: j.name, lat: parseFloat(j.lat), lon: parseFloat(j.lon) }));
+if(!list || !list.length){
+// Otherwise the map itself, by the words of the name, with or without accents
+// (as alternatives, not [áa]: the map service reads a letter with an accent as two bytes)
+const FOLD = { a: 'aáä', c: 'cč', d: 'dď', e: 'eéě', i: 'ií', l: 'lĺľ', n: 'nň', o: 'oóô', r: 'rŕř', s: 'sš', t: 'tť', u: 'uúů', y: 'yý', z: 'zž' };
+const loose = (w) => w.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split('').map((ch) => FOLD[ch] ? '(' + (FOLD[ch] + FOLD[ch].toUpperCase()).split('').join('|') + ')' : ch).join('');
+const re = words.map((w) => '["name"~"' + loose(w) + '",i]').join('');
+const q = '[out:json][timeout:25];area["ISO3166-1"="SK"][admin_level=2]->.sk;node(area.sk)["railway"~"^(station|halt)$"]' + re + ';out 20;';
+const els = await overpassQuery(q, 20000);
+if(!els && !Array.isArray(nom)){ sayEvent(t('stMapFail')); return; }
+list = (els || []).filter((e) => e.tags && e.tags.name).map((e) => ({ name: e.tags.name, lat: e.lat, lon: e.lon }));
+}
+const pos = freshPos();
+list.forEach((x) => { x.d = pos ? haversineMeters(pos.lat, pos.lon, x.lat, x.lon) : null; });
+if(!list.length){ sayEvent(t('stByNameNone').replace('{q}', q0.trim())); return; }
+if(list.length === 1){ createStation(list[0]); return; }
+openSheet({
+title: () => t('stByNameTitle'),
+render(body){ list.forEach((x) => sheetButton(body, x.name + (x.d !== null ? ', ' + formatDist(x.d) : ''), () => { closeSheet(); createStation(x); })); }
+});
 }
 async function newPlace(){
 const name = window.prompt(t('stNewName'), '');
@@ -5341,6 +5410,16 @@ const pts = pl.points.slice();
 if(pos) pts.sort((a, b) => haversineMeters(pos.lat, pos.lon, a.lat, a.lon) - haversineMeters(pos.lat, pos.lon, b.lat, b.lon));
 pts.forEach((pt) => { sheetButton(body, placePointText(pt, pos, heading), () => openPlacePoint(id, pt.id)).className = 'sheet-btn st-point'; });
 sheetButton(body, t('stTrackNotes'), () => openTrackNotes(id));
+if(pl.link) sheetButton(body, t('stLink'), () => openOutside(pl.link)).id = 'stLinkBtn';
+sheetButton(body, t('stSetLink'), () => {
+const v = window.prompt(t('stLinkPrompt'), pl.link || '');
+if(v === null) return;
+if(v.trim() && !/^https:\/\/[^\s]+$/i.test(v.trim())){ sayEvent(t('stLinkBad')); return; }
+pl.link = v.trim(); storePlace(pl); renderSheet();
+}).id = 'stSetLinkBtn';
+// The official boards of arrivals and departures (with track, platform and delay; the station is chosen there)
+sheetButton(body, t('stBoards'), () => openOutside('https://aplikacie.zsr.sk/TabuleZsr/')).id = 'stBoardsBtn';
+sheetButton(body, t('stTrainPos'), () => openOutside('https://tis.zsr.sk/elis/pohybvlaku?jazyk_stranky=' + (lang === 'sk' ? 'sk' : 'en'))).id = 'stTrainPosBtn';
 sheetButton(body, t('stFromMap'), () => fillPlaceFromMap(id)).id = 'stMapBtn';
 sheetButton(body, t('stExport'), () => exportPlace(pl));
 sheetButton(body, t('stDeletePlace'), () => {
@@ -5408,23 +5487,71 @@ storePlace(pl); renderSheet();
 }
 });
 }
+// A position from now (a few seconds old at most): in a station a few meters matter
+function freshFix(){
+if(latestPos && performance.now() - latestPos.time < 2000) return Promise.resolve(latestPos);
+return new Promise((resolve, reject) => {
+if(!navigator.geolocation){ reject(new Error('nogeo')); return; }
+navigator.geolocation.getCurrentPosition((p) => { rememberFix(p.coords); resolve(p); }, () => getPosition().then(resolve, reject), { enableHighAccuracy: true, timeout: 8000, maximumAge: 2000 });
+});
+}
 async function whereInPlace(id){
 let pos;
-try{ pos = await getPosition(); }catch(e){ sayEvent(t('errNoGPS')); return; }
+try{ pos = await freshFix(); }catch(e){ sayEvent(t('errNoGPS')); return; }
 const pl = placeById(id);
 if(!pl) return;
 const here = { lat: pos.coords.latitude, lon: pos.coords.longitude }, heading = currentKnownHeading();
-const pts = pl.points.map((pt) => ({ pt, d: haversineMeters(here.lat, here.lon, pt.lat, pt.lon) })).filter((x) => x.d <= 300).sort((a, b) => a.d - b.d);
-if(!pts.length){ sayEvent(t('stNoPoints')); return; }
+// The map's station building is said from its outline (in it, or where it is), not as a point
+const hasBuilding = (pl.buildings || []).length > 0;
+const pts = pl.points.filter((pt) => !(hasBuilding && pt.fromMap && pt.kind === 'hall')).map((pt) => ({ pt, d: haversineMeters(here.lat, here.lon, pt.lat, pt.lon) })).filter((x) => x.d <= 300).sort((a, b) => a.d - b.d);
 const parts = [];
+// From the map: in the station building or where it is, and where the nearest platform is
+const inHall = (pl.buildings || []).some((b) => insidePolygon(here, b.pts));
+if(inHall) parts.push(t('stInHall'));
+// On a platform (its outline from the map): which one
+const onPf = (pl.platforms || []).find((x) => x.pts.length > 3 && x.pts[0][0] === x.pts[x.pts.length - 1][0] && x.pts[0][1] === x.pts[x.pts.length - 1][1] && insidePolygon(here, x.pts));
+if(onPf) parts.push(onPf.ref ? t('stOnPlatformN').replace('{r}', onPf.ref) : t('stOnPlatform'));
+const pf = onPf ? null : nearestOutline(here, pl.platforms || []);
+if(pf && pf.d > 2 && pf.d <= 400) parts.push(t('stPlatforms').replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, pf.lat, pf.lon), heading)).replace('{d}', formatDist(pf.d)));
+const hb = inHall ? null : nearestOutline(here, pl.buildings || []);
+if(hb && hb.d <= 400) parts.push(t('stHall').replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, hb.lat, hb.lon), heading)).replace('{d}', formatDist(hb.d)));
+if(!pts.length){ sayEvent(parts.length ? parts.join(' ') : t('stNoPoints')); return; }
 if(pts[0].d <= 15) parts.push(t('stAt').replace('{p}', pts[0].pt.label + (pts[0].pt.note ? ' (' + pts[0].pt.note + ')' : '')).replace('{d}', formatDist(pts[0].d)));
 // The nearest of each kind (stairs, underpass, lift, platform, entrance, door)
 ['stairs', 'underpass', 'lift', 'platform', 'door', 'entrance'].forEach((k) => {
+// The map's platform outlines were said above; your own platform points are still said
+if(k === 'platform' && (pf || onPf) && pts.every((x) => x.pt.kind !== 'platform' || x.pt.fromMap)) return;
 const hit = pts.find((x) => x.pt.kind === k && !(pts[0].d <= 15 && x === pts[0]));
 if(hit) parts.push(t('stNearest').replace('{p}', hit.pt.label).replace('{d}', formatDist(hit.d)).replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, hit.pt.lat, hit.pt.lon), heading)));
 });
 if(!parts.length) parts.push(t('stNearest').replace('{p}', pts[0].pt.label).replace('{d}', formatDist(pts[0].d)).replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, pts[0].pt.lat, pts[0].pt.lon), heading)));
 sayEvent(parts.join(' '));
+}
+// The point of a set of outlines (platforms, buildings) nearest to a position: {lat, lon, d}
+function nearestOutline(here, shapes){
+let best = null;
+shapes.forEach((sh) => {
+const g = sh.pts;
+for(let k = 0; k < g.length; k++){
+const a = { lat: g[k][0], lon: g[k][1] };
+const b = k + 1 < g.length ? { lat: g[k + 1][0], lon: g[k + 1][1] } : a;
+// The nearest point of the edge a-b, in flat meters around you
+const A = toXY(here, a), B = toXY(here, b);
+const dx = B.x - A.x, dy = B.y - A.y, L2 = dx * dx + dy * dy || 1;
+const u = Math.max(0, Math.min(1, (-A.x * dx - A.y * dy) / L2));
+const x = A.x + u * dx, y = A.y + u * dy, d = Math.hypot(x, y);
+if(!best || d < best.d) best = { d: d, lat: here.lat + y / 111320, lon: here.lon + x / (111320 * Math.cos(here.lat * Math.PI / 180)) };
+}
+});
+return best;
+}
+function insidePolygon(p, ring){
+let inside = false;
+for(let i = 0, j = ring.length - 1; i < ring.length; j = i++){
+const yi = ring[i][0], xi = ring[i][1], yj = ring[j][0], xj = ring[j][1];
+if(((yi > p.lat) !== (yj > p.lat)) && (p.lon < (xj - xi) * (p.lat - yi) / (yj - yi) + xi)) inside = !inside;
+}
+return inside;
 }
 // Platforms (with their numbers), numbered tracks, stairs and lifts within 600 m, from OpenStreetMap
 async function fillPlaceFromMap(id){
@@ -5432,18 +5559,24 @@ const pl0 = placeById(id);
 if(!pl0) return;
 sayEvent(t('stMapWorking'));
 const a = '(around:600,' + pl0.lat.toFixed(6) + ',' + pl0.lon.toFixed(6) + ')';
-const q = '[out:json][timeout:25];(way' + a + '["railway"="rail"]["railway:track_ref"];way' + a + '["railway"="platform"];way' + a + '["public_transport"="platform"]["train"="yes"];way' + a + '["highway"="steps"];node' + a + '["highway"="elevator"];);out geom tags;';
+const q = '[out:json][timeout:25];(way' + a + '["railway"="rail"]["railway:track_ref"];way' + a + '["railway"="platform"];way' + a + '["public_transport"="platform"]["train"="yes"];way' + a + '["highway"="steps"];node' + a + '["highway"="elevator"];way' + a + '["building"="train_station"];way' + a + '["railway"="station"]["building"];)->.all;.all out geom tags;way.all["building"]->.b;node(w.b)["entrance"];out;';
 const els = await overpassQuery(q, 20000);
 const pl = placeById(id);
 if(!pl) return;
 if(!els){ sayEvent(t('stMapFail')); return; }
 const geom = (e) => (e.geometry || []).map((g) => [g.lat, g.lon]);
 const mid = (g) => g.length ? { lat: g.reduce((s, x) => s + x[0], 0) / g.length, lon: g.reduce((s, x) => s + x[1], 0) / g.length } : null;
-const tracks = [], platforms = [], mapPts = [];
+const tracks = [], platforms = [], buildings = [], mapPts = [];
 const seenPf = {};
 els.forEach((e) => {
 const tg = e.tags || {};
 if(e.type === 'way' && tg.railway === 'rail' && tg['railway:track_ref']){ tracks.push({ ref: String(tg['railway:track_ref']), pts: geom(e) }); return; }
+if(e.type === 'way' && tg.building && (tg.building === 'train_station' || tg.railway === 'station')){
+const g = geom(e); buildings.push({ pts: g });
+const c = mid(g); if(c) mapPts.push({ kind: 'hall', label: t('kindHall') + ' (' + t('fromMapWord') + ')', lat: c.lat, lon: c.lon });
+return;
+}
+if(e.type === 'node' && tg.entrance){ mapPts.push({ kind: 'entrance', label: t('kindEntrance') + (tg.name ? ' ' + tg.name : '') + ' (' + t('fromMapWord') + ')', lat: e.lat, lon: e.lon }); return; }
 if(e.type === 'way' && (tg.railway === 'platform' || tg.public_transport === 'platform')){
 if(seenPf[e.id]) return; seenPf[e.id] = true;
 const ref = tg.ref || tg.local_ref || '';
@@ -5454,11 +5587,11 @@ return;
 if(e.type === 'way' && tg.highway === 'steps'){ const c = mid(geom(e)); if(c) mapPts.push({ kind: 'stairs', label: t('kindStairs') + ' (' + t('fromMapWord') + ')', lat: c.lat, lon: c.lon }); return; }
 if(e.type === 'node' && tg.highway === 'elevator') mapPts.push({ kind: 'lift', label: t('kindLift') + ' (' + t('fromMapWord') + ')', lat: e.lat, lon: e.lon });
 });
-pl.tracks = tracks; pl.platforms = platforms; pl.mapAt = Date.now();
+pl.tracks = tracks; pl.platforms = platforms; pl.buildings = buildings; pl.mapAt = Date.now();
 // Points from the map are replaced; your own points stay
 pl.points = pl.points.filter((x) => !x.fromMap).concat(mapPts.map((x, i) => Object.assign({ id: 'm' + i + Date.now().toString(36), fromMap: true, note: '' }, x)));
 storePlace(pl);
-sayEvent(t('stMapDone').replace('{pl}', platforms.length).replace('{tr}', trackRefs(pl).length).replace('{stp}', mapPts.filter((x) => x.kind === 'stairs').length).replace('{lf}', mapPts.filter((x) => x.kind === 'lift').length));
+sayEvent(t('stMapDone2').replace('{pl}', platforms.length).replace('{tr}', trackRefs(pl).length).replace('{stp}', mapPts.filter((x) => x.kind === 'stairs').length).replace('{lf}', mapPts.filter((x) => x.kind === 'lift').length).replace('{hb}', t(buildings.length ? 'hbYes' : 'hbNo')));
 renderSheet();
 }
 
@@ -5658,7 +5791,8 @@ try{ pl = JSON.parse(text); }catch(e){ pl = null; }
 if(!pl || pl.app !== 'direction-assistant-place' || !pl.name || typeof pl.lat !== 'number' || !Array.isArray(pl.points)) return false;
 delete pl.app;
 pl.id = 'pl' + Date.now().toString(36);
-pl.tracks = Array.isArray(pl.tracks) ? pl.tracks : []; pl.platforms = Array.isArray(pl.platforms) ? pl.platforms : []; pl.trackNotes = pl.trackNotes || {};
+pl.tracks = Array.isArray(pl.tracks) ? pl.tracks : []; pl.platforms = Array.isArray(pl.platforms) ? pl.platforms : []; pl.buildings = Array.isArray(pl.buildings) ? pl.buildings : []; pl.trackNotes = pl.trackNotes || {};
+if(pl.link && !/^https:\/\//i.test(pl.link)) delete pl.link;
 let places = loadPlaces();
 if(shared){ pl.sharedId = shared.id; pl.sharedUpdated = shared.updated || ''; places = places.filter((x) => x.sharedId !== shared.id); }
 places.push(pl);
