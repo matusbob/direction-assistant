@@ -129,8 +129,9 @@ const BRIDGE = (feed) => {
     await page.evaluate(() => sessionStorage.setItem('__nativeState', JSON.stringify({ running: true, main: 'Silno doľava', sub: 'Zabočte vpravo!', state: 'LEFT' })));
     await page.reload({ waitUntil: 'load' });
     // Under load the page can take a while to finish starting
-    await page.waitForFunction(() => document.getElementById('mainBtn').textContent === 'Stop', null, { timeout: 8000 }).catch(() => {});
+    await page.waitForFunction(() => document.getElementById('mainBtn').textContent === 'Stop', null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(300);
+    if ((await text(page, '#mainBtn')) !== 'Stop') console.log('A4 state:', await text(page, '#mainBtn'), '|', await text(page, '#statusText'), '|', await page.evaluate(() => [document.readyState, sessionStorage.getItem('__nativeState'), typeof window.__androidStatus, JSON.stringify(window.__calls)].join(' | ')));
     check('A4: guidance still running is shown', (await text(page, '#mainBtn')) === 'Stop' && (await text(page, '#statusText')) === 'Silno doľava' && (await page.$eval('#status', (e) => e.className)) === 'status left');
     check('A4: not started twice', (await calls(page, 'startStraight')).length === 0);
     await page.click('#mainBtn'); await page.waitForTimeout(200);

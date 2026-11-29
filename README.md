@@ -2,7 +2,7 @@
 An accessible walking assistant for blind and visually impaired people. It helps you walk in a straight line, navigate routes you recorded yourself, find out where you are, explore places nearby and plan walking routes along streets. It uses the compass, GPS, spatial audio, voice and vibration, and it works with VoiceOver (iPhone) and TalkBack (Android) alone. Slovak and English.
 
 ## Links
-- **Web app (iPhone and any phone), current version 53:** https://matusbob.github.io/direction-assistant/
+- **Web app (iPhone and any phone), current version 54:** https://matusbob.github.io/direction-assistant/
   - Open it in Safari over this HTTPS link and allow motion/orientation and location when asked.
   - Install it: Share → Add to Home Screen. The home-screen icon always loads the newest version.
   - The version number is at the bottom of the screen, next to the language button.
@@ -14,7 +14,7 @@ An accessible walking assistant for blind and visually impaired people. It helps
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 53, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 54, https://matusbob.github.io/direction-assistant/) vie:
 
 - **Spoľahlivejší kompas pri Štart / Stop** (oprava vo verzii 47):
   - smer sa nastaví vždy z nových údajov kompasu, ako priemer viacerých, aj keď iPhone pošle prvé údaje neskôr (predtým v takom prípade smer ostal nenastavený a vybočenie sa nehlásilo); nikdy sa nepoužije smer z predchádzajúceho spustenia;
@@ -28,6 +28,7 @@ An accessible walking assistant for blind and visually impaired people. It helps
   - „Ideš dobre“ každých X metrov a štatistika po zastavení.
   - Voliteľný režim medzi prekážkami: krátke obchádzanie áut nevadí.
 - **Vlastné trasy.** Nahráš trasu chôdzou. Odbočky sa zistia samy a môžeš pridávať vlastné body s poznámkou (vchod, nástupište, schody...).
+  - **Názov podľa ulíc** (nové vo verzii 54, dá sa vypnúť): keď dokončíš nahrávanie, zistí z mapy, cez ktoré ulice si išiel, a ponúkne názvy, napríklad „Lesná – S. H. Vajanského – G. Bethlena“ a „Lesná 6 – G. Bethlena 30“ (odkiaľ – kam), ďalej názov podľa dátumu a Vlastný názov (už vyplnený ulicami, môžeš ho upraviť). V Uložených trasách je pri trase s vlastným názvom aj „cez Lesná, S. H. Vajanského, G. Bethlena“. Bez internetu ponúkne názov podľa dátumu a vlastný.
   - Potom ťa trasa vedie: odpočítavanie „23 m, odbočte vpravo“ (každých X metrov, alebo nové: každých 5–30 sekúnd), potvrdenie odbočky (dá sa vypnúť), cieľ.
   - **Pred každou odbočkou, priechodom alebo bodom odpočítava** (nové vo verzii 46, zapnuté, dá sa zmeniť alebo vypnúť): „10 m, odbočte vľavo.“ – „5 m.“ – „Teraz odbočte vľavo.“ Na výber je aj 10 m, 3 m a teraz; 15, 10, 5 m a teraz; 20, 10, 5, 3 m a teraz; 5, 3 m a teraz; 5, 2 m a teraz. „Teraz“ povie, keď si pri bode, tak presne, ako dovolí GPS (zvyčajne do 1 – 2 m; ak ťa GPS ukáže bokom, hneď ako sa začneš od bodu vzďaľovať), alebo 1, 2 či 3 m pred bodom. Počas odpočítavania nič iné nehovorí, aby „5 m“ a „teraz“ prišli včas. Presnosť GPS v meste je asi 3 – 5 m, takže pol metra nezaručí nič.
   - Krátke úseky do 15 m plánovaná trasa spája do jedného pokynu („… Potom odbočte vľavo …“). Nové vo verzii 49 (voliteľné, predvolene vypnuté): vzdialenosť aj ku každému takému kúsku – „Odbočte vpravo na chodník, 5 m. Potom odbočte vľavo na Lesná, 13 m. Potom odbočte vpravo na S. H. Vajanského, 102 m.“ (platí pre trasy naplánované po zapnutí).
@@ -35,6 +36,8 @@ An accessible walking assistant for blind and visually impaired people. It helps
   - **Keď odídeš z trasy**, povie to, kde je ďalší bod a ako ďaleko, a nové: ktorým smerom ideš a ktorým máš ísť („Idete na juhozápad, bod je smerom na severovýchod.“), a keď si prešiel okolo bodu, povie „Pravdepodobne ste prešli okolo bodu: …“. Kedy sa to povie, si nastavíš (automaticky alebo po 5–30 m).
   - Nové tlačidlo **Prepočítať trasu** počas navigácie: plánovanú trasu naplánuje znova od miesta, kde si; pri nahranej trase pokračuje k najbližšiemu bodu, ktorý si ešte neprešiel.
   - **Keď odídeš z trasy, sama ju prepočíta** (nové vo verzii 53, dá sa vypnúť): keď si mimo trasy aspoň 8 sekúnd, plánovanú trasu naplánuje znova od miesta, kde si, a vlastnú trasu vedie ďalej k najbližšiemu bodu; najviac raz za 45 sekúnd.
+  - **Keď ideš inou cestou, ale k cieľu sa stále približuješ** (nové vo verzii 54), nevaruje „Nie ste na trase“, len povie „Idete inou cestou, prepočítavam trasu...“ a „Trasa prepočítaná.“ (pri vlastnej trase „Idete inou cestou. Pokračujem k najbližšiemu bodu trasy: …“). Keď sa vzďaľuješ aj od cieľa, varuje ako doteraz.
+  - **Vibrácie pri navigácii** (nové vo verzii 54, dá sa vypnúť; na telefónoch, ktoré vedia vibrovať, teda v Android aplikácii, iPhone vo webovej aplikácii nevibruje): pred odbočkou **vľavo 1-krát, vpravo 2-krát**, pri prvom odpočítaní (napr. 10 m) krátko, pri ďalšom (5 m) dlhšie a pri „teraz“ dlho; **mimo trasy 2 dlhé**, keď ideš **opačným smerom 3 dlhé**.
   - **Keď ideš inou cestou a prídeš k neskoršiemu bodu alebo do cieľa**, pokračuje odtiaľ, v cieli povie „Cieľ. Trasa dokončená.“ (nové vo verzii 53). Len potom, čo bol odchod z trasy, takže trasa, ktorá sa vracia tou istou cestou, sa neskráti.
   - **Ťuknutie na bod v Pokynoch trasy sa najprv opýta** „Navigovať odteraz k bodu …?“ (nové vo verzii 53), aby sa cieľ nezmenil omylom dvojitým ťuknutím VoiceOveru; Zrušiť nechá navigáciu ako bola.
   - Navigácia aj späť, úprava bodov a vopred pripravené poznámky.
@@ -151,12 +154,14 @@ An accessible walking assistant for blind and visually impaired people. It helps
 
 ### Your own routes
 - **Record a route** by just walking.
+  - **Named by its streets** (version 54, setting, on by default): when you finish, it finds the streets you walked along from the routing service's map (an unnamed sidewalk or path of 40 m or more takes the name of the street beside it, from the address service; streets under 20 m are left out) and offers names: the streets in order ("Lesná – S. H. Vajanského – G. Bethlena", with "…" for more than four), from – to by the addresses of the start and the end ("Lesná 6 – G. Bethlena 30"), the usual name by date, and **My own name**, already filled in with the streets. Closing the list without choosing asks for the name as before, so the route isn't lost. The streets are saved with the route; Saved routes says them after a name of your own ("Do práce (5), cez Lesná, S. H. Vajanského, G. Bethlena"). Without internet: the name by date and your own name.
   - Turns are detected from your GPS track. Optional live voice feedback while you walk: "Straight, 15 m... 30 m... You turned right...".
   - At any point you can also mark a named point: entrance, platform, stairs, obstacle, or a custom note. It is merged into the route in the right place. "Custom name..." is the first option, so writing your own note takes one swipe.
 - **Navigate a route** with turn-by-turn guidance:
   - A distance countdown to the next point at your chosen interval ("23 m, turn right" ... "now turn right"): every so many meters (the "Meters distance" slider), or every 5, 10, 15, 20 or 30 seconds (setting), which keeps telling you even while you stand still.
   - **Counting down to each point** (setting, on by default since version 46): before each turn, crossing or point "10 m, turn left." - "5 m." - "Now turn left." (planned routes: "Now." and the instruction). Choose 10/5, 10/3, 15/10/5, 20/10/5/3, 5/3 or 5/2 m, or Off (as before: "now" about 10 m before the point). "Now" is said when you are at the point, as close as GPS can tell: the app takes one position a second, says it a moment early at walking pace (about 1 m), and if GPS never shows you right at the point it says it as soon as you start moving away from it. It can also be said 1, 2 or 3 m before the point. Within the countdown nothing else is said, so the cues come on time. Phone GPS is usually 3-5 m off in a city, so this is as precise as the phone allows, not to half a meter.
   - At each point it also says how far the next one is ("Park entrance. Now turn left, then 81 m."; setting, on by default), and the Route instructions list shows that distance at every point.
+  - **Vibrations** (version 54, setting, on by default; on phones that can vibrate, so in the Android app, not in an iPhone web app): before a turn, **left 1 pulse, right 2 pulses**: short (120 ms) at the first countdown cue, longer (250 ms) at the next, long (450 ms) at "now", instead of the usual arrival buzz. **Off the route: 2 long** pulses, **walking the opposite way** (135 degrees or more from where you should go): **3 long**.
   - A spoken confirmation once you've actually turned ("Great, you turned left"; setting, on by default), and a chime and vibration on arrival.
   - **Leaving the route:** a spoken warning with its own descending tone and vibration, and "Back on the route" with its own ascending tone when you recover. Straying off the route is never silent, even with speech and vibration both off.
   - The distance to the next point follows your real distance in either direction, so doubling back still reads sensibly.
@@ -214,6 +219,7 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - **Route points** (only during route navigation): every point of the route with its distance from you, which one is the current target and which are passed. You can pick a different point as the target, for example if GPS skipped one.
 - **Recalculate the route** (only during route navigation), for when you got lost or the guidance goes round in circles: a planned route is planned again from where you are, of the same kind (your notes on a saved route stay in Saved routes); a recorded route goes on to its nearest point you haven't passed yet ("Going on to the nearest point of the route: Bench, 16 m, ahead to the left").
   - **By itself** (version 53, setting, on by default): after 8 seconds off the route it does the same, at most every 45 seconds.
+  - **Another way, but closer and closer to the destination** (version 54): with recalculating by itself on, leaving the route while you've come 5 m or more nearer the destination over the last 15 m walked isn't warned about; when it recalculates it says "You're going another way, recalculating the route..." and "Route recalculated." (a recorded route: "You're going another way. Going on to the nearest point of the route: ..."). Moving away from the destination as well, the warning comes as before.
   - **Another way to a later point** (version 53): once you've been off the route, reaching any later point of it (within 10 m) goes on from there, and reaching the destination ends the route as usual. Not while you're following the route, so a route that comes back the same way isn't cut short.
 - **Stop tracking:** appears while you track a place.
 
@@ -357,6 +363,8 @@ All settings are remembered. New features are usually off by default, so nothing
 | Upozorniť, že sa vzďaľujem od trasy - off-route distance: automatic / 5–30 m | automatic |
 | Keď odídem z trasy, povedať aj, ktorým smerom idem... - walking direction and a missed point when off the route | on |
 | Keď odídem z trasy, sama ju prepočíta - recalculate by itself when off the route | on |
+| Keď dokončím nahrávanie trasy, zistiť, cez ktoré ulice som išiel... - name a recorded route by its streets | on |
+| Vibrácie pri navigácii (vľavo 1-krát, vpravo 2-krát, mimo trasy 2 dlhé, opačným smerom 3 dlhé) - navigation vibrations | on |
 | Počas navigácie trasy hlásiť vzdialenosť k ďalšiemu bodu - every N meters / every 5–30 seconds | every N meters |
 | Pred každou odbočkou, priechodom alebo bodom odpočítavať - countdown before each point: off / 10, 5 / 10, 3 / 15, 10, 5 / 20, 10, 5, 3 / 5, 3 / 5, 2 m and now | 10 m, 5 m and now |
 | Kedy povedať „teraz“ - at the point (as close as GPS can tell) / 1 / 2 / 3 m before | at the point |

@@ -359,6 +359,14 @@ flex:none;
 <input type="checkbox" id="autoRecalc" checked>
 <label for="autoRecalc" style="margin:0;" id="lblAutoRecalc">When I leave the route, recalculate it by itself (a planned route: a new route from where I am; my own route: on to its nearest point)</label>
 </div>
+<div class="toggle">
+<input type="checkbox" id="navVibes" checked>
+<label for="navVibes" style="margin:0;" id="lblNavVibes">Vibrations during route navigation (phones that can vibrate, e.g. in the Android app): before a turn left 1 pulse, right 2 pulses (short at the first countdown, longer at the next, long at "now"); off the route 2 long, walking the opposite way 3 long</label>
+</div>
+<div class="toggle">
+<input type="checkbox" id="routeNameStreets" checked>
+<label for="routeNameStreets" style="margin:0;" id="lblRouteNameStreets">When I finish recording a route, find the streets I walked along and offer names from them</label>
+</div>
 <label for="routeAnnounceEvery" id="lblRouteAnnounceEvery">During route navigation, say the distance to the next point</label>
 <select id="routeAnnounceEvery">
 <option value="meters" selected>Every so many meters (the "Meters distance" slider)</option>
@@ -577,13 +585,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 53</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 54</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 53;
+const APP_VERSION = 54;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -662,6 +670,11 @@ streetsUpToNote: "Streets and intersections are included up to {r}.", streetsErr
 bendRight: "The route bends right.", bendLeft: "The route bends left.",
 backToMain: "Back to the main screen", mainScreen: "Main screen", toTop: "Back to the top of the screen",
 lblOffRouteHint: "When I leave the route, also say that I'm moving away and where the next point is",
+lblNavVibes: "Vibrations during route navigation (phones that can vibrate, e.g. in the Android app): before a turn left 1 pulse, right 2 pulses (short at the first countdown, longer at the next, long at \"now\"); off the route 2 long, walking the opposite way 3 long",
+otherWay: "You're going another way.", otherWayRecalc: "You're going another way, recalculating the route...",
+lblRouteNameStreets: "When I finish recording a route, find the streets I walked along and offer names from them",
+findingStreets: "Finding the streets of the route...", nameTitle: "Name the route", nameOwn: "My own name", nameByDate: "Route {d}",
+viaStreets: "along", fromTo: "{a} to {b}",
 lblAutoRecalc: "When I leave the route, recalculate it by itself (a planned route: a new route from where I am; my own route: on to its nearest point)",
 confirmTarget: "Navigate from now on to \"{p}\" ({d} from here)? Cancel: the navigation goes on as before.",
 lblOffRouteCourse: "When I leave the route, also say which way I'm walking and which way I should go, and whether I've probably walked past the next point",
@@ -881,6 +894,11 @@ streetsUpToNote: "Ulice a križovatky sú zahrnuté do {r}.", streetsError: "Uli
 bendRight: "Trasa zatáča doprava.", bendLeft: "Trasa zatáča doľava.",
 backToMain: "Späť na hlavnú obrazovku", mainScreen: "Hlavná obrazovka", toTop: "Späť na začiatok obrazovky",
 lblOffRouteHint: "Keď odídem z trasy, povedať aj to, že sa vzďaľujem, a kde je ďalší bod",
+lblNavVibes: "Vibrácie pri navigácii (na telefónoch, ktoré vedia vibrovať, napr. v Android aplikácii): pred odbočkou vľavo 1-krát, vpravo 2-krát (pri prvom odpočítaní krátko, pri ďalšom dlhšie, pri „teraz“ dlho); mimo trasy 2 dlhé, opačným smerom 3 dlhé",
+otherWay: "Idete inou cestou.", otherWayRecalc: "Idete inou cestou, prepočítavam trasu...",
+lblRouteNameStreets: "Keď dokončím nahrávanie trasy, zistiť, cez ktoré ulice som išiel, a ponúknuť podľa nich názov",
+findingStreets: "Zisťujem, cez ktoré ulice ide trasa...", nameTitle: "Pomenujte trasu", nameOwn: "Vlastný názov", nameByDate: "Trasa {d}",
+viaStreets: "cez", fromTo: "{a} – {b}",
 lblAutoRecalc: "Keď odídem z trasy, sama ju prepočíta (plánovaná trasa: nová trasa z miesta, kde som; vlastná trasa: ďalej k jej najbližšiemu bodu)",
 confirmTarget: "Navigovať odteraz k bodu „{p}“ ({d} odtiaľto)? Zrušiť: navigácia pokračuje ako doteraz.",
 lblOffRouteCourse: "Keď odídem z trasy, povedať aj, ktorým smerom idem a ktorým mám ísť, a či som pravdepodobne neprešiel okolo ďalšieho bodu",
@@ -1077,7 +1095,7 @@ document.getElementById('lblRecordVoiceFeedback').textContent = t('lblRecordVoic
 document.getElementById('lblTotalDist').textContent = t('lblTotalDist');
 document.getElementById('lblAutoStart').textContent = t('lblAutoStart');
 document.getElementById('lblPauseOnLeave').textContent = t('lblPauseOnLeave');
-['lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
+['lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
 document.getElementById('appVersion').textContent = t('versionWord') + ' ' + APP_VERSION + (NATIVE_VERSION ? ' · Android ' + NATIVE_VERSION : '');
 document.getElementById('lblRecWhereAmI').textContent = t('lblWhereAmI');
 document.getElementById('lblRecRepeat').textContent = t('lblRepeatLast');
@@ -1212,6 +1230,8 @@ const routePointsBtn = document.getElementById('routePointsBtn');
 const recalcBtn = document.getElementById('recalcBtn');
 const offRouteCourse = document.getElementById('offRouteCourse');
 const autoRecalc = document.getElementById('autoRecalc');
+const routeNameStreets = document.getElementById('routeNameStreets');
+const navVibes = document.getElementById('navVibes');
 const routeAnnounceEvery = document.getElementById('routeAnnounceEvery');
 const pointDistOn = document.getElementById('pointDistOn');
 const pieceDistOn = document.getElementById('pieceDistOn');
@@ -1388,8 +1408,11 @@ pickerOverlay.hidden = false;
 document.addEventListener('keydown', pickerKeydown);
 pickerCloseBtn.focus();
 }
+let pickerCancel = null;
 function closePicker(){
 pickerOverlay.hidden = true;
+// Closed without a choice (Back, Close, Escape)
+if(pickerCancel){ const c = pickerCancel; pickerCancel = null; setTimeout(c, 0); }
 document.removeEventListener('keydown', pickerKeydown);
 if(pickerTrigger) pickerTrigger.focus();
 }
@@ -1461,6 +1484,13 @@ o.start(); o.stop(audioCtx.currentTime+dur+0.02);
 }
 function vibrate(p){ if(!vibrateOn.checked || !running) return; try{navigator.vibrate(p);}catch(e){} }
 function chimeVibrate(p){ if(!vibrateOn.checked || !navigator.vibrate) return; try{navigator.vibrate(p);}catch(e){} }
+// Route navigation: a turn left is one pulse, right two; longer as the turn comes closer
+const NAV_PULSE = { far: 120, near: 250, now: 450 };
+function turnVibe(turn, stage){
+const p = NAV_PULSE[stage] || 120;
+return turn === 'right' ? [p, 150, p] : [p];
+}
+const VIBE_OFF_ROUTE = [500, 200, 500], VIBE_WRONG_WAY = [500, 200, 500, 200, 500];
 
 let wakeLock = null;
 async function requestWakeLock(){
@@ -1484,11 +1514,11 @@ requestWakeLock();
 }
 });
 
-function playChime(kind){
+function playChime(kind, noVibe){
 if(kind === 'arrive'){
 beep(0, 660, 0.10, 'sine');
 setTimeout(() => beep(0, 880, 0.14, 'sine'), 110);
-chimeVibrate([100]);
+if(!noVibe) chimeVibrate([100]);
 } else if(kind === 'done'){
 beep(0, 660, 0.10, 'sine');
 setTimeout(() => beep(0, 880, 0.10, 'sine'), 110);
@@ -2255,6 +2285,35 @@ k++;
 } while(k < wps.length - 1 && wps[k].via);
 return d;
 }
+// Off the route. Going another way but still closer and closer to the destination, and the route is recalculated
+// by itself: no warning, it says "You're going another way" when it recalculates. Otherwise the warning, with
+// its chime and vibration (walking the opposite way: a longer one).
+let offRouteQuiet = false;
+function offRouteStart(dist, annWp, lat, lon, talk){
+offRouteFlag = true;
+offRouteSince = performance.now();
+offRouteSeen = true;
+// ...but walking past a point (a missed turn) is always said, even when it's towards the destination
+const missed = offRouteCourse.checked && closestToAnn !== null && closestToAnn <= 25;
+offRouteQuiet = autoRecalc.checked && !missed && destApproaching(lat, lon);
+if(offRouteQuiet) return;
+playChime('offroute');
+const txt = offRouteText(dist, annWp);
+announceEvent(txt);
+if(talk) speak(txt);
+const course = walkingCourse();
+const wrongWay = course !== null && currentBearing !== null && Math.abs(angleDiff(course, currentBearing)) >= 135;
+chimeVibrate(navVibes.checked ? (wrongWay ? VIBE_WRONG_WAY : VIBE_OFF_ROUTE) : [200, 100, 200]);
+}
+// Over the last 15 m or more walked, you've come 5 m or more closer to the route's destination
+function destApproaching(lat, lon){
+const end = activeRoute.waypoints[activeRoute.waypoints.length - 1];
+const now = haversineMeters(lat, lon, end.lat, end.lon);
+for(let k = routeTrail.length - 2; k >= 0; k--){
+if(haversineMeters(routeTrail[k].lat, routeTrail[k].lon, lat, lon) >= 15) return haversineMeters(routeTrail[k].lat, routeTrail[k].lon, end.lat, end.lon) - now >= 5;
+}
+return false;
+}
 function updateRouteBearing(lat, lon){
 if(!activeRoute || routeIndex >= activeRoute.waypoints.length) return;
 // Crossing your own marked crossing: holding its direction does it all (and says when you're across)
@@ -2291,23 +2350,21 @@ if(offRouteMeters){
 // Distance-based: warn once you're this many meters further from the next point than the closest you've been
 if(minDistToTarget === null || dist < minDistToTarget) minDistToTarget = dist;
 if(!offRouteFlag && dist - minDistToTarget >= offRouteMeters){
-offRouteFlag = true;
-offRouteSince = performance.now();
-offRouteSeen = true;
 offRoutePeak = dist;
-playChime('offroute');
-announceEvent(offRouteText(dist, annWp));
-if(talk) speak(offRouteText(dist, annWp));
-chimeVibrate([200, 100, 200]);
+offRouteStart(dist, annWp, lat, lon, talk);
 } else if(offRouteFlag){
 if(dist > offRoutePeak) offRoutePeak = dist;
 if(dist <= offRoutePeak - Math.max(2, offRouteMeters / 2)){
 offRouteFlag = false;
 minDistToTarget = dist;
+// Nothing was said when you left it (going another way towards the destination): nothing to say now either
+if(!offRouteQuiet){
 playChime('backonroute');
 announceEvent(t('backOnRoute'));
 if(talk) speak(t('backOnRoute'));
 chimeVibrate([60, 40, 60]);
+}
+offRouteQuiet = false;
 }
 }
 } else if(lastDistToTarget !== null){
@@ -2317,21 +2374,16 @@ offRouteStreak++;
 offRouteStreak = 0;
 if(offRouteFlag){
 offRouteFlag = false;
+if(!offRouteQuiet){
 playChime('backonroute');
 announceEvent(t('backOnRoute'));
 if(talk) speak(t('backOnRoute'));
 chimeVibrate([60, 40, 60]);
 }
+offRouteQuiet = false;
 }
-if(offRouteStreak >= 3 && !offRouteFlag){
-offRouteFlag = true;
-offRouteSince = performance.now();
-offRouteSeen = true;
-playChime('offroute');
-announceEvent(offRouteText(dist, annWp));
-if(talk) speak(offRouteText(dist, annWp));
-chimeVibrate([200, 100, 200]);
 }
+if(offRouteStreak >= 3 && !offRouteFlag) offRouteStart(dist, annWp, lat, lon, talk);
 }
 lastDistToTarget = dist;
 
@@ -2358,7 +2410,7 @@ if(offRouteFlag && !wp.via){
 const nowR = performance.now();
 if(autoRecalc.checked && !recalcBusy && !navPaused && nowR - offRouteSince >= 8000 && nowR - lastAutoRecalc >= 45000){
 lastAutoRecalc = nowR;
-recalcRoute();
+recalcRoute(offRouteQuiet);
 return;
 }
 }
@@ -2386,7 +2438,9 @@ stopRouteNav(true);
 return;
 }
 
-playChime('arrive');
+const turnVibeNow = navVibes.checked && (turnType === 'left' || turnType === 'right');
+playChime('arrive', turnVibeNow);
+if(turnVibeNow) chimeVibrate(turnVibe(turnType, 'now'));
 const next = activeRoute.waypoints[nextIndex];
 
 if(next.type === 'straight'){
@@ -2442,6 +2496,8 @@ const d = Math.min.apply(null, due);
 due.forEach((x) => { approachSaid[x] = true; });
 // Not when "now" is about to come anyway
 if(annDist > nd + 0.5){
+const turnA = activeRouteTurns[annIndex];
+if(navVibes.checked && (turnA === 'left' || turnA === 'right')) chimeVibrate(turnVibe(turnA, approachAny ? 'near' : 'far'));
 const what = annWp.instruction || (annWp.dest ? annWp.label : turnPhrase(activeRouteTurns[annIndex]));
 const msg = approachAny ? d + ' m.' : d + ' m, ' + what.replace(/\.$/, '') + '.';
 approachAny = true;
@@ -4546,12 +4602,12 @@ return out;
 // Recalculate during navigation: a planned route is planned again from where you are (same kind);
 // a recorded route goes on to its nearest point you haven't passed yet
 let recalcBusy = false;
-async function recalcRoute(){
+async function recalcRoute(otherWay){
 if(navMode !== 'route' || !activeRoute || recalcBusy) return;
 const route = activeRoute;
 if(route.plan){
 recalcBusy = true;
-sayEvent(t('recalcWorking'));
+sayEvent(t(otherWay === true ? 'otherWayRecalc' : 'recalcWorking'));
 let pos = null;
 try{ pos = await getPosition(); }catch(e){}
 let fresh = null;
@@ -4580,7 +4636,7 @@ if(d < bd){ bd = d; best = i; }
 }
 if(best < 0) return;
 if(best !== routeIndex) enterWaypoint(best);
-const msg = t('recalcNearest').replace('{p}', wps[best].label).replace('{d}', formatDist(bd)).replace('{dir}', describeDirection(bearingDegrees(lastLat, lastLon, wps[best].lat, wps[best].lon), lastHeading));
+const msg = (otherWay === true ? t('otherWay') + ' ' : '') + t('recalcNearest').replace('{p}', wps[best].label).replace('{d}', formatDist(bd)).replace('{dir}', describeDirection(bearingDegrees(lastLat, lastLon, wps[best].lat, wps[best].lon), lastHeading));
 announceEvent(msg);
 if(voiceMode.value !== 'off') speak(msg);
 lastDistToTarget = null; minDistToTarget = null; offRouteStreak = 0; offRouteFlag = false;
@@ -5006,6 +5062,8 @@ offRouteDist: offRouteDist.value,
 offRouteHint: offRouteHint.checked,
 offRouteCourse: offRouteCourse.checked,
 autoRecalc: autoRecalc.checked,
+routeNameStreets: routeNameStreets.checked,
+navVibes: navVibes.checked,
 routeAnnounceEvery: routeAnnounceEvery.value,
 pointDistOn: pointDistOn.checked,
 pieceDistOn: pieceDistOn.checked,
@@ -5066,6 +5124,8 @@ if(typeof s.fastGps === 'boolean') fastGps.checked = s.fastGps;
 if(typeof s.offRouteHint === 'boolean') offRouteHint.checked = s.offRouteHint;
 if(typeof s.offRouteCourse === 'boolean') offRouteCourse.checked = s.offRouteCourse;
 if(typeof s.autoRecalc === 'boolean') autoRecalc.checked = s.autoRecalc;
+if(typeof s.routeNameStreets === 'boolean') routeNameStreets.checked = s.routeNameStreets;
+if(typeof s.navVibes === 'boolean') navVibes.checked = s.navVibes;
 if(s.routeAnnounceEvery && Array.from(routeAnnounceEvery.options).some((o) => o.value === s.routeAnnounceEvery)) routeAnnounceEvery.value = s.routeAnnounceEvery;
 if(typeof s.pointDistOn === 'boolean') pointDistOn.checked = s.pointDistOn;
 if(typeof s.pieceDistOn === 'boolean') pieceDistOn.checked = s.pieceDistOn;
@@ -5122,7 +5182,7 @@ offRouteDist.addEventListener('change', saveSettings);
 offRouteHint.addEventListener('change', saveSettings);
 markCrossingBtn.addEventListener('click', openMarkCrossing);
 reportMapBtn.addEventListener('click', openReportMap);
-[offRouteCourse, autoRecalc, routeAnnounceEvery, pointDistOn, turnConfirmOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
+[offRouteCourse, autoRecalc, routeNameStreets, navVibes, routeAnnounceEvery, pointDistOn, turnConfirmOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
 recalcBtn.addEventListener('click', recalcRoute);
 distRange.addEventListener('change', saveSettings);
 stepLength.addEventListener('change', saveSettings);
@@ -5499,25 +5559,34 @@ const PRESET_LABELS_EN = ['Entrance','Exit','Platform','Stairs','Elevator','Cros
 const PRESET_LABELS_SK = ['Vchod','Východ','Nástupište','Schody','Výťah','Priechod pre chodcov','Zastávka','Odbočka','Prekážka'];
 function presetLabels(){ return lang === 'sk' ? PRESET_LABELS_SK : PRESET_LABELS_EN; }
 
-function openLabelPicker(triggerEl, onPick){
+function openLabelPicker(triggerEl, onPick, opts){
+opts = opts || {};
 pickerTrigger = triggerEl;
 pickerList.innerHTML = '';
+document.getElementById('pickerTitle').textContent = opts.title || t('pickerTitle');
 const customBtn = document.createElement('button');
 customBtn.type = 'button'; customBtn.className = 'picker-item';
-customBtn.textContent = t('customLabel');
+customBtn.textContent = opts.customText || t('customLabel');
 customBtn.addEventListener('click', () => {
+// Your own name asks itself; closing the list here isn't "closed without a choice"
+pickerCancel = null;
 closePicker();
-const v = window.prompt(t('customLabelPrompt'), '');
+const v = window.prompt(opts.customPrompt || t('customLabelPrompt'), opts.customDefault || '');
 if(v && v.trim()) onPick(v.trim());
+else if(opts.onCancel) opts.onCancel();
 });
-pickerList.appendChild(customBtn);
-presetLabels().forEach((lbl) => {
+const labels = opts.labels || presetLabels();
+// Suggested names come first, your own name after them; the usual labels the other way round
+if(!opts.labels) pickerList.appendChild(customBtn);
+labels.forEach((lbl) => {
 const b = document.createElement('button');
 b.type = 'button'; b.className = 'picker-item';
 b.textContent = lbl;
-b.addEventListener('click', () => { onPick(lbl); closePicker(); });
+b.addEventListener('click', () => { pickerCancel = null; onPick(lbl); closePicker(); });
 pickerList.appendChild(b);
 });
+if(opts.labels) pickerList.appendChild(customBtn);
+pickerCancel = opts.onCancel || null;
 pickerOverlay.hidden = false;
 document.addEventListener('keydown', pickerKeydown);
 pickerCloseBtn.focus();
@@ -5539,7 +5608,8 @@ wrapper.style.cssText = 'border:1px solid #2c3340; border-radius:10px; padding:8
 
 const navBtn = document.createElement('button');
 navBtn.type = 'button'; navBtn.className = 'picker-item'; navBtn.style.cssText = 'width:100%; margin-bottom:8px;';
-navBtn.textContent = r.name + ' (' + r.waypoints.filter((w) => !w.via).length + ')' + (r.waypoints.length === 1 && r.waypoints[0].address ? ', ' + r.waypoints[0].address : '');
+navBtn.textContent = r.name + ' (' + r.waypoints.filter((w) => !w.via).length + ')' + (r.waypoints.length === 1 && r.waypoints[0].address ? ', ' + r.waypoints[0].address : '')
++ (Array.isArray(r.streets) && r.streets.length && !r.name.includes(r.streets[0]) ? ', ' + t('viaStreets') + ' ' + r.streets.join(', ') : '');
 if(r.type === 'crossing' && r.crossing) navBtn.textContent = r.name + ' (' + t('crossKind') + ', ' + formatDist(r.crossing.length) + ')';
 navBtn.addEventListener('click', () => {
 routesOverlay.hidden = true;
@@ -5773,18 +5843,94 @@ recordRoute.waypoints = merged;
 if(recordWatchId !== null){ navigator.geolocation.clearWatch(recordWatchId); recordWatchId = null; }
 recording = false;
 releaseWakeLock();
-const name = window.prompt(t('routeNamePrompt'), t('routeDefaultName') + ' ' + new Date().toLocaleDateString());
+const route = recordRoute, track = recordTrack.slice();
+const byDate = t('routeDefaultName') + ' ' + new Date().toLocaleDateString();
+const done = (name) => {
 if(name && name.trim()){
-recordRoute.name = name.trim();
-recordRoute.id = Date.now().toString(36);
-recordRoute.createdAt = Date.now();
-saveRoute(recordRoute);
+route.name = name.trim();
+route.id = Date.now().toString(36);
+route.createdAt = Date.now();
+saveRoute(route);
 announceEvent(t('routeSaved'));
 if(voiceMode.value !== 'off') speak(t('routeSaved'));
 }
 recordOverlay.hidden = true;
 renderRouteList();
 routesOverlay.hidden = false;
+};
+if(!routeNameStreets.checked || track.length < 2){ done(window.prompt(t('routeNamePrompt'), byDate)); return; }
+sayEvent(t('findingStreets'));
+finishRecordingBtnsBusy(true);
+routeNameSuggestions(track).then((sug) => {
+finishRecordingBtnsBusy(false);
+if(sug.streets.length) route.streets = sug.streets;
+const names = sug.names.concat([byDate]);
+const ask = () => done(window.prompt(t('routeNamePrompt'), names[0]));
+openLabelPicker(finishRouteBtn, (name) => done(name), { labels: names, title: t('nameTitle'), customText: t('nameOwn'), customPrompt: t('routeNamePrompt'), customDefault: names[0], onCancel: ask });
+});
+}
+function finishRecordingBtnsBusy(on){
+finishRouteBtn.disabled = on;
+cancelRecordBtn.disabled = on;
+}
+// The streets a walked track went along, in order, from the routing service's map (unnamed sidewalks and paths
+// take the name of the street they run beside, from the address service)
+async function streetsAlong(track){
+// At most about 200 points, the first and last kept
+const step = Math.max(1, Math.ceil(track.length / 200));
+const pts = track.filter((p, i) => i % step === 0 || i === track.length - 1).map((p) => ({ lat: p.lat, lon: p.lon }));
+const req = { shape: pts, costing: 'pedestrian', shape_match: 'map_snap', filters: { attributes: ['edge.names', 'edge.length', 'edge.begin_shape_index', 'shape'], action: 'include' } };
+let d = null;
+try{
+const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+const timer = setTimeout(() => { if(ctrl) ctrl.abort(); }, 10000);
+const r = await fetch(VALHALLA_BASE + '/trace_attributes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req), signal: ctrl ? ctrl.signal : undefined });
+clearTimeout(timer);
+d = r.ok ? await r.json() : null;
+}catch(e){ d = null; }
+if(!d || !Array.isArray(d.edges)) return [];
+const shape = d.shape ? decodePolyline6(d.shape) : pts;
+// Runs of edges with the same name (or no name), with their length in meters
+const runs = [];
+d.edges.forEach((e) => {
+const name = Array.isArray(e.names) && e.names.length ? e.names[0] : '';
+const m = (e.length || 0) * 1000;
+const last = runs[runs.length - 1];
+if(last && last.name === name){ last.m += m; return; }
+runs.push({ name: name, m: m, at: shape[e.begin_shape_index] || pts[0] });
+});
+// Unnamed stretches of 40 m or more: the street beside them, at most 4 (the address service allows one a second)
+let asked = 0;
+for(const run of runs){
+if(run.name || run.m < 40 || asked >= 4) continue;
+asked++;
+if(asked > 1) await new Promise((res) => setTimeout(res, 1100));
+run.name = await lookupRoad(run.at);
+}
+// Streets walked 20 m or more (or the only one), each named once, in order
+const out = [];
+runs.forEach((run) => {
+if(!run.name || out.includes(run.name)) return;
+if(run.m >= 20 || runs.filter((x) => x.name).length === 1) out.push(run.name);
+});
+return out;
+}
+function shortAddress(a){
+return a && a.text ? a.text.split(',')[0].trim() : '';
+}
+async function routeNameSuggestions(track){
+const streets = await streetsAlong(track);
+const names = [];
+if(streets.length){
+names.push(streets.length > 4 ? streets.slice(0, 2).concat(['…', streets[streets.length - 1]]).join(' – ') : streets.join(' – '));
+}
+// From where to where: the addresses of the start and the end
+const a = await reverseGeocode(track[0].lat, track[0].lon);
+await new Promise((res) => setTimeout(res, 1100));
+const z = await reverseGeocode(track[track.length - 1].lat, track[track.length - 1].lon);
+const fa = shortAddress(a), fz = shortAddress(z);
+if(fa && fz && fa !== fz) names.push(t('fromTo').replace('{a}', fa).replace('{b}', fz));
+return { streets: streets, names: names.filter((n, i) => n && names.indexOf(n) === i) };
 }
 
 function cancelRecording(){

@@ -41,6 +41,10 @@ Nedbalova → Hodžovo námestie in Bratislava, in Slovak and English, each kind
 - `test_v53.js` - version 53: off the route and at the destination (another way home), a route that comes back the
   same way not cut short, recalculated by itself (own route, planned route; setting off and remembered), tapping a point
   of the route list asks first.
+- `test_v54.js` - version 54: naming a recorded route by its streets (the names offered, saved with its streets, your
+  own name filled in, closing the list, no internet, setting off), the point labels unchanged; another way towards the
+  destination (no warning, "going another way"), away from it (warning, long vibrations), the turn vibrations left and
+  right at 10 m, 5 m and now, setting off.
 - `record_fixtures.sh` - records the routing answers again (`bash tests/record_fixtures.sh`).
 - `test_regression.js` - the same walks (recorded route there and back, planned route, straight-line walking with drifts)
   in the published version (`origin/main`) and in this one, in Slovak and English: announcements, speech and
