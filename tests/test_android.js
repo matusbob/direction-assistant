@@ -40,7 +40,7 @@ const BRIDGE = (feed) => {
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, approachCues: 'off', startAlignOn: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false }, a.settings)));
+      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, approachCues: 'off', startAlignOn: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true }, a.settings)));
       if (a.routes) localStorage.setItem('directionAssistantRoutes', JSON.stringify(a.routes));
     }, { settings, routes: opts.routes || null });
     await install(page, {});

@@ -12,7 +12,7 @@ if (!oldFile) {
 }
 const OLD = 'file://' + oldFile;
 // New settings of this version turned off, so the rest can be compared with the published version
-const NEW_OFF = { pointDistOn: false, offRouteCourse: false, nearbyKinds: false, approachCues: 'off', startAlignOn: false, autoRecalc: false, routeNameStreets: false, navVibes: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, alongLegOn: false };
+const NEW_OFF = { pointDistOn: false, offRouteCourse: false, nearbyKinds: false, approachCues: 'off', startAlignOn: false, autoRecalc: false, routeNameStreets: false, navVibes: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true, alongLegOn: false };
 const recorded = { id: 'rec1', name: 'Domov - obchod', createdAt: 1, waypoints: [
   { lat: 47.97663, lon: 18.16087, label: 'Štart' }, { lat: 47.97720, lon: 18.16150, label: 'Vchod do parku' },
   { lat: 47.97790, lon: 18.16120, label: 'Lavička' }, { lat: 47.97840, lon: 18.16200, label: 'Cieľ' }] };
@@ -89,27 +89,11 @@ const recorded = { id: 'rec1', name: 'Domov - obchod', createdAt: 1, waypoints: 
       await ctx.close();
     }
     const [o, n] = res;
-    // Intended changes against the published version (version 57): a short jog is one sentence ("... a hneď
-    // odbočte ..." instead of "... Potom odbočte ..."), and "you turned right" comes once you've walked 5 m the
-    // new way, so a few moments later (moved back here to just after the turn point for the comparison)
-    const merge = (x) => x.replace(/ a hneď (\S)/g, (m, c) => '. Potom ' + c).replace(/ and straight after that (\S)/g, (m, c) => '. Then ' + c);
-    // ...and the shortest kind is said first (put back in the usual order here)
-    const KINDS = ['Po pomenovaných uliciach', 'Po chodníkoch (podľa mapy)', 'Najkratšia trasa', 'Bez schodov', 'Najmenej semaforov', 'Najmenej odbočiek',
-      'Along named streets', 'Along footpaths (map default)', 'Shortest route', 'Without steps', 'Fewest traffic lights', 'Fewest turns'];
-    const esc = (x) => x.replace(/[()]/g, '\\$&');
-    const kindRe = new RegExp(' (?=(?:' + KINDS.map(esc).join('|') + '): )');
-    const usualOrder = (x) => {
-      if (!KINDS.some((k) => x.startsWith(k + ': '))) return x;
-      const at = (p) => KINDS.findIndex((k) => p.startsWith(k + ': '));
-      return x.split(kindRe).sort((p, q) => at(p) - at(q)).join(' ');
-    };
-    const known = (list) => {
-      const out = list.map(merge).map(usualOrder);
-      const ci = out.findIndex((x) => /^(Výborne, odbočili ste|Great, you turned)/.test(x));
-      let k = ci - 1; while (k >= 0 && !/^Lavička\./.test(out[k])) k--;
-      if (ci > 0 && k >= 0) { const c = out.splice(ci, 1)[0]; out.splice(k + 1, 0, c); }
-      return out;
-    };
+    // Intended changes against the published version (version 58): a short crossing without a street found
+    // says how short it is ("cez krátky priechod (4 m)")
+    const merge = (x) => x.replace(/Prejdite cez krátky priechod \(\d+ m\)/g, 'Prejdite cez priechod pre chodcov').replace(/cez krátky priechod \(\d+ m\)/g, 'cez priechod pre chodcov')
+      .replace(/Go over a short crossing \(\d+ m\)/g, 'Cross at the pedestrian crossing').replace(/over a short crossing \(\d+ m\)/g, 'over a pedestrian crossing');
+    const known = (list) => list.map(merge);
     n.events = known(n.events); n.speaks = known(n.speaks);
     if (n.extra && n.extra.list) n.extra = { list: n.extra.list.map(merge), route: n.extra.route.map(merge) };
     check(`${lang} ${name}: same announcements (${n.events.length})`, JSON.stringify(o.events) === JSON.stringify(n.events), { old: o.events, new: n.events });

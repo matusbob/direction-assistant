@@ -2,7 +2,7 @@
 An accessible walking assistant for blind and visually impaired people. It helps you walk in a straight line, navigate routes you recorded yourself, find out where you are, explore places nearby and plan walking routes along streets. It uses the compass, GPS, spatial audio, voice and vibration, and it works with VoiceOver (iPhone) and TalkBack (Android) alone. Slovak and English.
 
 ## Links
-- **Web app (iPhone and any phone), current version 57:** https://matusbob.github.io/direction-assistant/
+- **Web app (iPhone and any phone), current version 58:** https://matusbob.github.io/direction-assistant/
   - Open it in Safari over this HTTPS link and allow motion/orientation and location when asked.
   - Install it: Share → Add to Home Screen. The home-screen icon always loads the newest version.
   - The version number is at the bottom of the screen, next to the language button.
@@ -14,7 +14,22 @@ An accessible walking assistant for blind and visually impaired people. It helps
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 57, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 58, https://matusbob.github.io/direction-assistant/) vie:
+
+- **Opravy po dni na staniciach a v Bratislave** (nové vo verzii 58):
+  - **čísla nástupíšť v Nových Zámkoch**: mapa ich tam má zapísané inak (`loc_ref`), teraz ich aplikácia číta („Ste na nástupišti 2.“). Pri stanici, ktorú už máš, stlač raz znova **Doplniť z mapy** (tvoje body ostanú);
+  - **tvoj bod pomenuje nástupište**: keď mapa číslo nástupišťa nepozná a ty si si naň dal bod druhu Nástupište (napríklad „Perón 3“), Kde som tu povie „Ste na nástupišti: Perón 3.“; a pri „Ste pri“ má tvoj bod prednosť pred bodom z mapy;
+  - **číslo nástupišťa si nastavíš sám**: na nástupišti, ktorého číslo mapa nemá (v Nových Zámkoch 3 a 4), stlač pri stanici **Číslo nástupišťa, na ktorom stojím** a napíš napríklad 3. Odvtedy Kde som tu povie „Ste na nástupišti 3.“, aj keď stanicu znova doplníš z mapy;
+  - **Kde som tu na nástupišti** povie aj schody (výťah, podchod) na tomto nástupišti („Na tomto nástupišti: Schody, vpredu vľavo, 30 m.“) a ostatné nástupištia s číslom, kde sú („Ďalšie nástupištia: 4 vpravo, 12 m; 2 vľavo, 15 m.“);
+  - **príchody a odchody vlakov teraz** (pri stanici): oficiálne tabule ŽSR (aplikacie.zsr.sk/TabuleZsr) sú stále nedostupné (4. 12. 2026 server odpovedal chybou 503). Nové tlačidlo **Príchody a odchody teraz, s meškaním** otvorí stránku tej stanice na meskanievlakov.info: tabuľka príchodov a odchodov s časom, vlakom, smerom, aktuálnou polohou vlaku a meškaním, prístupná čítačke (nadpisy Príchody a Odchody). Je to neoficiálna stránka z údajov ŽSR a nástupištia ani koľaje neukazuje. Stanica sa nájde podľa názvu (Nové Zámky, Bratislava hlavná stanica, Šurany… 337 staníc); keď sa nenájde, otvorí zoznam staníc;
+  - **vo výsledkoch hľadania** pri mieste s viacerými názvami („Katedra marketingovej komunikácie, Katedra porovnávacej religionistiky, Katedra žurnalistiky“) je prvý ten, ktorý hľadáš („Katedra žurnalistiky, …“);
+  - **nadpisy na rýchly pohyb** (VoiceOver rotor Nadpisy, TalkBack Nadpisy): Navigácia, Rýchle akcie, Nastavenia (nadpis je zároveň tlačidlo, ktoré ich zobrazí alebo skryje) a v Nastaveniach časti Chôdza rovno; Hlas, zvuk a vibrácie; Navigácia po trase; Priechody; Čo hovorí trasa; Miesta, obrazovka a ostatné;
+  - **sama sa aktualizuje**: pri každom otvorení (a keď sa aplikácia vráti do popredia) skontroluje, či je na webe novšia verzia; ak áno, povie „Je nová verzia 59, načítavam ju. Vaše údaje a nastavenia ostanú.“ a načíta ju. Nikdy nie počas navigácie, nahrávania trasy ani sledovania vlaku (až keď skončia). Jazyk, nastavenia, trasy, miesta a stanice sa pamätajú v telefóne; pri prvom spustení sa jazyk vyberie podľa jazyka telefónu;
+  - **Nastavenia sa dajú zobraziť a skryť**: na hlavnej obrazovke je namiesto dlhého zoznamu len tlačidlo **Nastavenia** (VoiceOver povie „zbalené“ alebo „rozbalené“); stlačením sa zobrazia alebo skryjú a aplikácia si to pamätá;
+  - **pred plánovaním vezme novú polohu**: nepoužije polohu spred pár sekúnd (z hľadania, z električky, o pár krokov späť), ale novú z GPS; keď je poloha nepresná (viac ako 10 m), povie „Spresňujem polohu, pár sekúnd. Prosím, chvíľu stojte.“ a až 8 sekúnd čaká na presnejšiu polohu; trasa potom začína z najpresnejšej. Pár metrov chyby totiž stačí, aby trasa začínala na druhej strane ulice (napríklad pri Richmane na Štúrovej viedla cez Dobrovičovu a Šafárikovo námestie namiesto rovno);
+  - **upozornenie na nepresnú polohu pri plánovaní**: trasa začína tam, kde ťa vidí GPS. Keď je poloha nepresná (viac ako 20 m, napríklad medzi vysokými budovami alebo hneď po vystúpení z električky), pred trasami povie „Poloha je teraz nepresná (asi do 45 m), trasa preto môže začínať inde, než stojíte…“;
+  - **krátky priechod povie, aký je krátky**: priechod bez semafora do 6 m (často len cez cyklochodník alebo z ostrovčeka zastávky na chodník, nie cez ulicu) povie „cez krátky priechod (4 m)“ namiesto „cez priechod pre chodcov“; keď sa ukáže, že vedie cez ulicu s názvom, povie ako doteraz „cez priechod pre chodcov cez ulicu …“ (napríklad od električky na Šafárikovom námestí ku Katedre žurnalistiky);
+  - **záznam navigácie** (dá sa vypnúť): telefón si pamätá posledné 3 navigácie trasy – trasu, polohy z GPS, kompas a všetko, čo aplikácia povedala. Keď niečo nefunguje, v Nastaveniach stlač **Poslať alebo uložiť záznam poslednej navigácie** a súbor pošli; presne v ňom uvidím, kde si išiel a čo zaznelo. Nikam sa neposiela sám.
 
 - **Opravy navigácie po trase podľa skúšky Čerešňová 11 → Lesná 6** (nové vo verzii 57):
   - krátke uhnutie je jeden pokyn: „Odbočte vľavo a hneď odbočte vpravo na Čerešňová, 227 m.“ (s nastavením vzdialenosti kúskov „… a po 4 m odbočte vpravo …“) namiesto dvoch pokynov za sebou;
@@ -255,7 +270,10 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - **New place here:** a name and a description (how to get from the hall to the platforms, say), at your position.
 - **Points** of a place: entrance, door to the platforms, stairs, underpass, lift, platform, ticket office or other, each with its own name and note, added where you stand. The list is nearest first, with distance and direction. A point can guide you there (as tracking a place), have its note edited, be renamed or deleted.
 - **Fill in from the map:** platforms (with their number when the map has one), numbered tracks (`railway:track_ref`), stairs, lifts, and (version 56) the station building (`building=train_station`) with its entrances, from OpenStreetMap within 600 m. The map's points are replaced when filled in again; your own points stay.
+- **Your platform number** (version 58): **Number of the platform I'm standing on** asks for the number of the map's platform you're on (or within 12 m of) and keeps it with that platform (also when filled in from the map again: the same platform within 15 m), so where am I says "You are on platform 3." On a platform, where am I also says the stairs, lift or underpass on it ("On this platform: Stairs (map), ahead on the left, 30 m.", not repeated as the nearest) and the other numbered platforms within 200 m, nearest first ("Other platforms: 4 on the right, 12 m; 2 on the left, 15 m.").
+- **Platform numbers** (version 58): besides `ref` and `local_ref`, the map's `loc_ref` (used at Nové Zámky), `platform_ref` and `railway:platform:ref`. A station filled in before needs **Fill in from the map** once more. On a platform without a number, your own Platform point on it (or within 6 m of it) names it: "You are on a platform: Perón 3." Your own point within 15 m is said as "You are at" before a point of the map.
 - **Where am I here:** (version 56) in the station building ("You are in the station building.") or on a platform ("You are on platform 2." when the map knows its number), where the nearest platform is ("Platforms: ahead on the left, 25 m.") and where the station building is, from their outlines on the map; then the point you're at (within 15 m) with its note, and the nearest stairs, underpass, lift, platform, door and entrance with distance and direction. It takes a GPS fix from that moment.
+- **Arrivals and departures now** (version 58): **Arrivals and departures now, with delays** opens the station's page on meskanievlakov.info (unofficial, from ŽSR's data; time, train, direction, where the train is now and its delay, with Arrivals and Departures headings; no platforms or tracks). The station is found by the place's name among the site's 337 stations (accents, "Stanica" and "hlavná stanica" / "hl. st." don't matter); otherwise the button opens the site's list of stations. ŽSR's own board app still answered with an error on 4 December 2026.
 - **Trains** (version 56): **Where is a train, by its number (ŽSR)** opens the official "Pohyb vlaku" page (tis.zsr.sk: a train's position and delay by its number) in the browser; **Arrivals and departures (your link)** opens a page you set for that station (an https address). **Information boards: arrivals and departures (ŽSR)** opens ŽSR's official board app, https://aplikacie.zsr.sk/TabuleZsr/ (also linked from vlaky.sk): a list of stations, and for a station a table with time, train, destination, platform, track and delay that works with a screen reader (described in a Blind Revue article by Ján Podolinský). A note on that article from 25 May 2026 says the service is unavailable for now, and on 29 November 2026 the server answered "Service Unavailable"; once ŽSR runs it again, the button works. The station is chosen in the app (no address for one station was found).
 - **Notes on tracks:** one note per track number, said when you get off at that track ("from Bratislava, get off on the left").
 - **In the train: watch for the stop** (Android app: also with the screen locked) and **Which side to get off:**
@@ -333,6 +351,7 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - If the first search service (Nominatim) fails or finds nothing, a second one (Photon) is tried. It is more forgiving with spelling.
 - A general word such as "zastávka", "lekáreň", "bankomat", "wc" or "priechod" lists the nearest ones of that kind instead.
 - It works without a location too, just without distances.
+- A place the map gives several names at once ("Katedra marketingovej komunikácie, Katedra porovnávacej religionistiky, Katedra žurnalistiky") is listed with the name you looked for first (version 58; accents don't matter).
 
 ### Walking routes along streets (experimental)
 - **Planning:** from any place, **Plan a walking route along streets** asks the Valhalla routing service (OpenStreetMap data) for a pedestrian route from where you are.
@@ -343,6 +362,8 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
   4. **Without steps:** steps are avoided wherever possible; the summary says "no steps", or how many flights remain.
   5. **Fewest traffic lights:** of all routes found (no more than 1.6 times as long as the shortest), the one with the fewest traffic lights. If the map doesn't say where the lights are, it says it can't tell.
   6. **Fewest turns:** of the same routes, the one with the fewest instructions.
+- **A new, more precise position first** (version 58): planning takes a new fix (not one from a few seconds ago, from the search or the tram); when the position is off by more than 10 m, planning says "Getting a more precise position, a few seconds. Please stand still." and waits up to 8 s for a better fix (it goes on as soon as one is within 10 m), then plans from the best one. A few meters can put the start on the other side of the street.
+- **An imprecise position** (version 58): when the position the route starts from is off by more than 20 m, the plan says so before the routes ("Your position is not precise now (within about 45 m), so the route may start somewhere other than where you stand...").
 - **The shortest first** (version 57): the kind with the shortest route is listed (and said) first; the others keep the order above.
 - **A saved point** (a route with one point, for example "Domov") has **Plan a route here (along streets)** in Saved routes (version 57).
 - **Navigate back along a saved planned route** (version 57): a planned route starts on the nearest path, often 15-20 m from where you stood (your door). Going back, the route ends where you stood when you planned it, or at your own saved point within 30 m of it (by its name), and says which side it is on ("The destination is on the left."). The end of the path becomes a silent way point.
@@ -356,6 +377,7 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
   - Unnamed sidewalks get the street they run along: "turn left onto the walkway, along G. Bethlena".
   - Sharp bends inside a long stretch are announced ("The route bends left"); gentle ones are followed silently.
   - Stretches shorter than 15 m are joined into one instruction (version 57: one sentence, "Turn left and straight after that turn right onto Čerešňová"; before: "... Then turn left ..."). With "In joined instructions ..., also say the distance of each short piece" (version 49, off by default) each piece has its own distance: "Turn right onto the walkway, 5 m. Then turn left onto Lesná, 13 m. Then turn right onto S. H. Vajanského, 102 m." It applies to routes planned after turning it on (the text is made when the route is planned).
+  - **A short crossing** without traffic lights (up to 6 m, version 58) says how short it is, "over a short crossing (4 m)": often it only crosses a cycle path, or leads from a tram stop to the sidewalk, not across a street. Once the street it crosses is found by name, the usual words come back ("over a pedestrian crossing across ...").
   - **Pedestrian crossings** the route uses become part of the instructions, for example "over a pedestrian crossing across S. H. Vajanského", and "with traffic lights" when the router reports lights there. Each variant says how many crossings and traffic lights it has. Only crossings drawn in the map are known.
   - **Bollards and gates** on the path are said ("..., careful, a bollard", or on their own "Careful, a bollard on the path.", "Go through the gate.").
   - At the start the app says which way the first instruction is from where the phone points ("That is behind you"), and which side the destination is on ("At the end: your destination is on the left").
@@ -373,6 +395,7 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - **What comes next** (version 57, setting "At each point of a route, also say what comes next", on by default): reaching a point also says the next instruction, "Turn right onto the walkway, 38 m. Then turn left and straight after that turn right onto Čerešňová."; at the last stretch "Then your destination is on the left."; on your own routes "Now turn left, then 81 m and turn right."
 - **The length at the start** (version 57, setting "At the start of a planned route, say its length and how long it takes", on by default): "452 m, about 5 min. At the end: your destination is on the left. Go north, 21 m."
 - **Turn around** (version 57): off the route and walking away from the point (135 degrees or more off), "You are walking south; the point is to the north. Turn around and go north."
+- **A record of the navigation** (version 58, setting "Keep a record of the last 3 route navigations in this phone", on by default): each route navigation keeps the route (and any recalculated route), every GPS fix (time, position, accuracy), the compass every 2 s and everything announced, in this phone only (the last 3). **Send or save the record of the last navigation** in Settings shares it as a file (the share sheet on iPhone, a file you choose where in the Android app), so a walk that went wrong can be checked exactly.
 - **The distance on screen with every fix** (version 57, setting, on by default): the top of the screen shows "48 m, Turn right onto Lesná" and the current point of Route instructions ends with ", 48 m to this point", updated with every GPS fix (about every second with faster location updates, otherwise about every 3 s). Neither is read out by itself: the top is not a live region, and the current point keeps its place for VoiceOver.
 - **Along the route, not across the street** (version 57, setting "Guide along the route, not at an angle across the street to the point", on by default): where the map has no sidewalk, the route's line runs along the middle of the street (all of Čerešňová in Nové Zámky, for example). Within 8 m of the line, the direction used (for the fine direction correction and "it is ahead to the left") is the stretch's own direction, not straight at its point in the middle of the road, until 4 m before the point.
 - **"You turned right"** (version 57) is said only once the compass points the new way and you've come 5 m closer to the next point, not when you just turn at the curb.
@@ -397,6 +420,8 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - Language: Slovak or English, with the button at the bottom of the screen.
 
 ### Settings
+- (version 58) Headings to move quickly with a screen reader: **Navigation** (status, Start, route instructions), **Quick actions**, **Settings** (the heading is the button) and, inside the settings, Straight-line walking; Voice, sound and vibration; Route navigation; Crossings; What a route says; Places, screen and other.
+- (version 58) The settings are hidden behind one **Settings** button (aria-expanded: collapsed or expanded) that shows or hides them all; whether they are shown is remembered.
 All settings are remembered. New features are usually off by default, so nothing changes unless you turn them on. The exceptions were asked for as the normal behaviour and can each be turned off: moving the screen reader to the current point (44), in version 45 the distance at each point, the walking direction / missed point when off the route, and which of your points you're at in What's nearby, in version 46 the countdown "10 m, 5 m and now", and in version 47 the turn advice at the start of a route.
 
 | Setting (Slovak name in the app) | Default |
@@ -431,6 +456,7 @@ All settings are remembered. New features are usually off by default, so nothing
 | Na začiatku plánovanej trasy povedať jej dĺžku a ako dlho potrvá - length and time at the start | on |
 | Viesť pozdĺž trasy, nie šikmo cez ulicu k bodu - along the route's line, not at an angle across the street | on |
 | Vzdialenosť k ďalšiemu pokynu zobrazovať hore aj pri aktuálnom bode... - the distance on screen with every fix | on |
+| Uchovať v telefóne záznam posledných 3 navigácií trasy - a record of the navigation | on |
 | Na začiatku trasy povedať, kam sa otočiť - turn advice at the start of a route | on |
 | Na priechode upozorniť, keď vybočím o viac ako - crossing limit: 5 / 8 / 10 / 15 / 20 degrees | 10 degrees |
 | Počas prechodu potvrdzovať „smer správny“ - no / every 2 / 3 / 5 m | no |
@@ -452,6 +478,7 @@ All settings are remembered. New features are usually off by default, so nothing
 | Dĺžka kroku - step length for the step estimate (0.4–1.2 m) | 0.7 m |
 
 ### Updates, offline use and storage
+- (version 58) **A new version loads by itself:** on every launch and each time the app comes back to the front it checks the published version (`sw.js`); when it is newer, it says "A new version 59 is ready, loading it. Your data and settings stay." and reloads, never during navigation, recording or train watching (then once they are over), and only once per version (if the network is too slow to bring the new page, it doesn't loop). The language is the phone's (Slovak or Czech: Slovak) until you change it; then your choice is remembered like all settings.
 - **Installable and offline:** the app installs as a home-screen app (PWA) and opens offline. The map features need the internet.
 - **Updates arrive reliably:**
   - When online, the page is always loaded fresh. The saved copy is used offline, or if the network takes more than 5 seconds.

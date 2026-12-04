@@ -43,7 +43,7 @@ const STATION = { elements: [
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, nextTurnOn: false, routeIntroOn: false, liveDistOn: false }, a.settings)));
+      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true }, a.settings)));
       if (a.places) localStorage.setItem('directionAssistantPlaces', JSON.stringify(a.places));
     }, { places, settings });
     const log = await install(page, Object.assign({ station: STATION }, mode || {}));
@@ -99,12 +99,12 @@ const STATION = { elements: [
     // In the hall
     await page.click('#sheetBody .sheet-btn >> text=Kde som tu'); await page.waitForTimeout(800);
     const w = await lastEv(page);
-    check('U2: in the hall: says so, and where the platforms are', /^Ste v staničnej budove\. Nástupištia: [^,]+, (2[0-9]|3[0-9]) m\./.test(w), w);
+    check('U2: in the hall: says so, and where the platforms are', /^Ste v staničnej budove\. Nástupištia: (1 )?[^,]+, (2[0-9]|3[0-9]) m[.;]/.test(w), w);
     // Outside on the island platform: where the station building is
     await ctx.setGeolocation({ latitude: P(16, 0).lat, longitude: P(16, 0).lon, accuracy: 5 }); await page.waitForTimeout(3000);
     await page.click('#sheetBody .sheet-btn >> text=Kde som tu'); await page.waitForTimeout(800);
     const w2 = await lastEv(page);
-    check('U2: on a platform: which one, and where the station building is', /^Ste na nástupišti 2\. Staničná budova: [^,]+, (2[0-9]|3[0-9]) m\./.test(w2) && !/Ste v staničnej budove/.test(w2), w2);
+    check('U2: on a platform: which one, and where the station building is', /^Ste na nástupišti 2\. (.*\. )?Staničná budova: [^,]+, (2[0-9]|3[0-9]) m\./.test(w2) && !/Ste v staničnej budove/.test(w2), w2);
     check('U2: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
