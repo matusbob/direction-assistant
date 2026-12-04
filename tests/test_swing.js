@@ -44,7 +44,7 @@ const crossing = { id: 'x1', name: 'Lesná', createdAt: 1, type: 'crossing', cro
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', voiceMode: a.voice, nextTurnOn: false, routeIntroOn: false, liveDistOn: false }, a.settings)));
+      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', voiceMode: a.voice, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true }, a.settings)));
       if (a.routes) localStorage.setItem('directionAssistantRoutes', JSON.stringify(a.routes));
     }, { voice, settings, routes: routes || null });
     await install(page, {});

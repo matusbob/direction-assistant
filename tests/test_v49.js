@@ -20,7 +20,7 @@ const line = (a, b, stepM) => { const d = dist(a, b), n = Math.max(1, Math.round
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: a.lang, fastGps: true, nextTurnOn: false, routeIntroOn: false, liveDistOn: false }, a.settings)));
+      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: a.lang, fastGps: true, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true }, a.settings)));
     }, { settings, lang });
     await install(page, {});
     await page.goto(APP);

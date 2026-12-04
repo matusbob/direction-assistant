@@ -188,6 +188,7 @@ border-radius:8px;
 font-size:0.95rem;
 flex:none;
 }
+.settings-h{ font-size:1em; margin:18px 0 6px; }
 </style>
 </head>
 <body>
@@ -196,6 +197,7 @@ flex:none;
 <h1 id="title">Direction Assistant</h1>
 <p class="lead" id="desc">Tool to maintain walking direction. Warns you with spatial audio, voice, or vibrations if you drift. Does not replace a white cane or guide dog.</p>
 
+<h2 id="hNav" class="quickbar-title">Navigation</h2>
 <div id="status" class="status off" role="status" aria-live="off">
 <h2 id="statusText">Ready</h2>
 <div class="sub" id="statusSub">Press the main button to begin.</div>
@@ -240,8 +242,10 @@ flex:none;
 <button type="button" id="demoBtn" class="demobtn"><span id="lblDemo">Try at home (no walking needed)</span></button>
 
 <fieldset>
-<legend id="settingsTitle">Settings</legend>
+<legend><h2 style="margin:0; font-size:inherit;"><button type="button" id="settingsToggle" class="menubtn" aria-expanded="false" aria-controls="settingsBody" style="font-size:1.1em; font-weight:bold;"><span id="settingsTitle">Settings</span></button></h2></legend>
+<div id="settingsBody" hidden>
 
+<h3 class="settings-h" id="hStraight">Straight-line walking</h3>
 <span class="seglabel" id="lblUnit">Drift measurement units</span>
 <div class="segmented" role="radiogroup" aria-labelledby="lblUnit">
 <input type="radio" id="unitDeg" name="unit" value="degrees" checked>
@@ -292,6 +296,7 @@ flex:none;
 <input type="checkbox" id="swingOnCrossing">
 <label for="swingOnCrossing" style="margin:0;" id="lblSwingOnCrossing">Also on crossings (otherwise a drift on a crossing is always said at once)</label>
 </div>
+<h3 class="settings-h" id="hVoice">Voice, sound and vibration</h3>
 <label for="voiceMode" id="lblVoice">Voice output mode ("Teta")</label>
 <select id="voiceMode">
 <option value="off">Off</option>
@@ -327,6 +332,7 @@ flex:none;
 </div>
 <div class="rowval" aria-hidden="true"><span id="lblDistMin">1m</span><span id="distVal">10m</span><span id="lblDistMax">50m</span></div>
 </div>
+<h3 class="settings-h" id="hRoute">Route navigation</h3>
 <div class="toggle">
 <input type="checkbox" id="routeCorrectionOn">
 <label for="routeCorrectionOn" style="margin:0;" id="lblRouteCorrection">Fine direction correction during route navigation</label>
@@ -394,6 +400,7 @@ flex:none;
 <option value="2">2 m before the point</option>
 <option value="3">3 m before the point</option>
 </select>
+<h3 class="settings-h" id="hCross">Crossings</h3>
 <label for="crossThreshold" id="lblCrossThreshold">On a crossing, warn when I drift by more than</label>
 <select id="crossThreshold">
 <option value="5">5 degrees</option>
@@ -425,6 +432,7 @@ flex:none;
 <input type="checkbox" id="crossStraightOn">
 <label for="crossStraightOn" style="margin:0;" id="lblCrossStraightOn">Experimental: on a planned route, hold the direction across each pedestrian crossing the map knows (beeps and vibration when you drift, like straight-line walking)</label>
 </div>
+<h3 class="settings-h" id="hRouteSay">What a route says</h3>
 <div class="toggle">
 <input type="checkbox" id="pointDistOn" checked>
 <label for="pointDistOn" style="margin:0;" id="lblPointDistOn">At each point of a route, also say how far it is to the next one</label>
@@ -437,6 +445,11 @@ flex:none;
 <input type="checkbox" id="nextTurnOn" checked>
 <label for="nextTurnOn" style="margin:0;" id="lblNextTurnOn">At each point of a route, also say what comes next ("..., 227 m. Then turn left onto Hradná.")</label>
 </div>
+<div class="toggle">
+<input type="checkbox" id="navLogOn" checked>
+<label for="navLogOn" style="margin:0;" id="lblNavLogOn">Keep a record of the last 3 route navigations in this phone (position, compass and what was said), to send when something went wrong</label>
+</div>
+<button type="button" id="navLogBtn" class="menubtn" style="width:100%; margin:4px 0 10px;"><span id="lblNavLogBtn">Send or save the record of the last navigation</span></button>
 <div class="toggle">
 <input type="checkbox" id="liveDistOn" checked>
 <label for="liveDistOn" style="margin:0;" id="lblLiveDistOn">Show the distance to the next instruction at the top and at the current point of Route instructions, updated with every GPS fix (not read out by itself)</label>
@@ -453,6 +466,7 @@ flex:none;
 <input type="checkbox" id="turnConfirmOn" checked>
 <label for="turnConfirmOn" style="margin:0;" id="lblTurnConfirmOn">Confirm when I've turned the right way ("Great, you turned right")</label>
 </div>
+<h3 class="settings-h" id="hOther">Places, screen and other</h3>
 <div class="toggle">
 <input type="checkbox" id="nearbyKinds" checked>
 <label for="nearbyKinds" style="margin:0;" id="lblNearbyKinds">In "What's nearby?", say which of my points I'm at and where my nearest stairs, entrance, exit, lift and platform are</label>
@@ -506,6 +520,7 @@ flex:none;
 <button type="button" class="menubtn" id="menuBtnStep" aria-haspopup="dialog"><span id="lblMenu4">Menu</span></button>
 </div>
 <div class="rowval" aria-hidden="true"><span id="lblStepMin">0.4m</span><span id="stepLengthVal">0.7m</span><span id="lblStepMax">1.2m</span></div>
+</div>
 </div> </fieldset>
 <button type="button" id="toTopBtn" class="demobtn"><span id="lblToTop">Back to the top of the screen</span></button>
 </main>
@@ -603,13 +618,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 57</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 58</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 57;
+const APP_VERSION = 58;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -714,7 +729,7 @@ trackNoteSay: "Your note on track {r}: {n}", trainNearestWay: "Nearest: {p}, {d}
 exitPlatformN: "Platform {r}.", exitPlatformP: "{p}.",
 kindHall: "Station building / hall", stFromMapNear: "Station from the map: {p}, {d} (create it with its platforms and tracks)", stByName: "New station by its name (for example Bratislava hlavná)",
 stByNamePrompt: "Name of the station (for example Šurany or Bratislava hlavná):", stByNameNone: "No station named {q} found on the map.", stByNameTitle: "Stations found", stLooking: "Looking for stations on the map...",
-stPlatforms: "Platforms: {dir}, {d}.", stOnPlatform: "You are on a platform.", stOnPlatformN: "You are on platform {r}.", stInHall: "You are in the station building.", stHall: "Station building: {dir}, {d}.",
+stPlatforms: "Platforms: {dir}, {d}.", stOnPlatform: "You are on a platform.", stOnPlatformN: "You are on platform {r}.", stMvBtn: "Arrivals and departures now, with delays (meskanievlakov.info, unofficial, no platforms)", stMvListBtn: "Arrivals and departures: list of stations (meskanievlakov.info, unofficial)", stPfNumBtn: "Number of the platform I'm standing on", stPfPrompt: "Number of this platform (for example 3):", stPfNone: "You are not on a platform the map knows (or within 12 m of one).", stPfSaved: "Saved: this is platform {r}.", stPfCleared: "The number of this platform was removed.", stOnThisPf: "On this platform: {p}, {dir}, {d}.", stOtherPfs: "Other platforms: {list}.", stPfsNumbered: "Platforms: {list}.", stOnPlatformOwn: "You are on a platform: {p}.", stInHall: "You are in the station building.", stHall: "Station building: {dir}, {d}.",
 stLink: "Arrivals and departures (your link)", stSetLink: "Set a link to arrivals and departures", stLinkPrompt: "Address of a page with this station's arrivals and departures (it opens in the browser):", stLinkBad: "That isn't a web address (it must begin with https://).",
 stTrainPos: "Where is a train, by its number (ŽSR)", stBoards: "Information boards: arrivals and departures (ŽSR)", stMapDone2: "From the map: {pl} platforms, {tr} tracks, {stp} stairs, {lf} lifts, the station building {hb}.", hbYes: "yes", hbNo: "not mapped",
 shTitle: "Shared stations and routes", shBtn: "Shared stations and routes (download)", shLoading: "Loading the list...", shFail: "The list couldn't be loaded. Check the internet connection.",
@@ -724,11 +739,13 @@ shareRoute: "Share the route (file)", routeImportedJson: "Route imported with it
 kindTrackN: "Track {r}", customTrack: "Another track (type its number)", fromMapWord: "map",
 stPointSaved: "Point saved: {p}.",
 trainNeedPlace: "Watching the train works from a place with tracks from the map.", trainBusy: "Not during guidance or recording.",
+lblNavLogOn: "Keep a record of the last 3 route navigations in this phone (position, compass and what was said), to send when something went wrong", lblNavLogBtn: "Send or save the record of the last navigation", navLogNone: "There is no record of a navigation yet.", navLogSaved: "The record of the navigation {p} is ready to send or save.",
 lblLiveDistOn: "Show the distance to the next instruction at the top and at the current point of Route instructions, updated with every GPS fix (not read out by itself)", stillDist: "{d} to this point",
 lblAlongLegOn: "Guide along the route, not at an angle across the street to the point (when I'm within 8 m of the route's line)",
+updatingTo: "A new version {v} is ready, loading it. Your data and settings stay.", hStraight: "Straight-line walking", hVoice: "Voice, sound and vibration", hRoute: "Route navigation", hCross: "Crossings", hRouteSay: "What a route says", hOther: "Places, screen and other", hNav: "Navigation",
 lblNextTurnOn: "At each point of a route, also say what comes next (\"..., 227 m. Then turn left onto Hradná.\")", lblRouteIntroOn: "At the start of a planned route, say its length and how long it takes",
 thenNext: "Then {x}.", andWord: "and", thenDest: "Then the destination", routeIntro: "{d}, about {min} min.", andRightAfter: "and straight after that", andAfterD: "and after {d}",
-turnAround: "Turn around and go {need}.", whereStarted: "Where the route started", destSideL: "The destination is on the left.", destSideR: "The destination is on the right.", planHere: "Plan a route here (along streets)",
+turnAround: "Turn around and go {need}.", whereStarted: "Where the route started", destSideL: "The destination is on the left.", destSideR: "The destination is on the right.", planHere: "Plan a route here (along streets)", planRefining: "Getting a more precise position, a few seconds. Please stand still.", planAccWarn: "Your position is not precise now (within about {d}), so the route may start somewhere other than where you stand. If the first instruction doesn't fit, wait a moment and plan again, or use Recalculate route.",
 lblNavVibes: "Vibrations during route navigation (phones that can vibrate, e.g. in the Android app): before a turn left 1 pulse, right 2 pulses (short at the first countdown, longer at the next, long at \"now\"); off the route 2 long, walking the opposite way 3 long",
 otherWay: "You're going another way.", otherWayRecalc: "You're going another way, recalculating the route...",
 lblRouteNameStreets: "When I finish recording a route, find the streets I walked along and offer names from them",
@@ -791,7 +808,7 @@ atSavedPoint: "You are at: {p}, {d}.", nearestSaved: "Nearest of your points: {p
 nearestStairs: "Nearest stairs: {p}, {d}, {dir}.", nearestEntrance: "Nearest entrance: {p}, {d}, {dir}.", nearestExit: "Nearest exit: {p}, {d}, {dir}.",
 nearestLift: "Nearest lift: {p}, {d}, {dir}.", nearestPlatform: "Nearest platform: {p}, {d}, {dir}.",
 offRouteAway: "You're moving away from the next point, probably the wrong way. It is {dir}, {d}.",
-crossAppend: "over a pedestrian crossing", crossAlone: "Cross at the pedestrian crossing.", acrossStreet: "across {s}", thenAlong: "then along {s}",
+crossAppend: "over a pedestrian crossing", crossAppendShort: "over a short crossing ({d})", crossAloneShort: "Go over a short crossing ({d}).", crossAlone: "Cross at the pedestrian crossing.", acrossStreet: "across {s}", thenAlong: "then along {s}",
 planCrossings: "pedestrian crossings: {n}", destAtEnd: "At the end: {s}",
 locatingStill: "Still waiting for the position. If the phone is asking whether to allow location, allow it.",
 locatingAddress: "Position found. Looking up the address...", locatingAddressStill: "Still looking up the address. The internet connection seems slow.",
@@ -979,7 +996,7 @@ trackNoteSay: "Vaša poznámka ku koľaji {r}: {n}", trainNearestWay: "Najbliž�
 exitPlatformN: "Nástupište {r}.", exitPlatformP: "{p}.",
 kindHall: "Staničná budova / hala", stFromMapNear: "Stanica z mapy: {p}, {d} (vytvoriť aj s nástupišťami a koľajami)", stByName: "Nová stanica podľa názvu (napríklad Bratislava hlavná)",
 stByNamePrompt: "Názov stanice (napríklad Šurany alebo Bratislava hlavná):", stByNameNone: "Na mape som nenašiel stanicu s názvom {q}.", stByNameTitle: "Nájdené stanice", stLooking: "Hľadám stanice na mape...",
-stPlatforms: "Nástupištia: {dir}, {d}.", stOnPlatform: "Ste na nástupišti.", stOnPlatformN: "Ste na nástupišti {r}.", stInHall: "Ste v staničnej budove.", stHall: "Staničná budova: {dir}, {d}.",
+stPlatforms: "Nástupištia: {dir}, {d}.", stOnPlatform: "Ste na nástupišti.", stOnPlatformN: "Ste na nástupišti {r}.", stMvBtn: "Príchody a odchody teraz, s meškaním (meskanievlakov.info, neoficiálne, bez nástupíšť)", stMvListBtn: "Príchody a odchody: zoznam staníc (meskanievlakov.info, neoficiálne)", stPfNumBtn: "Číslo nástupišťa, na ktorom stojím", stPfPrompt: "Číslo tohto nástupišťa (napríklad 3):", stPfNone: "Nie ste na nástupišti, ktoré pozná mapa (ani do 12 m od neho).", stPfSaved: "Uložené: toto je nástupište {r}.", stPfCleared: "Číslo tohto nástupišťa je zmazané.", stOnThisPf: "Na tomto nástupišti: {p}, {dir}, {d}.", stOtherPfs: "Ďalšie nástupištia: {list}.", stPfsNumbered: "Nástupištia: {list}.", stOnPlatformOwn: "Ste na nástupišti: {p}.", stInHall: "Ste v staničnej budove.", stHall: "Staničná budova: {dir}, {d}.",
 stLink: "Príchody a odchody (váš odkaz)", stSetLink: "Nastaviť odkaz na príchody a odchody", stLinkPrompt: "Adresa stránky s príchodmi a odchodmi tejto stanice (otvorí sa v prehliadači):", stLinkBad: "To nie je webová adresa (musí začínať https://).",
 stTrainPos: "Kde je vlak podľa čísla (ŽSR)", stBoards: "Informačné tabule: príchody a odchody (ŽSR)", stMapDone2: "Z mapy: nástupištia {pl}, koľaje {tr}, schody {stp}, výťahy {lf}, staničná budova {hb}.", hbYes: "áno", hbNo: "nie je v mape",
 shTitle: "Zdieľané stanice a trasy", shBtn: "Zdieľané stanice a trasy (stiahnuť)", shLoading: "Načítavam zoznam...", shFail: "Zoznam sa nepodarilo načítať. Skontrolujte pripojenie na internet.",
@@ -989,11 +1006,13 @@ shareRoute: "Zdieľať trasu (súbor)", routeImportedJson: "Trasa importovaná a
 kindTrackN: "Koľaj {r}", customTrack: "Iná koľaj (napíšte číslo)", fromMapWord: "mapa",
 stPointSaved: "Bod uložený: {p}.",
 trainNeedPlace: "Sledovanie vlaku funguje z miesta s koľajami z mapy.", trainBusy: "Nie počas vedenia alebo nahrávania.",
+lblNavLogOn: "Uchovať v telefóne záznam posledných 3 navigácií trasy (poloha, kompas a čo zaznelo), aby som ho mohol poslať, keď niečo nefungovalo", lblNavLogBtn: "Poslať alebo uložiť záznam poslednej navigácie", navLogNone: "Zatiaľ nie je žiadny záznam navigácie.", navLogSaved: "Záznam navigácie {p} je pripravený na poslanie alebo uloženie.",
 lblLiveDistOn: "Vzdialenosť k ďalšiemu pokynu zobrazovať hore aj pri aktuálnom bode v Pokynoch trasy, obnovovať pri každej polohe z GPS (sama sa nečíta)", stillDist: "do tohto bodu ešte {d}",
 lblAlongLegOn: "Viesť pozdĺž trasy, nie šikmo cez ulicu k bodu (keď som do 8 m od čiary trasy)",
+updatingTo: "Je nová verzia {v}, načítavam ju. Vaše údaje a nastavenia ostanú.", hStraight: "Chôdza rovno", hVoice: "Hlas, zvuk a vibrácie", hRoute: "Navigácia po trase", hCross: "Priechody", hRouteSay: "Čo hovorí trasa", hOther: "Miesta, obrazovka a ostatné", hNav: "Navigácia",
 lblNextTurnOn: "Pri každom bode trasy povedať aj, čo príde potom („…, 227 m. Potom odbočte vľavo na Hradnú.“)", lblRouteIntroOn: "Na začiatku plánovanej trasy povedať jej dĺžku a ako dlho potrvá",
 thenNext: "Potom {x}.", andWord: "a", thenDest: "Potom cieľ", routeIntro: "{d}, asi {min} min.", andRightAfter: "a hneď", andAfterD: "a po {d}",
-turnAround: "Otočte sa a choďte na {need}.", whereStarted: "Miesto, kde trasa začala", destSideL: "Cieľ je vľavo.", destSideR: "Cieľ je vpravo.", planHere: "Naplánovať trasu sem (po uliciach)",
+turnAround: "Otočte sa a choďte na {need}.", whereStarted: "Miesto, kde trasa začala", destSideL: "Cieľ je vľavo.", destSideR: "Cieľ je vpravo.", planHere: "Naplánovať trasu sem (po uliciach)", planRefining: "Spresňujem polohu, pár sekúnd. Prosím, chvíľu stojte.", planAccWarn: "Poloha je teraz nepresná (asi do {d}), trasa preto môže začínať inde, než stojíte. Ak prvý pokyn nesedí, chvíľu počkajte a naplánujte znova, alebo použite Prepočítať trasu.",
 lblNavVibes: "Vibrácie pri navigácii (na telefónoch, ktoré vedia vibrovať, napr. v Android aplikácii): pred odbočkou vľavo 1-krát, vpravo 2-krát (pri prvom odpočítaní krátko, pri ďalšom dlhšie, pri „teraz“ dlho); mimo trasy 2 dlhé, opačným smerom 3 dlhé",
 otherWay: "Idete inou cestou.", otherWayRecalc: "Idete inou cestou, prepočítavam trasu...",
 lblRouteNameStreets: "Keď dokončím nahrávanie trasy, zistiť, cez ktoré ulice som išiel, a ponúknuť podľa nich názov",
@@ -1056,7 +1075,7 @@ atSavedPoint: "Ste pri: {p}, {d}.", nearestSaved: "Najbližší váš bod: {p}, 
 nearestStairs: "Najbližšie schody: {p}, {d}, {dir}.", nearestEntrance: "Najbližší vchod: {p}, {d}, {dir}.", nearestExit: "Najbližší východ: {p}, {d}, {dir}.",
 nearestLift: "Najbližší výťah: {p}, {d}, {dir}.", nearestPlatform: "Najbližšie nástupište: {p}, {d}, {dir}.",
 offRouteAway: "Vzďaľujete sa od ďalšieho bodu, pravdepodobne idete nesprávnym smerom. Je {dir}, {d}.",
-crossAppend: "cez priechod pre chodcov", crossAlone: "Prejdite cez priechod pre chodcov.", acrossStreet: "cez ulicu {s}", thenAlong: "potom popri ulici {s}",
+crossAppend: "cez priechod pre chodcov", crossAppendShort: "cez krátky priechod ({d})", crossAloneShort: "Prejdite cez krátky priechod ({d}).", crossAlone: "Prejdite cez priechod pre chodcov.", acrossStreet: "cez ulicu {s}", thenAlong: "potom popri ulici {s}",
 planCrossings: "priechodov pre chodcov: {n}", destAtEnd: "Na konci: {s}",
 locatingStill: "Stále čakám na polohu. Ak sa telefón pýta, či povoliť polohu, povoľte ju.",
 locatingAddress: "Poloha zistená. Hľadám adresu...", locatingAddressStill: "Stále hľadám adresu. Internet je asi pomalý.",
@@ -1160,7 +1179,8 @@ nearbyFound: "Nablízku {n} uložených bodov.", nearbyTitle: "Body nablízku"
 }
 };
 
-let lang = 'en';
+// The phone's language at first (Slovak or Czech: Slovak); your choice is remembered
+let lang = /^(sk|cs)/i.test(navigator.language || '') ? 'sk' : 'en';
 function t(key) { return T[lang][key] || key; }
 
 function applyLang() {
@@ -1195,7 +1215,7 @@ document.getElementById('lblRecordVoiceFeedback').textContent = t('lblRecordVoic
 document.getElementById('lblTotalDist').textContent = t('lblTotalDist');
 document.getElementById('lblAutoStart').textContent = t('lblAutoStart');
 document.getElementById('lblPauseOnLeave').textContent = t('lblPauseOnLeave');
-['lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
+['hStraight','hVoice','hRoute','hCross','hRouteSay','hOther','hNav','lblNavLogOn','lblNavLogBtn','lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
 document.getElementById('appVersion').textContent = t('versionWord') + ' ' + APP_VERSION + (NATIVE_VERSION ? ' · Android ' + NATIVE_VERSION : '');
 document.getElementById('lblRecWhereAmI').textContent = t('lblWhereAmI');
 document.getElementById('lblRecRepeat').textContent = t('lblRepeatLast');
@@ -1335,6 +1355,7 @@ const navVibes = document.getElementById('navVibes');
 const nextTurnOn = document.getElementById('nextTurnOn');
 const alongLegOn = document.getElementById('alongLegOn');
 const liveDistOn = document.getElementById('liveDistOn');
+const navLogOn = document.getElementById('navLogOn');
 const routeIntroOn = document.getElementById('routeIntroOn');
 const routeAnnounceEvery = document.getElementById('routeAnnounceEvery');
 const pointDistOn = document.getElementById('pointDistOn');
@@ -1668,7 +1689,66 @@ statusText.textContent = main;
 statusSub.textContent = sub;
 }
 
+// ---------- The record of a route navigation (kept in this phone only, sent only when you choose to) ----------
+const NAVLOG_KEY = 'directionAssistantNavLogs';
+let navLog = null, navLogHeadT = 0, navLogKeep = false;
+const navLogSec = () => Math.round((Date.now() - navLog.t0) / 100) / 10;
+const navLogRoute = (r) => ({ name: r.name || '', meters: r.meters, waypoints: (r.waypoints || []).map((w) => ({ lat: +(+w.lat).toFixed(6), lon: +(+w.lon).toFixed(6), label: w.label, instruction: w.instruction || undefined, via: w.via || undefined, arrival: w.arrival || undefined, turn: w.turn || undefined })) });
+function navLogStart(route){
+if(!navLogOn.checked){ navLog = null; return; }
+// Recalculated: the same record goes on with the new route
+if(navLog && navLog.stoppedAt && navLogKeep){ navLogKeep = false; delete navLog.stoppedAt; navLog.reroutes.push(Object.assign({ at: navLogSec() }, navLogRoute(route))); navLog.events.push([navLogSec(), '(recalculated: new route)']); return; }
+let settings = {};
+try{ settings = JSON.parse(localStorage.getItem('directionAssistantSettings') || '{}'); }catch(e){}
+navLog = { app: 'direction-assistant-navlog', version: APP_VERSION, started: new Date().toISOString(), t0: Date.now(), userAgent: navigator.userAgent, android: !!NATIVE, route: navLogRoute(route), reroutes: [], settings: settings, fixes: [], headings: [], events: [] };
+}
+function navLogFix(c){
+if(!navLog || navLog.stoppedAt || !c) return;
+navLog.fixes.push([navLogSec(), +c.latitude.toFixed(6), +c.longitude.toFixed(6), Math.round(c.accuracy || 0)]);
+if(navLog.fixes.length % 30 === 0) navLogSave();
+}
+function navLogHeading(h){
+if(!navLog || navLog.stoppedAt) return;
+const now = Date.now();
+if(now - navLogHeadT < 2000) return;
+navLogHeadT = now;
+navLog.headings.push([navLogSec(), Math.round(h)]);
+}
+function navLogSave(){
+if(!navLog) return;
+let logs = [];
+try{ logs = JSON.parse(localStorage.getItem(NAVLOG_KEY) || '[]'); }catch(e){ logs = []; }
+logs = logs.filter((x) => x.t0 !== navLog.t0);
+logs.push(navLog);
+while(logs.length > 3) logs.shift();
+for(let k = 0; k < 4; k++){
+try{ localStorage.setItem(NAVLOG_KEY, JSON.stringify(logs)); return; }catch(e){
+// Not enough room: the oldest record goes first, then the compass readings
+if(logs.length > 1) logs.shift(); else logs[0].headings = [];
+}
+}
+}
+async function sendNavLog(){
+let logs = [];
+try{ logs = JSON.parse(localStorage.getItem(NAVLOG_KEY) || '[]'); }catch(e){}
+if(navLog && !logs.some((x) => x.t0 === navLog.t0)) logs.push(navLog);
+const last = logs[logs.length - 1];
+if(!last){ sayEvent(t('navLogNone')); return; }
+const data = JSON.stringify(last);
+const name = 'navigacia-' + last.started.slice(0, 16).replace(/[:T]/g, '-') + '.json';
+sayEvent(t('navLogSaved').replace('{p}', last.route.name || ''));
+// In the Android app: saved as a file you choose where (then send it from there)
+if(NATIVE && nativeCall('saveFile', name, 'application/json', data) === true) return;
+try{
+const file = new File([data], name, { type: 'application/json' });
+if(navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: name }); return; }
+}catch(e){ if(e && e.name === 'AbortError') return; }
+const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
 function announceEvent(text, skipHistory){
+if(navLog && !navLog.stoppedAt && text) navLog.events.push([navLogSec(), text]);
 if(text && !skipHistory){
 announceHistory.push({ text: text, time: new Date() });
 if(announceHistory.length > 100) announceHistory.shift();
@@ -1805,6 +1885,7 @@ if(tiltOffSince && nowO - tiltOffSince > 1500 && nowO - tiltWarnTime > 60000){ t
 }
 if(typeof e.beta === 'number') lastBeta = e.beta;
 checkCompassReliability(h, nowO);
+if(navLog && navMode === 'route') navLogHeading(h);
 
 if(navMode === 'route'){
 if(navPaused) return;
@@ -2033,6 +2114,7 @@ return;
 }
 lastAcceptedGPSTime = now;
 lastFix = { lat: c.latitude, lon: c.longitude, acc: c.accuracy, time: now, address: null };
+if(navLog && navMode === 'route') navLogFix(c);
 maybeRefreshMyLocation(c.latitude, c.longitude, c.accuracy);
 
 if(lastLat === null){
@@ -2816,6 +2898,7 @@ autoLockPending = true;
 async function startRouteNav(route){
 if(running || recording || !route.waypoints.length) return;
 activeRoute = route;
+navLogStart(route);
 activeRouteTurns = computeWaypointTurns(route.waypoints);
 activeRouteLegDistances = computeLegDistances(route.waypoints);
 lastTotalDistAnnounce = 0;
@@ -2899,6 +2982,7 @@ if(voiceMode.value !== 'off') speak(t('routeNavStart') + ". " + t('routeNext') +
 }
 
 function stopRouteNav(finished){
+if(navLog && !navLog.stoppedAt){ navLog.events.push([navLogSec(), finished ? '(stop: finished or recalculated)' : '(stop)']); navLog.stoppedAt = Date.now(); navLogSave(); }
 running = false;
 releaseWakeLock();
 stopStepEstimate();
@@ -3053,6 +3137,19 @@ setTimeout(() => { if(compassOn) window.addEventListener('deviceorientation', ha
 // Every position any of the app's GPS watchers receives, so a button press doesn't have to wait for a new fix
 function rememberFix(c){
 if(c && c.accuracy <= 100) latestPos = { coords: { latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy }, time: performance.now() };
+}
+// The best fix within maxMs, or sooner once one is within good meters
+function precisePosition(maxMs, good){
+return new Promise((resolve) => {
+if(!navigator.geolocation){ resolve(null); return; }
+let best = null, done = false, id = null;
+const finish = () => { if(done) return; done = true; clearTimeout(timer); if(id !== null) navigator.geolocation.clearWatch(id); resolve(best); };
+const timer = setTimeout(finish, maxMs);
+id = navigator.geolocation.watchPosition((p) => {
+if(!best || p.coords.accuracy < best.coords.accuracy) best = p;
+if(p.coords.accuracy <= good) finish();
+}, () => {}, { enableHighAccuracy: true, maximumAge: 0 });
+});
 }
 function getPosition(maxWaitMs){
 return new Promise((resolve, reject) => {
@@ -4089,6 +4186,18 @@ if(!els || !els[0] || !els[0].tags) return false;
 pl.tags = els[0].tags;
 return !!(pl.tags.opening_hours || pl.tags.local_ref || pl.tags.route_ref);
 }
+// A name made of several, separated by commas or semicolons: the one with the most of the searched words first
+function matchedFirst(name, q){
+const parts = String(name || '').split(/\s*[;,]\s*/).filter(Boolean);
+if(parts.length < 2 || !/[;,]/.test(name)) return name;
+const fold = (x) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const words = fold(q).split(/\s+/).filter((w) => w.length >= 3);
+const score = (x) => words.filter((w) => fold(x).includes(w.slice(0, Math.max(3, w.length - 2)))).length;
+let best = 0;
+parts.forEach((x, i) => { if(score(x) > score(parts[best])) best = i; });
+if(best === 0) return name;
+return [parts[best]].concat(parts.filter((x, i) => i !== best)).join(', ');
+}
 function placeListText(pl, lat, lon, heading){
 let txt = pl.name;
 if(pl.kind && pl.kind !== pl.name) txt += ', ' + pl.kind.toLowerCase();
@@ -4245,6 +4354,8 @@ return pl;
 if(pos) st.places.sort((x, y) => x.dist - y.dist);
 st.msg = t('placesFound').replace('{n}', st.places.length);
 }
+// (only a place's own name, not an address like "G. Bethlena 32/30, Nové Zámky")
+st.places.forEach((pl) => { if(pl.named !== false && !/\d/.test(pl.name)) pl.name = matchedFirst(pl.name, q); });
 if(topSheet() === sheet) renderSheet();
 sayEvent(st.msg);
 }
@@ -4436,6 +4547,20 @@ w.crossLen = Math.round(len);
 w.crossStart = { lat: shape[c.b].lat, lon: shape[c.b].lon };
 w.crossEnd = { lat: shape[e].lat, lon: shape[e].lon };
 };
+// A short crossing without lights (up to 6 m: often over a cycle path or from a tram stop to the sidewalk, not
+// across a street) says how short it is: "over a short crossing (4 m)"
+const crossWords = (c, appended) => {
+const e = Math.min(c.e, shape.length - 1);
+let len = 0;
+for(let k = c.b + 1; k <= e; k++) len += haversineMeters(shape[k - 1].lat, shape[k - 1].lon, shape[k].lat, shape[k].lon);
+if(!c.signal && len >= 1 && len <= 6) return t(appended ? 'crossAppendShort' : 'crossAloneShort').replace('{d}', formatDist(len));
+return t(c.signal ? (appended ? 'crossAppendSig' : 'crossAloneSig') : (appended ? 'crossAppend' : 'crossAlone'));
+};
+// [the short words, the usual words] of a short crossing, or null
+const crossShortOf = (c, appended) => {
+const w = crossWords(c, appended), usual = t(c.signal ? (appended ? 'crossAppendSig' : 'crossAloneSig') : (appended ? 'crossAppend' : 'crossAlone'));
+return w === usual ? null : [w.replace(/\.$/, ''), usual.replace(/\.$/, '')];
+};
 let steps = 0;
 // One stretch of path after an announced point: gentle bends are followed silently, sharp ones (45 degrees
 // or more) are announced; an unnamed footpath remembers where to look up the street it runs along
@@ -4503,7 +4628,7 @@ return;
 if(c.b <= from || haversineMeters(shape[from].lat, shape[from].lon, q.lat, q.lon) < 8){
 // The crossing starts right where this instruction is given: say it as part of it
 if(!said.cross){
-if(!/priechod|crosswalk|crossing/i.test(said.base)) said.base = said.base.replace(/\.$/, '') + ', ' + t(c.signal ? 'crossAppendSig' : 'crossAppend') + '.';
+if(!/priechod|crosswalk|crossing/i.test(said.base)){ said.base = said.base.replace(/\.$/, '') + ', ' + crossWords(c, true) + '.'; said.crossShort = crossShortOf(c, true); }
 said.instruction = composeInstruction(said);
 said.cross = midOf(c);
 crossGeom(said, c);
@@ -4511,7 +4636,7 @@ crossGeom(said, c);
 return;
 }
 emit(shape.slice(from, c.b + 1), said, unnamed);
-said = { lat: q.lat, lon: q.lon, label: '', instruction: t(c.signal ? 'crossAloneSig' : 'crossAlone'), base: t(c.signal ? 'crossAloneSig' : 'crossAlone'), turn: 'straight', cross: midOf(c), crossing: true };
+said = { lat: q.lat, lon: q.lon, label: '', instruction: crossWords(c, false), base: crossWords(c, false), turn: 'straight', cross: midOf(c), crossing: true, crossShort: crossShortOf(c, false) };
 crossGeom(said, c);
 waypoints.push(said);
 steps++;
@@ -4606,6 +4731,8 @@ return { trip: d.trip, sig: sigOf(d.trip), alternates: (d.alternates || []).filt
 }
 function composeInstruction(w){
 let txt = w.base.replace(/\.$/, '');
+// A short crossing that turns out to cross a street: the usual words ("over a pedestrian crossing across ...")
+if(w.crossStreet && w.crossShort) txt = txt.replace(w.crossShort[0], w.crossShort[1]);
 if(w.crossStreet) txt += ' ' + t('acrossStreet').replace('{s}', w.crossStreet);
 if(w.crossIx) txt += ', ' + t('atIntersection').replace('{s}', w.crossIx);
 if(w.alongStreet) txt += ', ' + t(w.cross ? 'thenAlong' : 'alongStreet').replace('{s}', w.alongStreet);
@@ -4699,12 +4826,25 @@ announceEvent(t('planLoading'), true);
 (async () => {
 let pos = null;
 try{ pos = await getPosition(); }catch(e){}
+// The route starts where GPS puts you; a few meters off can put the start on the other side of the street.
+// Not precise or not fresh (a position from a few seconds ago, in a tram or a few steps back): up to 8 s more,
+// standing still, for a new, better fix (the best one is used)
+const fresh = latestPos && performance.now() - latestPos.time < 2500 && latestPos.coords.accuracy <= 10;
+if(pos && (pos.coords.accuracy > 10 || !fresh)){
+if(pos.coords.accuracy > 10){ st.msg = t('planRefining'); if(topSheet() === sheet) renderSheet(); announceEvent(st.msg, true); }
+const better = await precisePosition(8000, 10);
+// (a new fix as good as the old one or better; an old one only when it was clearly better)
+if(better && (better.coords.accuracy <= Math.max(10, pos.coords.accuracy) || fresh === false && better.coords.accuracy < pos.coords.accuracy)) pos = better;
+st.msg = t('planLoading');
+}
 if(!pos) st.msg = t('locUnavailable');
 else {
 const lat = pos.coords.latitude, lon = pos.coords.longitude;
 st.variants = await planAllKinds(lat, lon, pl);
 if(!st.variants.some((v) => v.route)) st.msg = t('planError');
 else st.msg = shortestFirst(st.variants).map((v) => t(v.label) + ': ' + (!v.route ? t(v.reason || 'planVariantFailed') : (v.same ? t('planSameAs').replace('{v}', t(v.same)) + ', ' : '') + planSummary(v.route, v.label)) + '.').join(' ');
+// The route starts where GPS puts you: when that is unsure (among tall buildings, just out of a tram), say so first
+if(pos.coords.accuracy > 20 && st.variants.some((v) => v.route)) st.msg = t('planAccWarn').replace('{d}', formatDist(pos.coords.accuracy)) + ' ' + st.msg;
 }
 st.busy = false;
 if(topSheet() === sheet) renderSheet();
@@ -4798,6 +4938,7 @@ recalcBusy = false;
 if(activeRoute !== route) return;
 if(!fresh){ sayEvent(t('recalcFailed')); return; }
 fresh.name = route.name;
+navLogKeep = true;
 stopRouteNav(true);
 sayEvent(t('recalcDone'));
 startRouteNav(fresh);
@@ -5213,10 +5354,17 @@ demoRunning = false;
 demoBtn.addEventListener('click', runDemo);
 
 const SETTINGS_KEY = 'directionAssistantSettings';
+// Settings: one button shows or hides them all (hidden at first; remembered)
+function showSettings(on){
+const body = document.getElementById('settingsBody');
+body.hidden = !on;
+document.getElementById('settingsToggle').setAttribute('aria-expanded', on ? 'true' : 'false');
+}
 function saveSettings(){
 if(nativeStraight) nativeCall('updateSettings', nativeSettings());
 try{
 localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+settingsOpen: !document.getElementById('settingsBody').hidden,
 unit: currentUnit(),
 thresholdDeg: thresholdDeg.value,
 thresholdMet: thresholdMet.value,
@@ -5248,6 +5396,7 @@ navVibes: navVibes.checked,
 nextTurnOn: nextTurnOn.checked,
 alongLegOn: alongLegOn.checked,
 liveDistOn: liveDistOn.checked,
+navLogOn: navLogOn.checked,
 routeIntroOn: routeIntroOn.checked,
 routeAnnounceEvery: routeAnnounceEvery.value,
 pointDistOn: pointDistOn.checked,
@@ -5278,6 +5427,7 @@ try{
 const raw = localStorage.getItem(SETTINGS_KEY);
 if(!raw) return;
 const s = JSON.parse(raw);
+if(s.settingsOpen === true) showSettings(true);
 if(s.unit === 'meters'){
 document.getElementById('unitMet').checked = true;
 degRow.hidden = true;
@@ -5314,6 +5464,7 @@ if(typeof s.navVibes === 'boolean') navVibes.checked = s.navVibes;
 if(typeof s.nextTurnOn === 'boolean') nextTurnOn.checked = s.nextTurnOn;
 if(typeof s.alongLegOn === 'boolean') alongLegOn.checked = s.alongLegOn;
 if(typeof s.liveDistOn === 'boolean') liveDistOn.checked = s.liveDistOn;
+if(typeof s.navLogOn === 'boolean') navLogOn.checked = s.navLogOn;
 if(typeof s.routeIntroOn === 'boolean') routeIntroOn.checked = s.routeIntroOn;
 if(s.routeAnnounceEvery && Array.from(routeAnnounceEvery.options).some((o) => o.value === s.routeAnnounceEvery)) routeAnnounceEvery.value = s.routeAnnounceEvery;
 if(typeof s.pointDistOn === 'boolean') pointDistOn.checked = s.pointDistOn;
@@ -5520,6 +5671,7 @@ body.appendChild(sheetEl('h3', 'sheet-h', t('stDesc')));
 body.appendChild(sheetEl('p', 'sheet-text', pl.desc || t('stNoDesc')));
 sheetButton(body, t('stEditDesc'), () => { const v = window.prompt(t('stNewDesc'), pl.desc || ''); if(v === null) return; pl.desc = v.trim(); storePlace(pl); renderSheet(); });
 sheetButton(body, t('stWhere'), () => whereInPlace(id), true);
+if((pl.platforms || []).length) sheetButton(body, t('stPfNumBtn'), () => numberPlatform(id)).id = 'stPfNumBtn';
 sheetButton(body, trainWatch && trainWatch.placeId === id ? t('trainStop') : t('trainStart'), () => { if(trainWatch && trainWatch.placeId === id) stopTrainWatch(true); else startTrainWatch(id); renderSheet(); }).id = 'stTrainBtn';
 sheetButton(body, t('trainSide'), () => askTrack(id)).id = 'stSideBtn';
 sheetButton(body, t('stAddPoint'), () => addPlacePoint(id)).id = 'stAddBtn';
@@ -5537,6 +5689,9 @@ if(v.trim() && !/^https:\/\/[^\s]+$/i.test(v.trim())){ sayEvent(t('stLinkBad'));
 pl.link = v.trim(); storePlace(pl); renderSheet();
 }).id = 'stSetLinkBtn';
 // The official boards of arrivals and departures (with track, platform and delay; the station is chosen there)
+// Arrivals and departures of this station now, with delays (meskanievlakov.info: unofficial, from ŽSR's data, no platforms)
+const mv = mvStationUrl(pl.name);
+sheetButton(body, mv ? t('stMvBtn') : t('stMvListBtn'), () => openOutside(mv || MV_BASE + '/stanica/')).id = 'stMvBtn';
 sheetButton(body, t('stBoards'), () => openOutside('https://aplikacie.zsr.sk/TabuleZsr/')).id = 'stBoardsBtn';
 sheetButton(body, t('stTrainPos'), () => openOutside('https://tis.zsr.sk/elis/pohybvlaku?jazyk_stranky=' + (lang === 'sk' ? 'sk' : 'en'))).id = 'stTrainPosBtn';
 sheetButton(body, t('stFromMap'), () => fillPlaceFromMap(id)).id = 'stMapBtn';
@@ -5607,6 +5762,48 @@ storePlace(pl); renderSheet();
 });
 }
 // A position from now (a few seconds old at most): in a station a few meters matter
+// Railway stations of meskanievlakov.info (unofficial arrivals and departures with delays, from ŽSR's data):
+// "name=slug/id" (the list of the site's station page, December 2026)
+const MV_BASE = 'https://meskanievlakov.info';
+const MV_STATIONS = 'Alekšince=aleksince/159467|Bajč=bajc/158162|Banská Bystrica=banska-bystrica/133637|Banská Štiavnica=banska-stiavnica/146233|Barca=barca/152900|Bardejov=bardejov/165902|Bartošova Lehôtka=bartosova-lehotka/131532|Bernolákovo=bernolakovo/132464|Beša=besa/156463|Blhovce=blhovce/137836|Boleráz=boleraz/142463|Bošany=bosany/155267|Bratislava hl. st.=bratislava-hl-st/132068|Bratislava predmestie=bratislava-predmestie/145169|Bratislava východ=bratislava-vychod/145060|Bratislava ÚNS=bratislava-uns/132266|Bratislava-Lamač=bratislava-lamac/131664|Bratislava-Nové Mesto=bratislava-nove-mesto/146167|Bratislava-Petržalka=bratislava-petrzalka/145763|Bratislava-Rača=bratislava-raca/136069|Bratislava-Vajnory=bratislava-vajnory/132167|Brestovany=brestovany/136960|Breznička=breznicka/148338|Brezno=brezno/143537|Brezno mesto=brezno-mesto/143636|Brodské=brodske/130260|Bystričany=bystricany/172056|Bytča=bytca/173658|Bytčica=bytcica/175356|Bánov=banov/152165|Bánovce nad Bebravou=banovce-nad-bebravou/151464|Bánovce nad Ondavou=banovce-nad-ondavou/166900|Chotín=chotin/158360|Chrenovec=chrenovec/172957|Chvatimech=chvatimech/143230|Chynorany=chynorany/151969|Cífer=cifer/136663|Devínska Nová Ves=devinska-nova-ves/131367|Diviaky=diviaky/130534|Dlhá nad Oravou=dlha-nad-oravou/175950|Dlhé nad Cirochou=dlhe-nad-cirochou/161109|Dobrá pri Čiernej nad Tisou=dobra-pri-ciernej-nad-tisou/138701|Dobšinská Ľadová Jaskyňa=dobsinska-ladova-jaskyna/145508|Dolný Hričov=dolny-hricov/174052|Dolný Kubín=dolny-kubin/174250|Dolný Štál=dolny-stal/147769|Drienovská Nová Ves=drienovska-nova-ves/157107|Dubnica nad Váhom=dubnica-nad-vahom/170159|Dubová=dubova/142539|Dunajská Streda=dunajska-streda/147363|Dvory nad Žitavou=dvory-nad-zitavou/134460|Fiľakovo=filakovo/136937|Galanta=galanta/133264|Gašparovo=gasparovo/143834|Gbelce=gbelce/134866|Gbely=gbely/143065|Gelnica=gelnica/149500|Gemerská Hôrka=gemerska-horka/155028|Gáň=gan/150169|Hajnáčka=hajnacka/137539|Handlová=handlova/173153|Haniska pri Košiciach=haniska-pri-kosiciach/152801|Hanušovce nad Topľou=hanusovce-nad-toplou/158709|Harmanec jaskyňa=harmanec-jaskyna/133033|Heľpa=helpa/144832|Hliník nad Hronom=hlinik-nad-hronom/140939|Hlohovec=hlohovec/159061|Hnilec=hnilec/146209|Hnúšťa=hnusta/152231|Holíč nad Moravou=holic-nad-moravou/143263|Horná Štubňa=horna-stubna/130930|Horné Srnie=horne-srnie/144667|Hrhov=hrhov/151506|Hrinište=hriniste/166504|Hronská Dúbrava=hronska-dubrava/131839|Hronský Beňadik=hronsky-benadik/140137|Hul=hul/156166|Humenné=humenne/160408|Hurbanovo=hurbanovo/158261|Ilava=ilava/170258|Ipeľský Sokolec=ipelsky-sokolec/163964|Ivanka pri Nitre=ivanka-pri-nitre/152769|Jablonica=jablonica/141663|Jablonov nad Turňou=jablonov-nad-turnou/151308|Jelšovce=jelsovce/154062|Jesenské=jesenske/138032|Kalná nad Hronom=kalna-nad-hronom/156968|Kamenica nad Cirochou=kamenica-nad-cirochou/160804|Kapušany pri Prešove=kapusany-pri-presove/158006|Kežmarok=kezmarok/142307|Kokava nad Rimavicou=kokava-nad-rimavicou/149435|Komjatice=komjatice/152462|Komárno=komarno/149062|Koniarovce=koniarovce/154161|Kostiviarska=kostiviarska/133538|Kostoľany nad Hornádom=kostolany-nad-hornadom/135806|Kozárovce=kozarovce/157560|Košice=kosice/136002|Koškovce=koskovce/161505|Kraľovany=kralovany/174755|Kremnica=kremnica/131235|Kremnické Bane=kremnicke-bane/131334|Kriváň=krivan/135236|Krompachy=krompachy/134601|Krásna nad Hornádom=krasna-nad-hornadom/136606|Krásno nad Kysucou=krasno-nad-kysucou/182154|Kráľova Lehota=kralova-lehota/131615|Kuzmice=kuzmice/137406|Kvetoslavov=kvetoslavov/146662|Kysak=kysak/135608|Kysucké Nové Mesto=kysucke-nove-mesto/182451|Kúty=kuty/130161|Ladce=ladce/170456|Lehnice=lehnice/147066|Lenartovce=lenartovce/138735|Leopoldov=leopoldov/137166|Levice=levice/157164|Lietavská Lúčka=lietavska-lucka/175059|Lipany=lipany/164103|Lipníky=lipniky/158600|Lipovník=lipovnik/151100|Liptovská Teplá=liptovska-tepla/130815|Liptovský Hrádok=liptovsky-hradok/131417|Liptovský Mikuláš=liptovsky-mikulas/131011|Lisková=liskova/130716|Ličartovce=licartovce/157206|Lok=lok/156760|Lovinobaňa=lovinobana/135533|Ludanice=ludanice/154567|Lučenec=lucenec/136135|Lužianky=luzianky/153361|Lúky pod Makytou=luky-pod-makytou/175455|Makov=makov/182758|Malacky=malacky/130864|Malá Lodina=mala-lodina/135301|Margecany=margecany/134908|Markušovce=markusovce/133900|Martin=martin/130138|Matejovce pri Poprade=matejovce-pri-poprade/142000|Maňa=mana/161463|Medzibrod=medzibrod/142232|Medzibrodie nad Oravou=medzibrodie-nad-oravou/176255|Medzilaborce=medzilaborce/162206|Medzilaborce mesto=medzilaborce-mesto/162602|Melčice=melcice/138362|Michalovce=michalovce/167304|Michaľany=michalany/137505|Mlynky=mlynky/145706|Mníchova Lehota=mnichova-lehota/151068|Mníšek nad Hnilcom=mnisek-nad-hnilcom/148809|Moldava nad Bodvou=moldava-nad-bodvou/151704|Moldava nad Bodvou mesto=moldava-nad-bodvou-mesto/152306|Mužla=muzla/135160|Myjava=myjava/143768|Nemšová=nemsova/144766|Nitra=nitra/153064|Nižná=nizna/176859|Nižná Myšľa=nizna-mysla/136804|Nižný Hrabovec=nizny-hrabovec/159905|Nová Baňa=nova-bana/140335|Nováky=novaky/172353|Nové Košariská=nove-kosariska/146563|Nové Mesto nad Váhom=nove-mesto-nad-vahom/138164|Nové Zámky=nove-zamky/134361|Nálepkovo=nalepkovo/148304|Oravský Podzámok=oravsky-podzamok/175851|Orechová Potôň=orechova-poton/147264|Oslany=oslany/155861|Palárikovo=palarikovo/134163|Paprad=paprad/144162|Pezinok=pezinok/136267|Piešťany=piestany/137463|Plaveč=plavec/143909|Plešivec=plesivec/150102|Pod lesom=pod-lesom/141408|Podbiel=podbiel/176651|Podbrezová=podbrezova/142935|Podhájska=podhajska/156265|Podolínec=podolinec/143206|Podrečany=podrecany/135939|Podunajské Biskupice=podunajske-biskupice/146266|Pohronská Polhora=pohronska-polhora/151332|Pohronský Ruskov=pohronsky-ruskov/163162|Polomka=polomka/144337|Poltár=poltar/148932|Poprad-Tatry=poprad-tatry/132506|Poprad-Tatry TEŽ=poprad-tatry-tez/190124|Poriadie=poriadie/143966|Považská Bystrica=povazska-bystrica/176958|Prakovce=prakovce/149302|Prešov=presov/157503|Pribeník=pribenik/138503|Pribeta=pribeta/134569|Prievidza=prievidza/172551|Príbovce-Rakovo=pribovce-rakovo/130336|Prša=prsa/137133|Pstruša=pstrusa/135038|Pusté Pole=puste-pole/164608|Párnica=parnica/176354|Púchov=puchov/177253|Radvaň=radvan/134031|Radvaň nad Laborcom=radvan-nad-laborcom/161901|Rajec=rajec/177451|Raslavice=raslavice/165506|Remäta=remata/173351|Rimavská Baňa=rimavska-bana/152934|Rimavská Seč=rimavska-sec/138339|Rimavská Sobota=rimavska-sobota/150334|Rišňovce=risnovce/159269|Rožňava=roznava/150607|Ruskov=ruskov/137109|Rusovce=rusovce/145862|Ružomberok=ruzomberok/130419|Rybany=rybany/151662|Sabinov=sabinov/163808|Sekule=sekule/130468|Senec=senec/132761|Senica=senica/141366|Sereď=sered/149864|Skalité=skalite/183053|Skalité-Serafínov=skalite-serafinov/183350|Sklené pri Handlovej=sklene-pri-handlovej/173559|Slanec=slanec/137208|Slavec jaskyňa=slavec-jaskyna/150409|Sliač kúpele=sliac-kupele/134437|Slovenská Ľupča=slovenska-lupca/142034|Slovenské Nové Mesto=slovenske-nove-mesto/137901|Sládkovičovo=sladkovicovo/132969|Smolenice=smolenice/142166|Snina=snina/163006|Spišská Belá zastávka=spisska-bela-zastavka/142802|Spišská Nová Ves=spisska-nova-ves/133603|Spišské Vlachy=spisske-vlachy/134205|Stakčín=stakcin/163402|Stará Turá=stara-tura/144063|Stará Ľubovňa=stara-lubovna/143503|Starý Smokovec=stary-smokovec/140509|Stožok=stozok/135137|Strekov=strekov/134668|Strelenka=strelenka/179952|Strážske=strazske/160101|Studený Potok=studeny-potok/142109|Svit=svit/132308|Tatranská Lomnica=tatranska-lomnica/141705|Tatranská Lomnica TEŽ=tatranska-lomnica-tez/190116|Tatranská Polianka=tatranska-polianka/140806|Tekovské Lužany=tekovske-luzany/162867|Telgárt=telgart/148015|Tisovec=tisovec/151837|Tomášovce=tomasovce/136036|Topoľčany=topolcany/155069|Tornaľa=tornala/139030|Trebišov=trebisov/166405|Trenčianska Teplá=trencianska-tepla/138867|Trenčianska Teplá ÚRT=trencianska-tepla-urt/190041|Trenčianska Turná=trencianska-turna/150862|Trenčianske Bohuslavice=trencianske-bohuslavice/138263|Trenčianske Teplice=trencianske-teplice/139261|Trenčín=trencin/138669|Trenčín-Zlatovce=trencin-zlatovce/138461|Trnava=trnava/136762|Trnovec nad Váhom=trnovec-nad-vahom/133868|Trstená=trstena/177956|Turany=turany/178251|Turzovka=turzovka/183459|Turňa nad Bodvou=turna-nad-bodvou/151407|Tvrdošovce=tvrdosovce/134064|Tvrdošín=tvrdosin/178459|Udavské=udavske/161307|Utekáč=utekac/149732|Uľanka=ulanka/133330|Varín=varin/178657|Vaďovce=vadovce/144261|Veľká Ida=velka-ida/152504|Veľké Bielice=velke-bielice/155465|Veľké Kostoľany=velke-kostolany/137265|Veľké Kozmálovce=velke-kozmalovce/157263|Veľké Leváre=velke-levare/130666|Veľké Uherce=velke-uherce/155762|Veľký Horeš=velky-hores/138404|Veľký Meder=velky-meder/148064|Veľký Slavkov=velky-slavkov/133009|Veľký Šariš=velky-saris/163501|Vlkanová=vlkanova/134239|Vranov nad Topľou=vranov-nad-toplou/159400|Vráble=vrable/161869|Vrútky=vrutky/178954|Vrútky nákl. st.=vrutky-nakl-st/188953|Vydrník=vydrnik/133108|Vysoká nad Kysucou=vysoka-nad-kysucou/182956|Vyšné Hágy=vysne-hagy/140400|Vígľaš=viglas/134734|Východná=vychodna/131714|Výhybňa Dúbrava=vyhybna-dubrava/182360|Zbehy=zbehy/153569|Zemianska Olča=zemianska-olca/148262|Zemianske Kostoľany=zemianske-kostolany/172155|Zlatno=zlatno/149534|Zlatná na Ostrove=zlatna-na-ostrove/148460|Zlaté Moravce=zlate-moravce/161166|Zohor=zohor/130963|Zvolen nákl. st.=zvolen-nakl-st/132332|Zvolen os. st.=zvolen-osob-st/132233|Úpor=upor/166207|Úľany nad Žitavou=ulany-nad-zitavou/156067|Čachtice=cachtice/144469|Čadca=cadca/181156|Čata=cata/163261|Čaňa=cana/153304|Červená Skala=cervena-skala/145433|Čečejovce=cecejovce/152009|Čeľovce=celovce/186403|Čierna nad Tisou=cierna-nad-tisou/138602|Čierne nad Topľou=cierne-nad-toplou/159004|Čierne pri Čadci=cierne-pri-cadci/181453|Čoltovo=coltovo/155226|Čremošné=cremosne/132837|Ľubochňa=lubochna/130112|Šahy=sahy/154047|Šajdíkove Humence=sajdikove-humence/141465|Šarišské Lúky=sarisske-luky/157800|Šaľa=sala/133363|Šaštín-Stráže=sastin-straze/141168|Šelpice=selpice/142760|Šenkvice=senkvice/136465|Štrba=strba/132001|Štrba OŽ=strba-oz/190033|Štrbské Pleso=strbske-pleso/140319|Štrkovec=strkovec/139139|Štúrovo=sturovo/135269|Šurany=surany/152066|Švedlár=svedlar/148601|Žabokreky nad Nitrou=zabokreky-nad-nitrou/155366|Žarnovica=zarnovica/140632|Želiezovce=zeliezovce/162966|Žiar nad Hronom=ziar-nad-hronom/141234|Žilina=zilina/179150';
+// The page of a station by its name ("Nové Zámky", "Stanica Bratislava hlavná stanica", "Bratislava hl. st."), or ''
+function mvStationUrl(name){
+const norm = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+.replace(/^(zeleznicna stanica|stanica|zastavka|railway station)\s+/, '').replace(/hlavna stanica|hlavna|hl\.? ?st\.?/g, 'hl st')
+.replace(/[^a-z0-9]+/g, ' ').trim();
+const want = norm(name);
+if(!want) return '';
+const list = MV_STATIONS.split('|').map((x) => { const i = x.lastIndexOf('='); return { n: norm(x.slice(0, i)), p: x.slice(i + 1) }; });
+const hit = list.find((x) => x.n === want) || list.find((x) => want.startsWith(x.n + ' ') && x.n.length >= 4);
+return hit ? MV_BASE + '/stanica/' + hit.p + '/' : '';
+}
+// The middle of an outline [[lat, lon], ...]
+function outlineMid(g){
+if(!g || !g.length) return null;
+return { lat: g.reduce((s, p) => s + p[0], 0) / g.length, lon: g.reduce((s, p) => s + p[1], 0) / g.length };
+}
+// Your number for the platform you stand on (when the map has none, or another one)
+async function numberPlatform(id){
+let pos;
+try{ pos = await freshFix(); }catch(e){ sayEvent(t('errNoGPS')); return; }
+const pl = placeById(id);
+if(!pl) return;
+const here = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+let pf = (pl.platforms || []).find((x) => x.pts.length > 3 && insidePolygon(here, x.pts));
+if(!pf){ const near = (pl.platforms || []).map((x) => ({ x, d: nearestOutline(here, [x]).d })).sort((a, b) => a.d - b.d)[0]; if(near && near.d <= 12) pf = near.x; }
+if(!pf){ sayEvent(t('stPfNone')); return; }
+const v = window.prompt(t('stPfPrompt'), pf.ref || '');
+if(v === null) return;
+const num = v.trim().replace(/^(nástupište|peron|perón|platform)\s*/i, '');
+pf.ref = num; pf.ownRef = !!num;
+// The map's point for this platform says the number too
+const c = outlineMid(pf.pts);
+const mp = pl.points.filter((x) => x.fromMap && x.kind === 'platform').sort((a, b) => haversineMeters(a.lat, a.lon, c.lat, c.lon) - haversineMeters(b.lat, b.lon, c.lat, c.lon))[0];
+if(mp && haversineMeters(mp.lat, mp.lon, c.lat, c.lon) < 10) mp.label = t('kindPlatform') + (num ? ' ' + num : '') + ' (' + t('fromMapWord') + ')';
+storePlace(pl);
+sayEvent(num ? t('stPfSaved').replace('{r}', num) : t('stPfCleared'));
+if(!sheetOverlay.hidden) renderSheet();
+}
 function freshFix(){
 if(latestPos && performance.now() - latestPos.time < 2000) return Promise.resolve(latestPos);
 return new Promise((resolve, reject) => {
@@ -5629,18 +5826,35 @@ const inHall = (pl.buildings || []).some((b) => insidePolygon(here, b.pts));
 if(inHall) parts.push(t('stInHall'));
 // On a platform (its outline from the map): which one
 const onPf = (pl.platforms || []).find((x) => x.pts.length > 3 && x.pts[0][0] === x.pts[x.pts.length - 1][0] && x.pts[0][1] === x.pts[x.pts.length - 1][1] && insidePolygon(here, x.pts));
-if(onPf) parts.push(onPf.ref ? t('stOnPlatformN').replace('{r}', onPf.ref) : t('stOnPlatform'));
-const pf = onPf ? null : nearestOutline(here, pl.platforms || []);
+// A platform the map has no number for: your own platform point on it (or right by it) names it
+const ownPf = onPf && !onPf.ref ? pl.points.find((pt) => !pt.fromMap && pt.kind === 'platform' && (insidePolygon(pt, onPf.pts) || nearestOutline(pt, [onPf]).d <= 6)) : null;
+if(onPf) parts.push(onPf.ref ? t('stOnPlatformN').replace('{r}', onPf.ref) : ownPf ? t('stOnPlatformOwn').replace('{p}', ownPf.label + (ownPf.note ? ' (' + ownPf.note + ')' : '')) : t('stOnPlatform'));
+// Right after where you are: the point you're at (within 15 m): your own point before the map's, unless it was said as the platform's name
+const atPt = pts.filter((x) => x.d <= 15 && !(ownPf && x.pt === ownPf)).sort((a, b) => (a.pt.fromMap ? 1 : 0) - (b.pt.fromMap ? 1 : 0) || a.d - b.d)[0];
+if(atPt){ const i0 = pts.indexOf(atPt); pts.splice(i0, 1); pts.unshift(atPt); }
+if(atPt) parts.push(t('stAt').replace('{p}', atPt.pt.label + (atPt.pt.note ? ' (' + atPt.pt.note + ')' : '')).replace('{d}', formatDist(atPt.d)));
+// On a platform: the stairs, lift or underpass on it (inside its outline or right at its edge)
+const saidPts = [];
+if(onPf){
+const onIt = pl.points.filter((pt) => ['stairs', 'lift', 'underpass'].includes(pt.kind) && (insidePolygon(pt, onPf.pts) || nearestOutline(pt, [onPf]).d <= 3)).map((pt) => ({ pt, d: haversineMeters(here.lat, here.lon, pt.lat, pt.lon) })).filter((x) => x.d > 15).sort((a, b) => a.d - b.d).slice(0, 2);
+onIt.forEach((x) => saidPts.push(x.pt));
+onIt.forEach((x) => parts.push(t('stOnThisPf').replace('{p}', x.pt.label).replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, x.pt.lat, x.pt.lon), heading)).replace('{d}', formatDist(x.d))));
+}
+// The other platforms with a number, nearest first (up to 4, within 200 m)
+const others = (pl.platforms || []).filter((x) => x.ref && x !== onPf).map((x) => Object.assign({ ref: x.ref }, nearestOutline(here, [x]))).filter((x) => x.d <= 200).sort((a, b) => a.d - b.d).slice(0, 4);
+if(others.length) parts.push(t(onPf ? 'stOtherPfs' : 'stPfsNumbered').replace('{list}', others.map((x) => x.ref + ' ' + describeDirection(bearingDegrees(here.lat, here.lon, x.lat, x.lon), heading) + ', ' + formatDist(x.d)).join('; ')));
+const pf0 = onPf ? null : nearestOutline(here, pl.platforms || []);
+// (the nearest platform was said with its number)
+const pf = pf0 && others.length && Math.abs(others[0].d - pf0.d) < 1 ? null : pf0;
 if(pf && pf.d > 2 && pf.d <= 400) parts.push(t('stPlatforms').replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, pf.lat, pf.lon), heading)).replace('{d}', formatDist(pf.d)));
 const hb = inHall ? null : nearestOutline(here, pl.buildings || []);
 if(hb && hb.d <= 400) parts.push(t('stHall').replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, hb.lat, hb.lon), heading)).replace('{d}', formatDist(hb.d)));
 if(!pts.length){ sayEvent(parts.length ? parts.join(' ') : t('stNoPoints')); return; }
-if(pts[0].d <= 15) parts.push(t('stAt').replace('{p}', pts[0].pt.label + (pts[0].pt.note ? ' (' + pts[0].pt.note + ')' : '')).replace('{d}', formatDist(pts[0].d)));
 // The nearest of each kind (stairs, underpass, lift, platform, entrance, door)
 ['stairs', 'underpass', 'lift', 'platform', 'door', 'entrance'].forEach((k) => {
 // The map's platform outlines were said above; your own platform points are still said
-if(k === 'platform' && (pf || onPf) && pts.every((x) => x.pt.kind !== 'platform' || x.pt.fromMap)) return;
-const hit = pts.find((x) => x.pt.kind === k && !(pts[0].d <= 15 && x === pts[0]));
+if(k === 'platform' && (pf0 || onPf) && pts.every((x) => x.pt.kind !== 'platform' || x.pt.fromMap)) return;
+const hit = pts.find((x) => x.pt.kind === k && x !== atPt && !(ownPf && x.pt === ownPf) && !saidPts.includes(x.pt));
 if(hit) parts.push(t('stNearest').replace('{p}', hit.pt.label).replace('{d}', formatDist(hit.d)).replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, hit.pt.lat, hit.pt.lon), heading)));
 });
 if(!parts.length) parts.push(t('stNearest').replace('{p}', pts[0].pt.label).replace('{d}', formatDist(pts[0].d)).replace('{dir}', describeDirection(bearingDegrees(here.lat, here.lon, pts[0].pt.lat, pts[0].pt.lon), heading)));
@@ -5698,13 +5912,19 @@ return;
 if(e.type === 'node' && tg.entrance){ mapPts.push({ kind: 'entrance', label: t('kindEntrance') + (tg.name ? ' ' + tg.name : '') + ' (' + t('fromMapWord') + ')', lat: e.lat, lon: e.lon }); return; }
 if(e.type === 'way' && (tg.railway === 'platform' || tg.public_transport === 'platform')){
 if(seenPf[e.id]) return; seenPf[e.id] = true;
-const ref = tg.ref || tg.local_ref || '';
+const ref = tg.ref || tg.local_ref || tg.loc_ref || tg.platform_ref || tg['railway:platform:ref'] || '';
 const g = geom(e); platforms.push({ ref: ref, pts: g });
 const c = mid(g); if(c) mapPts.push({ kind: 'platform', label: t('kindPlatform') + (ref ? ' ' + ref : '') + ' (' + t('fromMapWord') + ')', lat: c.lat, lon: c.lon });
 return;
 }
 if(e.type === 'way' && tg.highway === 'steps'){ const c = mid(geom(e)); if(c) mapPts.push({ kind: 'stairs', label: t('kindStairs') + ' (' + t('fromMapWord') + ')', lat: c.lat, lon: c.lon }); return; }
 if(e.type === 'node' && tg.highway === 'elevator') mapPts.push({ kind: 'lift', label: t('kindLift') + ' (' + t('fromMapWord') + ')', lat: e.lat, lon: e.lon });
+});
+// Your own platform numbers stay with the same platform (its middle within 15 m) when the map has none
+(pl.platforms || []).filter((o) => o.ownRef && o.ref).forEach((o) => {
+const oc = outlineMid(o.pts);
+const n = platforms.find((x) => !x.ref && oc && outlineMid(x.pts) && haversineMeters(oc.lat, oc.lon, outlineMid(x.pts).lat, outlineMid(x.pts).lon) < 15);
+if(n){ n.ref = o.ref; n.ownRef = true; const c = outlineMid(n.pts); const mp = mapPts.filter((x) => x.kind === 'platform').sort((a, b) => haversineMeters(a.lat, a.lon, c.lat, c.lon) - haversineMeters(b.lat, b.lon, c.lat, c.lon))[0]; if(mp) mp.label = t('kindPlatform') + ' ' + n.ref + ' (' + t('fromMapWord') + ')'; }
 });
 pl.tracks = tracks; pl.platforms = platforms; pl.buildings = buildings; pl.mapAt = Date.now();
 // Points from the map are replaced; your own points stay
@@ -5961,7 +6181,7 @@ if(!ok) sayEvent(t('shGetFail'));
 document.getElementById('sharedRoutesBtn').addEventListener('click', () => { closeRoutesOverlay(); openShared(routesBtn); });
 
 
-[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
+[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, navLogOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
 recalcBtn.addEventListener('click', recalcRoute);
 distRange.addEventListener('change', saveSettings);
 stepLength.addEventListener('change', saveSettings);
@@ -5975,6 +6195,31 @@ reg.update().catch(() => {});
 document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') reg.update().catch(() => {}); });
 }).catch(() => {}); });
 }
+// A newer version published: loaded by itself when the app is opened or comes back to the front, but never
+// during navigation, recording or train watching (then once it's over). Your data and settings stay.
+let pendingUpdate = 0;
+async function checkNewVersion(){
+if(location.protocol === 'file:') return;
+let txt = null;
+try{ const r = await fetch('sw.js?v=' + Date.now(), { cache: 'no-store' }); if(r.ok) txt = await r.text(); }catch(e){}
+const m = txt && /direction-assistant-v(\d+)/.exec(txt);
+const v = m ? parseInt(m[1], 10) : 0;
+if(v > APP_VERSION) pendingUpdate = v;
+loadNewVersion();
+}
+function loadNewVersion(){
+if(!pendingUpdate || running || recording || trainWatch || navMode !== 'idle') return;
+let tried = null;
+try{ tried = sessionStorage.getItem('daUpdateTried'); }catch(e){}
+// Already reloaded once for this version and still the old one (the network was too slow): don't loop
+if(tried === String(pendingUpdate)) return;
+try{ sessionStorage.setItem('daUpdateTried', String(pendingUpdate)); }catch(e){}
+sayEvent(t('updatingTo').replace('{v}', pendingUpdate));
+setTimeout(() => location.reload(), 2500);
+}
+window.addEventListener('load', () => setTimeout(checkNewVersion, 3000));
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') checkNewVersion(); });
+setInterval(loadNewVersion, 30000);
 
 const NOTES_KEY = 'directionAssistantNoteList';
 let noteListIndex = 0;
@@ -6769,6 +7014,8 @@ routesOverlay.addEventListener('click', (e) => { if(e.target === routesOverlay) 
 quickMarkBtn.addEventListener('click', quickMarkPoint);
 recordRouteBtn.addEventListener('click', startRecording);
 nearbyBtn.addEventListener('click', findNearbyPoints);
+document.getElementById('navLogBtn').addEventListener('click', sendNavLog);
+document.getElementById('settingsToggle').addEventListener('click', () => { showSettings(document.getElementById('settingsBody').hidden); saveSettings(); });
 myLocationBtn.addEventListener('click', openMyLocation);
 placesBtn.addEventListener('click', openPlaces);
 searchBtn.addEventListener('click', openSearch);

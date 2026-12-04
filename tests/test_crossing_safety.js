@@ -37,7 +37,7 @@ const DRIFT = /^(Silné )?Vybočenie (doprava|doľava)/;
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, voiceMode: a.voice, nextTurnOn: false, routeIntroOn: false, liveDistOn: false }, a.settings)));
+      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, voiceMode: a.voice, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true }, a.settings)));
       localStorage.setItem('directionAssistantRoutes', JSON.stringify(a.routes));
     }, { voice, settings, routes: settings.__routes || [crossing] });
     await install(page, {});
