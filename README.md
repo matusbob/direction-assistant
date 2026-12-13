@@ -2,7 +2,7 @@
 An accessible walking assistant for blind and visually impaired people. It helps you walk in a straight line, navigate routes you recorded yourself, find out where you are, explore places nearby and plan walking routes along streets. It uses the compass, GPS, spatial audio, voice and vibration, and it works with VoiceOver (iPhone) and TalkBack (Android) alone. Slovak and English.
 
 ## Links
-- **Web app (iPhone and any phone), current version 58:** https://matusbob.github.io/direction-assistant/
+- **Web app (iPhone and any phone), current version 59:** https://matusbob.github.io/direction-assistant/
   - Open it in Safari over this HTTPS link and allow motion/orientation and location when asked.
   - Install it: Share → Add to Home Screen. The home-screen icon always loads the newest version.
   - The version number is at the bottom of the screen, next to the language button.
@@ -14,7 +14,13 @@ An accessible walking assistant for blind and visually impaired people. It helps
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 58, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 59, https://matusbob.github.io/direction-assistant/) vie:
+
+- **Hlas aplikácie je predvolene vypnutý** (verzia 59): hovorí len to, čo prečíta VoiceOver/TalkBack. Pri úplne prvom spustení sa raz opýta „Má aplikácia hovoriť aj vlastným hlasom? Ak používate VoiceOver alebo TalkBack, zvoľte Zrušiť…“ (stránka v prehliadači nevie sama zistiť, či čítačka beží). Keď si v Nastaveniach (Hlas, zvuk a vibrácie) zapneš hlas, aplikácia si to pamätá. Stránka tiež hlási čítačke svoj jazyk (slovenčina alebo angličtina), takže VoiceOver číta slovensky slovenským hlasom.
+- **Vybočenie predvolene v metroch** (verzia 59), nie v stupňoch; keď si zvolíš stupne, pamätá si to. Prehliadača sa aplikácia pýta, aby jej údaje (nastavenia, jazyk, trasy, miesta) natrvalo uchoval; najistejšie je mať ju pridanú na ploche („Pridať na plochu“), vtedy ich iPhone nemaže.
+- **Uložené trasy a Čo je blízko aj počas navigácie** (verzia 59): dajú sa otvoriť aj počas navigácie; keď vyberieš iný cieľ, opýta sa „Ukončiť navigáciu, ktorá teraz beží, a spustiť …?“.
+- **Moje miesta zvlášť od trás** (verzia 59): v Uložených trasách sú najprv **Moje miesta** (body, napríklad Domov alebo Lesná 6, Nové Zámky – nadpis „Moje miesta (2)“), potom **Trasy**. Miesto uložené z hľadania sa volá len svojím menom, bez dátumu. Čo je blízko ukáže tvoje miesta do 150 m. (Stanice a miesta v Rýchlych akciách je iná vec: stanice s nástupišťami a bodmi.)
+- **Oprava vzdialenosti k ďalšiemu pokynu** (verzia 59, z cesty S. H. Vajanského → Lesná): keď ideš vedľa čiary trasy (napríklad po chodníku na druhej strane alebo pár metrov vedľa), vzdialenosť k ďalšiemu pokynu („Trasa zatáča doprava…“) občas stúpla (64 m, potom 76 m), ako keby si sa vzďaľoval, a potom naraz klesla o 20 m. Teraz sa meria od najbližšieho bodu trasy pred tebou a pri chôdzi správnym smerom len klesá, plynulo.
 
 - **Opravy po dni na staniciach a v Bratislave** (nové vo verzii 58):
   - **čísla nástupíšť v Nových Zámkoch**: mapa ich tam má zapísané inak (`loc_ref`), teraz ich aplikácia číta („Ste na nástupišti 2.“). Pri stanici, ktorú už máš, stlač raz znova **Doplniť z mapy** (tvoje body ostanú);
@@ -193,6 +199,7 @@ An accessible walking assistant for blind and visually impaired people. It helps
   - It works wherever drift correction runs. The cane still does the obstacle-avoiding; this only keeps you heading the right way overall.
 
 ### Your own routes
+- (version 59) **Saved routes** lists **My places** first (a saved point: home, a stop...; heading "My places (2)"), then **Routes**. A place saved from the search keeps its own name, without the date.
 - **Record a route** by just walking.
   - **Named by its streets** (version 54, setting, on by default): when you finish, it finds the streets you walked along from the routing service's map (an unnamed sidewalk or path of 40 m or more takes the name of the street beside it, from the address service; streets under 20 m are left out) and offers names: the streets in order ("Lesná – S. H. Vajanského – G. Bethlena", with "…" for more than four), from – to by the addresses of the start and the end ("Lesná 6 – G. Bethlena 30"), the usual name by date, and **My own name**, already filled in with the streets. Closing the list without choosing asks for the name as before, so the route isn't lost. The streets are saved with the route; Saved routes says them after a name of your own ("Do práce (5), cez Lesná, S. H. Vajanského, G. Bethlena"). Without internet: the name by date and your own name.
   - Turns are detected from your GPS track. Optional live voice feedback while you walk: "Straight, 15 m... 30 m... You turned right...".
@@ -396,6 +403,8 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - **The length at the start** (version 57, setting "At the start of a planned route, say its length and how long it takes", on by default): "452 m, about 5 min. At the end: your destination is on the left. Go north, 21 m."
 - **Turn around** (version 57): off the route and walking away from the point (135 degrees or more off), "You are walking south; the point is to the north. Turn around and go north."
 - **A record of the navigation** (version 58, setting "Keep a record of the last 3 route navigations in this phone", on by default): each route navigation keeps the route (and any recalculated route), every GPS fix (time, position, accuracy), the compass every 2 s and everything announced, in this phone only (the last 3). **Send or save the record of the last navigation** in Settings shares it as a file (the share sheet on iPhone, a file you choose where in the Android app), so a walk that went wrong can be checked exactly.
+- **During a navigation** (version 59), Saved routes and What's nearby can be opened; choosing another destination asks "End the navigation that is running now and start ...?" first.
+- **The distance to the next instruction only goes down** (version 59): it is measured along the route from its nearest point ahead of you, and a silent way point counts as passed once you are past it along the next stretch (within 30 m of its line), so walking beside the line (a parallel sidewalk) no longer makes it rise as a way point falls behind and then drop by 20 m.
 - **The distance on screen with every fix** (version 57, setting, on by default): the top of the screen shows "48 m, Turn right onto Lesná" and the current point of Route instructions ends with ", 48 m to this point", updated with every GPS fix (about every second with faster location updates, otherwise about every 3 s). Neither is read out by itself: the top is not a live region, and the current point keeps its place for VoiceOver.
 - **Along the route, not across the street** (version 57, setting "Guide along the route, not at an angle across the street to the point", on by default): where the map has no sidewalk, the route's line runs along the middle of the street (all of Čerešňová in Nové Zámky, for example). Within 8 m of the line, the direction used (for the fine direction correction and "it is ahead to the left") is the stretch's own direction, not straight at its point in the middle of the road, until 4 m before the point.
 - **"You turned right"** (version 57) is said only once the compass points the new way and you've come 5 m closer to the next point, not when you just turn at the curb.
@@ -420,6 +429,9 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - Language: Slovak or English, with the button at the bottom of the screen.
 
 ### Settings
+- (version 59) Drift is measured in **meters** at first (degrees when you choose them, remembered). The app asks the browser to keep its data for good (`navigator.storage.persist()`); added to the home screen, an iPhone doesn't clear it.
+- (version 59) The very first start (nothing saved yet) asks once: "Should the app also speak with its own voice? If you use VoiceOver or TalkBack, choose Cancel..." (a web page can't tell whether a screen reader is on). OK sets "Only when drifting", Cancel leaves it off.
+- (version 59) The app's own voice is **off** at first (VoiceOver or TalkBack read what it announces); once you choose a voice mode it is remembered. The page sets its language (`lang`) to Slovak or English, so a screen reader reads it with the right voice.
 - (version 58) Headings to move quickly with a screen reader: **Navigation** (status, Start, route instructions), **Quick actions**, **Settings** (the heading is the button) and, inside the settings, Straight-line walking; Voice, sound and vibration; Route navigation; Crossings; What a route says; Places, screen and other.
 - (version 58) The settings are hidden behind one **Settings** button (aria-expanded: collapsed or expanded) that shows or hides them all; whether they are shown is remembered.
 All settings are remembered. New features are usually off by default, so nothing changes unless you turn them on. The exceptions were asked for as the normal behaviour and can each be turned off: moving the screen reader to the current point (44), in version 45 the distance at each point, the walking direction / missed point when off the route, and which of your points you're at in What's nearby, in version 46 the countdown "10 m, 5 m and now", and in version 47 the turn advice at the start of a route.

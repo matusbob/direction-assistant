@@ -45,7 +45,7 @@ const line2 = (a, b, stepM = 6) => { const d = Math.hypot((b.lat - a.lat) / M_LA
     await page.addInitScript((a) => {
       if (sessionStorage.getItem('__seeded')) return;
       sessionStorage.setItem('__seeded', '1');
-      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, approachCues: 'off', startAlignOn: false, autoRecalc: false, settingsOpen: true }, a.settings)));
+      localStorage.setItem('directionAssistantSettings', JSON.stringify(Object.assign({ lang: 'sk', fastGps: true, approachCues: 'off', startAlignOn: false, autoRecalc: false, settingsOpen: true, unit: 'degrees', voiceMode: 'drift' }, a.settings)));
       if (a.routes) localStorage.setItem('directionAssistantRoutes', JSON.stringify(a.routes));
     }, { settings: opts.settings || {}, routes: opts.routes || null });
     const log = await install(page, Object.assign({ station: STATION }, opts.mode || {}));
@@ -129,7 +129,7 @@ const line2 = (a, b, stepM = 6) => { const d = Math.hypot((b.lat - a.lat) / M_LA
     await page.waitForTimeout(500);
     const logs = await page.evaluate(() => JSON.parse(localStorage.getItem('directionAssistantNavLogs') || '[]'));
     const L = logs[logs.length - 1] || {};
-    check('X4: a record of the navigation, with the route, the fixes, the compass and what was said', logs.length === 1 && L.app === 'direction-assistant-navlog' && L.version === 58 && L.route.name === 'Po ulici' && L.route.waypoints.length === 3 && L.fixes.length >= 15 && L.headings.length >= 3 && L.events.some((e) => /Trasa dokončená/.test(e[1])), { n: logs.length, fixes: L.fixes && L.fixes.length, headings: L.headings && L.headings.length, events: L.events });
+    check('X4: a record of the navigation, with the route, the fixes, the compass and what was said', logs.length === 1 && L.app === 'direction-assistant-navlog' && L.version >= 58 && L.route.name === 'Po ulici' && L.route.waypoints.length === 3 && L.fixes.length >= 15 && L.headings.length >= 3 && L.events.some((e) => /Trasa dokončená/.test(e[1])), { n: logs.length, fixes: L.fixes && L.fixes.length, headings: L.headings && L.headings.length, events: L.events });
     check('X4: each fix has its time, position and accuracy', Array.isArray(L.fixes[0]) && L.fixes[0].length === 4 && L.fixes.every((f, i) => i === 0 || f[0] >= L.fixes[i - 1][0]), L.fixes.slice(0, 3));
     const dl = page.waitForEvent('download', { timeout: 10000 });
     await page.click('#navLogBtn');

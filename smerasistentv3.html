@@ -248,13 +248,13 @@ flex:none;
 <h3 class="settings-h" id="hStraight">Straight-line walking</h3>
 <span class="seglabel" id="lblUnit">Drift measurement units</span>
 <div class="segmented" role="radiogroup" aria-labelledby="lblUnit">
-<input type="radio" id="unitDeg" name="unit" value="degrees" checked>
+<input type="radio" id="unitDeg" name="unit" value="degrees">
 <label for="unitDeg"><span id="optDegLbl">Degrees</span></label>
-<input type="radio" id="unitMet" name="unit" value="meters">
+<input type="radio" id="unitMet" name="unit" value="meters" checked>
 <label for="unitMet"><span id="optMetLbl">Meters</span></label>
 </div>
 
-<div class="sliderrow" id="degRow">
+<div class="sliderrow" id="degRow" hidden>
 <label for="thresholdDeg" id="lblThresholdDeg">Sensitivity (degrees)</label>
 <div class="sliderwrap">
 <input type="range" id="thresholdDeg" min="5" max="40" step="1" value="15" aria-valuetext="15 degrees">
@@ -263,7 +263,7 @@ flex:none;
 <div class="rowval" aria-hidden="true"><span id="lblPrecise">Precise</span><span id="thresholdDegVal">15°</span><span id="lblLoose">Loose</span></div>
 </div>
 
-<div class="sliderrow" id="metRow" hidden>
+<div class="sliderrow" id="metRow">
 <label for="thresholdMet" id="lblThresholdMet">Sensitivity (meters)</label>
 <div class="sliderwrap">
 <input type="range" id="thresholdMet" min="0.5" max="15" step="0.5" value="5" aria-valuetext="5 meters">
@@ -299,8 +299,8 @@ flex:none;
 <h3 class="settings-h" id="hVoice">Voice, sound and vibration</h3>
 <label for="voiceMode" id="lblVoice">Voice output mode ("Teta")</label>
 <select id="voiceMode">
-<option value="off">Off</option>
-<option value="drift" selected>Only when drifting</option>
+<option value="off" selected>Off</option>
+<option value="drift">Only when drifting</option>
 <option value="always">Always speak (Straight/Drift)</option>
 </select>
 
@@ -618,13 +618,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 58</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 59</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 58;
+const APP_VERSION = 59;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -744,8 +744,8 @@ lblLiveDistOn: "Show the distance to the next instruction at the top and at the 
 lblAlongLegOn: "Guide along the route, not at an angle across the street to the point (when I'm within 8 m of the route's line)",
 updatingTo: "A new version {v} is ready, loading it. Your data and settings stay.", hStraight: "Straight-line walking", hVoice: "Voice, sound and vibration", hRoute: "Route navigation", hCross: "Crossings", hRouteSay: "What a route says", hOther: "Places, screen and other", hNav: "Navigation",
 lblNextTurnOn: "At each point of a route, also say what comes next (\"..., 227 m. Then turn left onto Hradná.\")", lblRouteIntroOn: "At the start of a planned route, say its length and how long it takes",
-thenNext: "Then {x}.", andWord: "and", thenDest: "Then the destination", routeIntro: "{d}, about {min} min.", andRightAfter: "and straight after that", andAfterD: "and after {d}",
-turnAround: "Turn around and go {need}.", whereStarted: "Where the route started", destSideL: "The destination is on the left.", destSideR: "The destination is on the right.", planHere: "Plan a route here (along streets)", planRefining: "Getting a more precise position, a few seconds. Please stand still.", planAccWarn: "Your position is not precise now (within about {d}), so the route may start somewhere other than where you stand. If the first instruction doesn't fit, wait a moment and plan again, or use Recalculate route.",
+thenNext: "Then {x}.", andWord: "and", thenDest: "the destination", routeIntro: "{d}, about {min} min.", andRightAfter: "and straight after that", andAfterD: "and after {d}",
+turnAround: "Turn around and go {need}.", whereStarted: "Where the route started", destSideL: "The destination is on the left.", destSideR: "The destination is on the right.", planHere: "Plan a route here (along streets)", askOwnVoice: "Should the app also speak with its own voice? If you use VoiceOver or TalkBack, choose Cancel: they read everything the app announces, and its own voice would only say it twice. You can change this in Settings, Voice, sound and vibration.", ownVoiceOn: "The app's own voice is on (when you drift). You can change it in Settings.", ownVoiceOff: "The app's own voice is off; your screen reader reads the announcements. You can change it in Settings.", switchNav: "End the navigation that is running now and start {p}?", myPointsH: "My places ({n})", myRoutesH: "Routes ({n})", planRefining: "Getting a more precise position, a few seconds. Please stand still.", planAccWarn: "Your position is not precise now (within about {d}), so the route may start somewhere other than where you stand. If the first instruction doesn't fit, wait a moment and plan again, or use Recalculate route.",
 lblNavVibes: "Vibrations during route navigation (phones that can vibrate, e.g. in the Android app): before a turn left 1 pulse, right 2 pulses (short at the first countdown, longer at the next, long at \"now\"); off the route 2 long, walking the opposite way 3 long",
 otherWay: "You're going another way.", otherWayRecalc: "You're going another way, recalculating the route...",
 lblRouteNameStreets: "When I finish recording a route, find the streets I walked along and offer names from them",
@@ -1011,8 +1011,8 @@ lblLiveDistOn: "Vzdialenosť k ďalšiemu pokynu zobrazovať hore aj pri aktuál
 lblAlongLegOn: "Viesť pozdĺž trasy, nie šikmo cez ulicu k bodu (keď som do 8 m od čiary trasy)",
 updatingTo: "Je nová verzia {v}, načítavam ju. Vaše údaje a nastavenia ostanú.", hStraight: "Chôdza rovno", hVoice: "Hlas, zvuk a vibrácie", hRoute: "Navigácia po trase", hCross: "Priechody", hRouteSay: "Čo hovorí trasa", hOther: "Miesta, obrazovka a ostatné", hNav: "Navigácia",
 lblNextTurnOn: "Pri každom bode trasy povedať aj, čo príde potom („…, 227 m. Potom odbočte vľavo na Hradnú.“)", lblRouteIntroOn: "Na začiatku plánovanej trasy povedať jej dĺžku a ako dlho potrvá",
-thenNext: "Potom {x}.", andWord: "a", thenDest: "Potom cieľ", routeIntro: "{d}, asi {min} min.", andRightAfter: "a hneď", andAfterD: "a po {d}",
-turnAround: "Otočte sa a choďte na {need}.", whereStarted: "Miesto, kde trasa začala", destSideL: "Cieľ je vľavo.", destSideR: "Cieľ je vpravo.", planHere: "Naplánovať trasu sem (po uliciach)", planRefining: "Spresňujem polohu, pár sekúnd. Prosím, chvíľu stojte.", planAccWarn: "Poloha je teraz nepresná (asi do {d}), trasa preto môže začínať inde, než stojíte. Ak prvý pokyn nesedí, chvíľu počkajte a naplánujte znova, alebo použite Prepočítať trasu.",
+thenNext: "Potom {x}.", andWord: "a", thenDest: "cieľ", routeIntro: "{d}, asi {min} min.", andRightAfter: "a hneď", andAfterD: "a po {d}",
+turnAround: "Otočte sa a choďte na {need}.", whereStarted: "Miesto, kde trasa začala", destSideL: "Cieľ je vľavo.", destSideR: "Cieľ je vpravo.", planHere: "Naplánovať trasu sem (po uliciach)", askOwnVoice: "Má aplikácia hovoriť aj vlastným hlasom? Ak používate VoiceOver alebo TalkBack, zvoľte Zrušiť: čítačka prečíta všetko, čo aplikácia hlási, a vlastný hlas by to povedal dvakrát. Zmeniť to môžete v Nastaveniach, Hlas, zvuk a vibrácie.", ownVoiceOn: "Vlastný hlas aplikácie je zapnutý (pri vybočení). Zmeniť to môžete v Nastaveniach.", ownVoiceOff: "Vlastný hlas aplikácie je vypnutý, hlásenia prečíta vaša čítačka. Zmeniť to môžete v Nastaveniach.", switchNav: "Ukončiť navigáciu, ktorá teraz beží, a spustiť {p}?", myPointsH: "Moje miesta ({n})", myRoutesH: "Trasy ({n})", planRefining: "Spresňujem polohu, pár sekúnd. Prosím, chvíľu stojte.", planAccWarn: "Poloha je teraz nepresná (asi do {d}), trasa preto môže začínať inde, než stojíte. Ak prvý pokyn nesedí, chvíľu počkajte a naplánujte znova, alebo použite Prepočítať trasu.",
 lblNavVibes: "Vibrácie pri navigácii (na telefónoch, ktoré vedia vibrovať, napr. v Android aplikácii): pred odbočkou vľavo 1-krát, vpravo 2-krát (pri prvom odpočítaní krátko, pri ďalšom dlhšie, pri „teraz“ dlho); mimo trasy 2 dlhé, opačným smerom 3 dlhé",
 otherWay: "Idete inou cestou.", otherWayRecalc: "Idete inou cestou, prepočítavam trasu...",
 lblRouteNameStreets: "Keď dokončím nahrávanie trasy, zistiť, cez ktoré ulice som išiel, a ponúknuť podľa nich názov",
@@ -1184,6 +1184,8 @@ let lang = /^(sk|cs)/i.test(navigator.language || '') ? 'sk' : 'en';
 function t(key) { return T[lang][key] || key; }
 
 function applyLang() {
+// The page's language, so the screen reader reads it in that language
+document.documentElement.lang = lang;
 document.title = t('title');
 document.getElementById('title').textContent = t('title');
 document.getElementById('desc').textContent = t('desc');
@@ -2517,6 +2519,16 @@ if(haversineMeters(routeTrail[k].lat, routeTrail[k].lon, lat, lon) >= 15) return
 }
 return false;
 }
+// Past point a along the stretch a -> b (more than 2 m on), and within 30 m of that stretch's line
+function pastPoint(a, b, lat, lon){
+const k = Math.cos(a.lat * Math.PI / 180) * 111320;
+const bx = (b.lon - a.lon) * k, by = (b.lat - a.lat) * 111320;
+const px = (lon - a.lon) * k, py = (lat - a.lat) * 111320;
+const L = Math.hypot(bx, by);
+if(L < 3) return false;
+const along = (px * bx + py * by) / L, across = Math.abs(px * by - py * bx) / L;
+return along > 2 && along < L && across <= 30;
+}
 // The direction of the stretch a -> b when you're beside it (within 8 m of its line, not past its end)
 function alongLegBearing(a, b, lat, lon){
 const k = Math.cos(a.lat * Math.PI / 180) * 111320;
@@ -2550,7 +2562,8 @@ const dist = haversineMeters(lat, lon, wp.lat, wp.lon);
 if(wp.via && routeIndex + 1 < activeRoute.waypoints.length){
 // Silent shape point of a planned route: move on once reached or passed, without any announcement
 const nx = activeRoute.waypoints[routeIndex + 1];
-const passed = haversineMeters(lat, lon, nx.lat, nx.lon) < haversineMeters(wp.lat, wp.lon, nx.lat, nx.lon) - 3;
+// (also when you walk beside the line, on a parallel sidewalk: once you are past it along the next stretch)
+const passed = haversineMeters(lat, lon, nx.lat, nx.lon) < haversineMeters(wp.lat, wp.lon, nx.lat, nx.lon) - 3 || pastPoint(wp, nx, lat, lon);
 if(dist <= 12 || passed){
 routeIndex++;
 offRouteStreak = 0; lastDistToTarget = null; minDistToTarget = null;
@@ -2567,6 +2580,13 @@ const announceInterval = parseInt(distRange.value, 10) || 10;
 // What to count down to: the next point that has something to say (skipping silent way points)
 let annIndex = routeIndex, annDist = dist;
 while(activeRoute.waypoints[annIndex].via && annIndex + 1 < activeRoute.waypoints.length){ annDist += activeRouteLegDistances[annIndex]; annIndex++; }
+// The distance along the route from its nearest way point ahead (so walking beside the line it only goes down,
+// never up as a silent point falls behind you)
+for(let k = routeIndex + 1, rest = annDist - dist; k <= annIndex; k++){
+rest -= activeRouteLegDistances[k - 1];
+const viaK = activeRoute.waypoints[k];
+annDist = Math.min(annDist, haversineMeters(lat, lon, viaK.lat, viaK.lon) + Math.max(0, rest));
+}
 if(liveDistOn.checked) showLiveDist(annIndex, annDist);
 const annWp = activeRoute.waypoints[annIndex];
 // Close to a point while counting down to it, nothing else is said, so "5 m" and "now" come on time
@@ -2884,8 +2904,6 @@ mainBtn.classList.add('stop');
 mainBtn.setAttribute('aria-label', t('stop'));
 resetBtn.disabled = false;
 demoBtn.disabled = true;
-routesBtn.disabled = true;
-nearbyBtn.disabled = true;
 announceEvent(t('scanning') + '. ' + t('scanningSub'));
 announce(t('scanning'), t('scanningSub'));
 statusBox.className = 'status off';
@@ -2951,8 +2969,6 @@ mainBtn.setAttribute('aria-label', t('stopRoute'));
 resetBtn.disabled = false;
 resetBtn.textContent = t('pauseRoute');
 demoBtn.disabled = true;
-routesBtn.disabled = true;
-nearbyBtn.disabled = true;
 statusBox.className = 'status ok';
 routePointsBtn.hidden = false;
 recalcBtn.hidden = false;
@@ -3013,7 +3029,7 @@ if(!routePointsOverlay.hidden) closeRoutePoints();
 navPaused = false;
 
 if(!finished){
-announceEvent(t('routeStopped') + '. ' + t('stoppedSub'));
+announceEvent(t('routeStopped').replace(/\.$/, '') + '. ' + t('stoppedSub'));
 announce(t('routeStopped'), t('stoppedSub'));
 if(voiceMode.value !== 'off') speak(t('routeStopped'));
 }
@@ -4403,7 +4419,7 @@ if(!pl.mine) sheetButton(body, t('actSavePoint'), () => {
 const id = Date.now().toString(36);
 const wp = { lat: pl.lat, lon: pl.lon, label: pl.name };
 if(pl.address) wp.address = pl.address;
-saveRoute({ id: id, name: pl.name + ' - ' + new Date().toLocaleDateString(), createdAt: Date.now(), waypoints: [wp] });
+saveRoute({ id: id, name: pl.name, createdAt: Date.now(), waypoints: [wp] });
 if(!pl.address) attachAddress(id, pl.lat, pl.lon);
 sayEvent(t('pointSaved') + ': ' + pl.name);
 }).id = 'actSaveBtn';
@@ -4979,7 +4995,8 @@ title: () => t(v.label), trigger: null,
 render(body){
 body.appendChild(sheetEl('p', 'sheet-text', planSummary(v.route) + '.'));
 sheetButton(body, t('planStart'), () => {
-if(running || recording){ sayEvent(t('stopFirst')); return; }
+if(recording){ sayEvent(t('stopFirst')); return; }
+if(!endCurrentFor(t(v.label))) return;
 closeSheet(true);
 startRouteNav(v.route);
 }, true).id = 'planStartBtn';
@@ -5157,8 +5174,6 @@ mainBtn.classList.toggle('stop', on);
 mainBtn.setAttribute('aria-label', t(on ? 'stop' : 'start'));
 resetBtn.disabled = !on;
 demoBtn.disabled = on;
-routesBtn.disabled = on;
-nearbyBtn.disabled = on;
 }
 function startNativeStraight(){
 if(nativeCall('startStraight', nativeSettings()) !== true){
@@ -5274,6 +5289,14 @@ if(navMode === 'route'){ stopRouteNav(false); return; }
 running ? stop() : start();
 });
 
+// Another navigation chosen while one is running: ask, then end the current one (straight line or route)
+function endCurrentFor(name){
+if(recording){ sayEvent(t('stopFirst')); return false; }
+if(!running && navMode !== 'route') return true;
+if(!window.confirm(t('switchNav').replace('{p}', name || ''))) return false;
+if(navMode === 'route') stopRouteNav(false); else if(running) stop();
+return true;
+}
 function togglePauseRoute(){
 if(navMode !== 'route') return;
 navPaused = !navPaused;
@@ -5428,10 +5451,12 @@ const raw = localStorage.getItem(SETTINGS_KEY);
 if(!raw) return;
 const s = JSON.parse(raw);
 if(s.settingsOpen === true) showSettings(true);
-if(s.unit === 'meters'){
-document.getElementById('unitMet').checked = true;
-degRow.hidden = true;
-metRow.hidden = false;
+// Meters at first (version 59); degrees when you chose them
+if(s.unit === 'meters' || s.unit === 'degrees'){
+const m = s.unit === 'meters';
+document.getElementById(m ? 'unitMet' : 'unitDeg').checked = true;
+degRow.hidden = m;
+metRow.hidden = !m;
 }
 if(s.thresholdDeg) thresholdDeg.value = s.thresholdDeg;
 if(s.thresholdMet) thresholdMet.value = s.thresholdMet;
@@ -6349,7 +6374,8 @@ return parts.join(' ');
 }
 let nearbyPos = null;
 function findNearbyPoints(){
-if(running || recording || !navigator.geolocation) return;
+// (also during a navigation: choosing one asks to end it first)
+if(recording || !navigator.geolocation) return;
 permMsg.textContent = '';
 getPosition().then((pos) => {
 const lat = pos.coords.latitude, lon = pos.coords.longitude;
@@ -6396,6 +6422,7 @@ const b = document.createElement('button');
 b.type = 'button'; b.className = 'picker-item';
 b.textContent = label + ' (' + Math.round(dist) + 'm)' + (nearbyKinds.checked && nearbyPos && dist > 5 ? ', ' + describeDirection(bearingDegrees(nearbyPos.lat, nearbyPos.lon, wp.lat, wp.lon), currentKnownHeading()) : '') + (wp.address ? ', ' + wp.address : '');
 b.addEventListener('click', () => {
+if(!endCurrentFor(label)) return;
 closePicker();
 if(route.type === 'crossing' && route.crossing){ startCrossing(route, !!reverse); return; }
 startRouteNav(route);
@@ -6645,7 +6672,20 @@ p.textContent = t('noRoutes');
 routeList.appendChild(p);
 return;
 }
+// Your places (one point: home, a stop...) first, under their own heading, then the routes
+const isPlace = (r) => r.waypoints.length === 1 && r.type !== 'crossing';
+const nPlaces = routes.filter(isPlace).length;
+routes.sort((a, b) => (isPlace(a) ? 0 : 1) - (isPlace(b) ? 0 : 1));
+let shownH = null;
 routes.forEach((r) => {
+const kindH = isPlace(r) ? 'p' : 'r';
+if(kindH !== shownH){
+shownH = kindH;
+const h = document.createElement('h3');
+h.className = 'settings-h';
+h.textContent = kindH === 'p' ? t('myPointsH').replace('{n}', nPlaces) : t('myRoutesH').replace('{n}', routes.length - nPlaces);
+routeList.appendChild(h);
+}
 const wrapper = document.createElement('div');
 wrapper.style.cssText = 'border:1px solid #2c3340; border-radius:10px; padding:8px; margin-bottom:10px;';
 
@@ -6655,6 +6695,7 @@ navBtn.textContent = r.name + ' (' + r.waypoints.filter((w) => !w.via).length + 
 + (Array.isArray(r.streets) && r.streets.length && !r.name.includes(r.streets[0]) ? ', ' + t('viaStreets') + ' ' + r.streets.join(', ') : '');
 if(r.type === 'crossing' && r.crossing) navBtn.textContent = r.name + ' (' + t('crossKind') + ', ' + formatDist(r.crossing.length) + ')';
 navBtn.addEventListener('click', () => {
+if(!endCurrentFor(r.name)) return;
 routesOverlay.hidden = true;
 if(r.type === 'crossing' && r.crossing){ startCrossing(r, false); return; }
 startRouteNav(r);
@@ -6667,6 +6708,7 @@ const backBtn = document.createElement('button');
 backBtn.type = 'button'; backBtn.className = 'menubtn'; backBtn.style.flex = '1';
 backBtn.textContent = '⇄ ' + (r.type === 'crossing' ? t('crossBack') : t('navigateBack'));
 backBtn.addEventListener('click', () => {
+if(!endCurrentFor(r.name)) return;
 routesOverlay.hidden = true;
 if(r.type === 'crossing' && r.crossing){ startCrossing(r, true); return; }
 startRouteNav({ id: r.id, name: r.name, meters: r.meters, minutes: r.minutes, waypoints: withOrigin(reversedWaypoints(r.waypoints), r) });
@@ -6765,7 +6807,8 @@ recordDistAtLastAnnounce = 0;
 }
 
 function beginRecording(){
-if(running || recording || !navigator.geolocation) return;
+if(running){ sayEvent(t('stopFirst')); return; }
+if(recording || !navigator.geolocation) return;
 recordRoute = { waypoints: [] };
 recordTrack = [];
 recordDist = 0;
@@ -7003,7 +7046,8 @@ document.removeEventListener('keydown', routesOverlayKeydown);
 }
 
 routesBtn.addEventListener('click', () => {
-if(running || recording) return;
+// (also during a navigation: starting another one asks to end it first)
+if(recording) return;
 renderRouteList();
 routesOverlay.hidden = false;
 document.addEventListener('keydown', routesOverlayKeydown);
@@ -7062,8 +7106,20 @@ markStepEstimateBtn.addEventListener('click', markStepEstimateSegment);
 finishRouteBtn.addEventListener('click', finishRecording);
 cancelRecordBtn.addEventListener('click', cancelRecording);
 
+// The very first start (nothing saved yet): ask once whether the app should speak with its own voice too. The page
+// can't tell whether VoiceOver or TalkBack is on; with one of them, the app's own voice only doubles what it reads.
+let firstStart = false;
+try{ firstStart = !localStorage.getItem(SETTINGS_KEY); }catch(e){}
+// Ask the browser to keep this app's data (settings, language, routes, places) and not clear it to make room
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persisted().then((p) => { if(!p) navigator.storage.persist().catch(() => {}); }).catch(() => {}); }catch(e){}
 loadSettings();
 applyLang();
+if(firstStart) setTimeout(() => {
+const own = window.confirm(t('askOwnVoice'));
+voiceMode.value = own ? 'drift' : 'off';
+saveSettings();
+sayEvent(t(own ? 'ownVoiceOn' : 'ownVoiceOff'));
+}, 600);
 if(NATIVE){
 // Vibrations through the app (the phone's vibration API may be missing in an app's web view)
 try{ Object.defineProperty(navigator, 'vibrate', { configurable: true, value: (p) => { nativeCall('vibrate', JSON.stringify(Array.isArray(p) ? p : [p])); return true; } }); }catch(e){}
