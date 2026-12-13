@@ -12,7 +12,7 @@ if (!oldFile) {
 }
 const OLD = 'file://' + oldFile;
 // New settings of this version turned off, so the rest can be compared with the published version
-const NEW_OFF = { pointDistOn: false, offRouteCourse: false, nearbyKinds: false, approachCues: 'off', startAlignOn: false, autoRecalc: false, routeNameStreets: false, navVibes: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true, alongLegOn: false };
+const NEW_OFF = { pointDistOn: false, offRouteCourse: false, nearbyKinds: false, approachCues: 'off', startAlignOn: false, autoRecalc: false, routeNameStreets: false, navVibes: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true, unit: 'degrees', voiceMode: 'drift', alongLegOn: false };
 const recorded = { id: 'rec1', name: 'Domov - obchod', createdAt: 1, waypoints: [
   { lat: 47.97663, lon: 18.16087, label: 'Štart' }, { lat: 47.97720, lon: 18.16150, label: 'Vchod do parku' },
   { lat: 47.97790, lon: 18.16120, label: 'Lavička' }, { lat: 47.97840, lon: 18.16200, label: 'Cieľ' }] };
@@ -89,14 +89,21 @@ const recorded = { id: 'rec1', name: 'Domov - obchod', createdAt: 1, waypoints: 
       await ctx.close();
     }
     const [o, n] = res;
-    // Intended changes against the published version (version 58): a short crossing without a street found
-    // says how short it is ("cez krátky priechod (4 m)")
-    const merge = (x) => x.replace(/Prejdite cez krátky priechod \(\d+ m\)/g, 'Prejdite cez priechod pre chodcov').replace(/cez krátky priechod \(\d+ m\)/g, 'cez priechod pre chodcov')
-      .replace(/Go over a short crossing \(\d+ m\)/g, 'Cross at the pedestrian crossing').replace(/over a short crossing \(\d+ m\)/g, 'over a pedestrian crossing');
-    const known = (list) => list.map(merge);
+    // Intended changes against the published version (version 59): "Navigácia trasy zastavená." without the
+    // second period
+    const merge = (x) => x.replace(/^(Navigácia trasy zastavená|Route navigation stopped)\. /, '$1.. ');
+    // ...and on a planned route the distance is measured from the nearest way point ahead (1-2 m less here), so a
+    // silent way point counts as passed a little earlier: the countdown numbers and when the total is said differ
+    // (the total to the destination is said every 30 seconds, by the clock: when exactly depends on how busy the
+    // test machine is, so it is left out of the comparison everywhere)
+    const noTotal = (list) => list.filter((x) => !/^(Celkovo do cieľa|Total to destination): \d+m\.$/.test(x));
+    const planNums = (list) => name !== 'planned' ? noTotal(list) : noTotal(list).map((x) => x.replace(/^\d+m, /, 'Nm, '));
+    const known = (list) => planNums(list.map(merge));
+    o.events = planNums(o.events); o.speaks = planNums(o.speaks);
     n.events = known(n.events); n.speaks = known(n.speaks);
     if (n.extra && n.extra.list) n.extra = { list: n.extra.list.map(merge), route: n.extra.route.map(merge) };
-    check(`${lang} ${name}: same announcements (${n.events.length})`, JSON.stringify(o.events) === JSON.stringify(n.events), { old: o.events, new: n.events });
+    const di = o.events.findIndex((x, i) => x !== n.events[i]);
+    check(`${lang} ${name}: same announcements (${n.events.length})`, JSON.stringify(o.events) === JSON.stringify(n.events), { first_difference: di, old: o.events.slice(Math.max(0, di - 1), di + 4), new: n.events.slice(Math.max(0, di - 1), di + 4) });
     check(`${lang} ${name}: same speech and vibration`, JSON.stringify(o.speaks) === JSON.stringify(n.speaks) && o.vibes === n.vibes, { old: o.speaks.slice(-4), new: n.speaks.slice(-4), vo: o.vibes, vn: n.vibes });
     if (o.extra) check(`${lang} ${name}: same instruction lists`, JSON.stringify(o.extra) === JSON.stringify(n.extra), { old: o.extra, new: n.extra });
     check(`${lang} ${name}: no page errors`, !n.errs.length, n.errs);
