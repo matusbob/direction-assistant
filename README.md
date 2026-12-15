@@ -2,7 +2,7 @@
 An accessible walking assistant for blind and visually impaired people. It helps you walk in a straight line, navigate routes you recorded yourself, find out where you are, explore places nearby and plan walking routes along streets. It uses the compass, GPS, spatial audio, voice and vibration, and it works with VoiceOver (iPhone) and TalkBack (Android) alone. Slovak and English.
 
 ## Links
-- **Web app (iPhone and any phone), current version 59:** https://matusbob.github.io/direction-assistant/
+- **Web app (iPhone and any phone), current version 60:** https://matusbob.github.io/direction-assistant/
   - Open it in Safari over this HTTPS link and allow motion/orientation and location when asked.
   - Install it: Share → Add to Home Screen. The home-screen icon always loads the newest version.
   - The version number is at the bottom of the screen, next to the language button.
@@ -14,7 +14,12 @@ An accessible walking assistant for blind and visually impaired people. It helps
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 59, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 60, https://matusbob.github.io/direction-assistant/) vie:
+
+- **Cieľ a zabočenia** (nové vo verzii 60, z ciest na Lesnú 6):
+  - ostrý ohyb chodníka (45° a viac) povie ako zabočenie, nie „Trasa zatáča“: „Zabočte doprava za roh (bez prechodu).“ Prechod cez cestu je vždy povedaný zvlášť („cez priechod pre chodcov…“);
+  - keď je cieľ (dom, adresa) od konca chodníka 12–40 m, na konci chodníka povie „Cieľ je vľavo, asi 15 m od chodníka.“ a na začiatku „Na konci: Cieľ je vľavo, asi 15 m od chodníka.“ (cez trávnik ani do budovy trasu nevedie);
+  - pri cieli raz povie „Blížite sa k cieľu: Lesná 6, 25 m, vľavo vpredu.“ a keď ho minieš, „Minuli ste cieľ: Lesná 6 je vľavo vzadu, 20 m.“ (namiesto všeobecného „Nie ste na trase“); cieľ sa uzná aj vtedy, keď si bol pri ňom do 12 m.
 
 - **Hlas aplikácie je predvolene vypnutý** (verzia 59): hovorí len to, čo prečíta VoiceOver/TalkBack. Pri úplne prvom spustení sa raz opýta „Má aplikácia hovoriť aj vlastným hlasom? Ak používate VoiceOver alebo TalkBack, zvoľte Zrušiť…“ (stránka v prehliadači nevie sama zistiť, či čítačka beží). Keď si v Nastaveniach (Hlas, zvuk a vibrácie) zapneš hlas, aplikácia si to pamätá. Stránka tiež hlási čítačke svoj jazyk (slovenčina alebo angličtina), takže VoiceOver číta slovensky slovenským hlasom.
 - **Vybočenie predvolene v metroch** (verzia 59), nie v stupňoch; keď si zvolíš stupne, pamätá si to. Prehliadača sa aplikácia pýta, aby jej údaje (nastavenia, jazyk, trasy, miesta) natrvalo uchoval; najistejšie je mať ju pridanú na ploche („Pridať na plochu“), vtedy ich iPhone nemaže.
@@ -404,6 +409,8 @@ Shown on the main screen; a setting hides them. "Where am I?" and "Repeat" are o
 - **Turn around** (version 57): off the route and walking away from the point (135 degrees or more off), "You are walking south; the point is to the north. Turn around and go north."
 - **A record of the navigation** (version 58, setting "Keep a record of the last 3 route navigations in this phone", on by default): each route navigation keeps the route (and any recalculated route), every GPS fix (time, position, accuracy), the compass every 2 s and everything announced, in this phone only (the last 3). **Send or save the record of the last navigation** in Settings shares it as a file (the share sheet on iPhone, a file you choose where in the Android app), so a walk that went wrong can be checked exactly.
 - **During a navigation** (version 59), Saved routes and What's nearby can be opened; choosing another destination asks "End the navigation that is running now and start ...?" first.
+- **At the destination** (version 60): "Approaching the destination: Lesná 6, 25 m, ahead on the left." once within 30 m; walked past it (within 25 m, then 8 m further away): "You have passed the destination: Lesná 6 is behind you on the left, 20 m." instead of the general off-route message, at most every 30 seconds; with the countdown, being within 12 m of it counts as arriving. A planned route whose place is 12-40 m from the end of the path (a house behind a lawn, an address point inside a building) says at the end of the path "The destination is on the left, about 15 m from the path." (and at the start "At the end: ..."); it doesn't lead across the lawn or into the building.
+- **A sharp bend** (version 60) is said as a turn: "Turn right round the corner (no crossing)." A crossing is always said as such.
 - **The distance to the next instruction only goes down** (version 59): it is measured along the route from its nearest point ahead of you, and a silent way point counts as passed once you are past it along the next stretch (within 30 m of its line), so walking beside the line (a parallel sidewalk) no longer makes it rise as a way point falls behind and then drop by 20 m.
 - **The distance on screen with every fix** (version 57, setting, on by default): the top of the screen shows "48 m, Turn right onto Lesná" and the current point of Route instructions ends with ", 48 m to this point", updated with every GPS fix (about every second with faster location updates, otherwise about every 3 s). Neither is read out by itself: the top is not a live region, and the current point keeps its place for VoiceOver.
 - **Along the route, not across the street** (version 57, setting "Guide along the route, not at an angle across the street to the point", on by default): where the map has no sidewalk, the route's line runs along the middle of the street (all of Čerešňová in Nové Zámky, for example). Within 8 m of the line, the direction used (for the fine direction correction and "it is ahead to the left") is the stretch's own direction, not straight at its point in the middle of the road, until 4 m before the point.
