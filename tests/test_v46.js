@@ -132,7 +132,7 @@ const toward = (a, b, fromEndM) => { const d = dist(a, b); const f = 1 - fromEnd
     const k = ev.findIndex((e) => /^10 m, Odbočte vpravo na chodník/.test(e));
     check('A6: the first cue carries the instruction', k >= 0, ev);
     check('A6: then "5 m." and "Teraz." with the instruction and the distance', k >= 0 && ev[k + 1] === '5 m.' && /^Teraz\. Odbočte vpravo na chodník.*, \d+ m\.$/.test(ev[k + 2] || ''), ev.slice(k, k + 3));
-    check('A6: arrival: "Teraz." first', ev.some((e) => /^Teraz\. G\. Bethlena 32\/30, Nové Zámky\. Váš cieľ je vľavo\. Trasa dokončená\.$/.test(e)), ev.slice(-3));
+    check('A6: arrival: "Teraz." first', ev.some((e) => /^Teraz\. G\. Bethlena 32\/30, Nové Zámky\. (Váš cieľ je vľavo|Cieľ je vľavo, asi \d+ m od chodníka)\. Trasa dokončená\.$/.test(e)), ev.slice(-3));
     check('A6: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 

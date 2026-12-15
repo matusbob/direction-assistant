@@ -97,8 +97,9 @@ const distM = (a, b) => Math.hypot((b.lat - a.lat) / M_LAT, (b.lon - a.lon) / M_
     const W = await wps(page);
     await walk(page, ctx, [W[0]]);
     let ev = await events(page);
+    // (v60: the end of the path says the house is on the left, about 15 m from it)
     const first = ev.find((e) => /^452 m, asi \d+ min\./.test(e));
-    check('W2: start: length, time and the side of the destination, then the first instruction', !!first && /^452 m, asi \d+ min\. Na konci: Váš cieľ je vľavo\. Choďte na sever, 21 m\./.test(first), ev.slice(-4));
+    check('W2: start: length, time and the side of the destination, then the first instruction', !!first && /^452 m, asi \d+ min\. Na konci: Cieľ je vľavo, asi 15 m od chodníka\. Choďte na sever, 21 m\./.test(first), ev.slice(-4));
     check('W2: start: what comes next', !!first && /Potom odbočte vpravo na chodník\./.test(first), first);
     // Walk the route, a fix every 5 m
     for (let i = 1; i < W.length; i++) await walk(page, ctx, line(W[i - 1], W[i], 5), 700);
@@ -109,9 +110,9 @@ const distM = (a, b) => Math.hypot((b.lat - a.lat) / M_LAT, (b.lon - a.lon) / M_
     const cer = ev.find((e) => /^Odbočte vľavo a hneď odbočte vpravo na Čerešňová[^.]*, 227 m\./.test(e));
     check('W2: on Čerešňová: then Hradná', !!cer && /Potom odbočte vľavo na Hradná\./.test(cer), cer || ev);
     const bend = ev.find((e) => /^Odbočte vpravo na chodník[^.]*, 22 m\./.test(e));
-    check('W2: a bend comes next: "Potom trasa zatáča doľava"', !!bend && /Potom trasa zatáča doľava\./.test(bend), bend || ev);
-    const last = ev.find((e) => /^Trasa zatáča doľava[^.]*, 117 m\./.test(e));
-    check('W2: the last stretch: then the destination on the left', !!last && /Potom váš cieľ je vľavo\./.test(last), last || ev);
+    check('W2: a bend comes next: "Potom zabočte doľava za roh (bez prechodu)"', !!bend && /Potom zabočte doľava za roh \(bez prechodu\)\./.test(bend), bend || ev);
+    const last = ev.find((e) => /^Zabočte doľava za roh \(bez prechodu\)[^.]*, 117 m\./.test(e));
+    check('W2: the last stretch: then the destination on the left, about 15 m from the path', !!last && /Potom cieľ je vľavo, asi 15 m od chodníka\./.test(last), last || ev);
     check('W2: arrived', ev.some((e) => /Trasa dokončená|Cieľ/.test(e)) && (await page.textContent('#mainBtn')) === 'Štart', ev.slice(-3));
     check('W2: no page errors', errs.length === 0, errs);
     await ctx.close(); }
@@ -123,7 +124,7 @@ const distM = (a, b) => Math.hypot((b.lat - a.lat) / M_LAT, (b.lon - a.lon) / M_
     const W = await wps(page);
     await walk(page, ctx, [W[0]].concat(line(W[0], W[1], 5)), 700);
     const ev = await events(page);
-    check('W3: off: no length at the start, the side as before', !ev.some((e) => /^452 m/.test(e)) && ev.some((e) => /^Choďte na sever, 21 m\. .*Na konci: Váš cieľ je vľavo\.$/.test(e)), ev.slice(-4));
+    check('W3: off: no length at the start, the side as before', !ev.some((e) => /^4\d\d m, asi/.test(e)) && ev.some((e) => /^Choďte na sever, 21 m\. .*Na konci: Cieľ je vľavo, asi 15 m od chodníka\.$/.test(e)), ev.slice(-4));
     check('W3: off: nothing about what comes next', !ev.some((e) => /Potom odbočte/.test(e)), ev);
     await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(1000);
     check('W3: off is remembered', !(await page.isChecked('#nextTurnOn')) && !(await page.isChecked('#routeIntroOn')));

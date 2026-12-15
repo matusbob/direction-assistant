@@ -618,13 +618,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 59</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 60</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 59;
+const APP_VERSION = 60;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -700,7 +700,7 @@ lblOwnPoi: "In Places nearby, also show places without a name and small things f
 catBarriers: "Steps and obstacles", ownError: "The app's map data couldn't be loaded (no internet?). Try again in a moment.", ownUpToNote: "Places without a name are included up to {r}.", stepsCount: "{n} steps", stepsHandrail: "with handrail", stepsNoHandrail: "no handrail",
 wheelchairYes: "wheelchair accessible", linesWord: "lines {v}",
 streetsUpToNote: "Streets and intersections are included up to {r}.", streetsError: "Streets couldn't be loaded (no internet, or the service is busy). Try again in a moment.", planNamed: "Along named streets", alongStreet: "along {s}",
-bendRight: "The route bends right.", bendLeft: "The route bends left.",
+bendRight: "Turn right round the corner (no crossing).", bendLeft: "Turn left round the corner (no crossing).",
 backToMain: "Back to the main screen", mainScreen: "Main screen", toTop: "Back to the top of the screen",
 lblOffRouteHint: "When I leave the route, also say that I'm moving away and where the next point is",
 lblStations: "Stations and places", lblSharedRoutes: "Shared stations and routes (download)",
@@ -745,7 +745,7 @@ lblAlongLegOn: "Guide along the route, not at an angle across the street to the 
 updatingTo: "A new version {v} is ready, loading it. Your data and settings stay.", hStraight: "Straight-line walking", hVoice: "Voice, sound and vibration", hRoute: "Route navigation", hCross: "Crossings", hRouteSay: "What a route says", hOther: "Places, screen and other", hNav: "Navigation",
 lblNextTurnOn: "At each point of a route, also say what comes next (\"..., 227 m. Then turn left onto Hradná.\")", lblRouteIntroOn: "At the start of a planned route, say its length and how long it takes",
 thenNext: "Then {x}.", andWord: "and", thenDest: "the destination", routeIntro: "{d}, about {min} min.", andRightAfter: "and straight after that", andAfterD: "and after {d}",
-turnAround: "Turn around and go {need}.", whereStarted: "Where the route started", destSideL: "The destination is on the left.", destSideR: "The destination is on the right.", planHere: "Plan a route here (along streets)", askOwnVoice: "Should the app also speak with its own voice? If you use VoiceOver or TalkBack, choose Cancel: they read everything the app announces, and its own voice would only say it twice. You can change this in Settings, Voice, sound and vibration.", ownVoiceOn: "The app's own voice is on (when you drift). You can change it in Settings.", ownVoiceOff: "The app's own voice is off; your screen reader reads the announcements. You can change it in Settings.", switchNav: "End the navigation that is running now and start {p}?", myPointsH: "My places ({n})", myRoutesH: "Routes ({n})", planRefining: "Getting a more precise position, a few seconds. Please stand still.", planAccWarn: "Your position is not precise now (within about {d}), so the route may start somewhere other than where you stand. If the first instruction doesn't fit, wait a moment and plan again, or use Recalculate route.",
+turnAround: "Turn around and go {need}.", whereStarted: "Where the route started", destSideL: "The destination is on the left.", destSideR: "The destination is on the right.", planHere: "Plan a route here (along streets)", destFarL: "The destination is on the left, about {d} from the path.", destFarR: "The destination is on the right, about {d} from the path.", destFarAhead: "The destination is ahead, about {d} from the path.", destNear: "Approaching the destination: {p}, {d}, {dir}.", destPassed: "You have passed the destination: {p} is {dir}, {d}.", askOwnVoice: "Should the app also speak with its own voice? If you use VoiceOver or TalkBack, choose Cancel: they read everything the app announces, and its own voice would only say it twice. You can change this in Settings, Voice, sound and vibration.", ownVoiceOn: "The app's own voice is on (when you drift). You can change it in Settings.", ownVoiceOff: "The app's own voice is off; your screen reader reads the announcements. You can change it in Settings.", switchNav: "End the navigation that is running now and start {p}?", myPointsH: "My places ({n})", myRoutesH: "Routes ({n})", planRefining: "Getting a more precise position, a few seconds. Please stand still.", planAccWarn: "Your position is not precise now (within about {d}), so the route may start somewhere other than where you stand. If the first instruction doesn't fit, wait a moment and plan again, or use Recalculate route.",
 lblNavVibes: "Vibrations during route navigation (phones that can vibrate, e.g. in the Android app): before a turn left 1 pulse, right 2 pulses (short at the first countdown, longer at the next, long at \"now\"); off the route 2 long, walking the opposite way 3 long",
 otherWay: "You're going another way.", otherWayRecalc: "You're going another way, recalculating the route...",
 lblRouteNameStreets: "When I finish recording a route, find the streets I walked along and offer names from them",
@@ -967,7 +967,7 @@ lblOwnPoi: "V Okolí ukazovať aj miesta bez názvu a drobnosti z vlastných map
 catBarriers: "Schody a prekážky", ownError: "Mapové dáta aplikácie sa nepodarilo načítať (nie je internet?). Skúste to o chvíľu znova.", ownUpToNote: "Miesta bez názvu sú zahrnuté do {r}.", stepsCount: "{n} schodov", stepsHandrail: "so zábradlím", stepsNoHandrail: "bez zábradlia",
 wheelchairYes: "bezbariérový prístup", linesWord: "linky {v}",
 streetsUpToNote: "Ulice a križovatky sú zahrnuté do {r}.", streetsError: "Ulice sa nepodarilo načítať (nie je internet alebo je služba vyťažená). Skúste to o chvíľu znova.", planNamed: "Po pomenovaných uliciach", alongStreet: "pri ulici {s}",
-bendRight: "Trasa zatáča doprava.", bendLeft: "Trasa zatáča doľava.",
+bendRight: "Zabočte doprava za roh (bez prechodu).", bendLeft: "Zabočte doľava za roh (bez prechodu).",
 backToMain: "Späť na hlavnú obrazovku", mainScreen: "Hlavná obrazovka", toTop: "Späť na začiatok obrazovky",
 lblOffRouteHint: "Keď odídem z trasy, povedať aj to, že sa vzďaľujem, a kde je ďalší bod",
 lblStations: "Stanice a miesta", lblSharedRoutes: "Zdieľané stanice a trasy (stiahnuť)",
@@ -1012,7 +1012,7 @@ lblAlongLegOn: "Viesť pozdĺž trasy, nie šikmo cez ulicu k bodu (keď som do 
 updatingTo: "Je nová verzia {v}, načítavam ju. Vaše údaje a nastavenia ostanú.", hStraight: "Chôdza rovno", hVoice: "Hlas, zvuk a vibrácie", hRoute: "Navigácia po trase", hCross: "Priechody", hRouteSay: "Čo hovorí trasa", hOther: "Miesta, obrazovka a ostatné", hNav: "Navigácia",
 lblNextTurnOn: "Pri každom bode trasy povedať aj, čo príde potom („…, 227 m. Potom odbočte vľavo na Hradnú.“)", lblRouteIntroOn: "Na začiatku plánovanej trasy povedať jej dĺžku a ako dlho potrvá",
 thenNext: "Potom {x}.", andWord: "a", thenDest: "cieľ", routeIntro: "{d}, asi {min} min.", andRightAfter: "a hneď", andAfterD: "a po {d}",
-turnAround: "Otočte sa a choďte na {need}.", whereStarted: "Miesto, kde trasa začala", destSideL: "Cieľ je vľavo.", destSideR: "Cieľ je vpravo.", planHere: "Naplánovať trasu sem (po uliciach)", askOwnVoice: "Má aplikácia hovoriť aj vlastným hlasom? Ak používate VoiceOver alebo TalkBack, zvoľte Zrušiť: čítačka prečíta všetko, čo aplikácia hlási, a vlastný hlas by to povedal dvakrát. Zmeniť to môžete v Nastaveniach, Hlas, zvuk a vibrácie.", ownVoiceOn: "Vlastný hlas aplikácie je zapnutý (pri vybočení). Zmeniť to môžete v Nastaveniach.", ownVoiceOff: "Vlastný hlas aplikácie je vypnutý, hlásenia prečíta vaša čítačka. Zmeniť to môžete v Nastaveniach.", switchNav: "Ukončiť navigáciu, ktorá teraz beží, a spustiť {p}?", myPointsH: "Moje miesta ({n})", myRoutesH: "Trasy ({n})", planRefining: "Spresňujem polohu, pár sekúnd. Prosím, chvíľu stojte.", planAccWarn: "Poloha je teraz nepresná (asi do {d}), trasa preto môže začínať inde, než stojíte. Ak prvý pokyn nesedí, chvíľu počkajte a naplánujte znova, alebo použite Prepočítať trasu.",
+turnAround: "Otočte sa a choďte na {need}.", whereStarted: "Miesto, kde trasa začala", destSideL: "Cieľ je vľavo.", destSideR: "Cieľ je vpravo.", planHere: "Naplánovať trasu sem (po uliciach)", destFarL: "Cieľ je vľavo, asi {d} od chodníka.", destFarR: "Cieľ je vpravo, asi {d} od chodníka.", destFarAhead: "Cieľ je vpredu, asi {d} od chodníka.", destNear: "Blížite sa k cieľu: {p}, {d}, {dir}.", destPassed: "Minuli ste cieľ: {p} je {dir}, {d}.", askOwnVoice: "Má aplikácia hovoriť aj vlastným hlasom? Ak používate VoiceOver alebo TalkBack, zvoľte Zrušiť: čítačka prečíta všetko, čo aplikácia hlási, a vlastný hlas by to povedal dvakrát. Zmeniť to môžete v Nastaveniach, Hlas, zvuk a vibrácie.", ownVoiceOn: "Vlastný hlas aplikácie je zapnutý (pri vybočení). Zmeniť to môžete v Nastaveniach.", ownVoiceOff: "Vlastný hlas aplikácie je vypnutý, hlásenia prečíta vaša čítačka. Zmeniť to môžete v Nastaveniach.", switchNav: "Ukončiť navigáciu, ktorá teraz beží, a spustiť {p}?", myPointsH: "Moje miesta ({n})", myRoutesH: "Trasy ({n})", planRefining: "Spresňujem polohu, pár sekúnd. Prosím, chvíľu stojte.", planAccWarn: "Poloha je teraz nepresná (asi do {d}), trasa preto môže začínať inde, než stojíte. Ak prvý pokyn nesedí, chvíľu počkajte a naplánujte znova, alebo použite Prepočítať trasu.",
 lblNavVibes: "Vibrácie pri navigácii (na telefónoch, ktoré vedia vibrovať, napr. v Android aplikácii): pred odbočkou vľavo 1-krát, vpravo 2-krát (pri prvom odpočítaní krátko, pri ďalšom dlhšie, pri „teraz“ dlho); mimo trasy 2 dlhé, opačným smerom 3 dlhé",
 otherWay: "Idete inou cestou.", otherWayRecalc: "Idete inou cestou, prepočítavam trasu...",
 lblRouteNameStreets: "Keď dokončím nahrávanie trasy, zistiť, cez ktoré ulice som išiel, a ponúknuť podľa nich názov",
@@ -1451,7 +1451,7 @@ let holdingStraight = false, straightTargetHeading = null;
 let stepCount = 0, lastStepTime = -Infinity, stepEstimateActive = false, motionPermissionDenied = false;
 const STEP_MAG_THRESHOLD = 11.5;
 const STEP_REFRACTORY_MS = 300;
-let turnConfirmFrom = null;
+let turnConfirmFrom = null, destNear = null;
 // "..., then 81 m and turn right." when the distance was just said; otherwise "... Then turn right."
 function withNext(msg, x, nextDist){
 const td = nextDist !== null && nextDist !== undefined ? t('thenDist').replace('{d}', formatDist(nextDist)) + '.' : null;
@@ -2468,6 +2468,11 @@ return null;
 let closestToAnn = null, closestAnnIndex = -1;
 function offRouteText(dist, annWp){
 if(!offRouteHint.checked || currentBearing === null) return t('offRoute');
+// Walked past the destination itself: said as such ("Minuli ste cieľ: ... je vľavo vzadu, 25 m.")
+if(annWp && activeRoute && annWp === activeRoute.waypoints[activeRoute.waypoints.length - 1] && closestToAnn !== null && closestToAnn <= 25){
+if(destNear) destNear.passedAt = performance.now();
+return t('destPassed').replace('{p}', annWp.label).replace('{d}', formatDist(dist)).replace('{dir}', describeDirection(currentBearing, lastHeading));
+}
 let txt = t('offRoute') + ' ';
 const wpText = annWp ? (annWp.instruction ? annWp.instruction.replace(/\.$/, '') : annWp.label) : '';
 // You came within 25 m of the point without reaching it, and now you're moving away: probably walked past it
@@ -2668,11 +2673,12 @@ return;
 const approach = approachList();
 if(cueIndex !== annIndex){ cueIndex = annIndex; approachSaid = {}; approachAny = false; }
 if(minIndex !== routeIndex){ minIndex = routeIndex; approachMin = null; }
+const isLastPoint = routeIndex === activeRoute.waypoints.length - 1;
 let arrived = dist <= ARRIVE_THRESHOLD;
 if(approach){
 if(approachMin === null || dist < approachMin) approachMin = dist;
 // At the point, or it was close and you're now moving away from it (GPS never showed you right at it)
-arrived = dist <= nowDistance() || (approachMin <= 8 && dist >= approachMin + 3);
+arrived = dist <= nowDistance() || (approachMin <= (isLastPoint ? 12 : 8) && dist >= approachMin + 3);
 }
 if(arrived){
 const turnType = activeRouteTurns[routeIndex];
@@ -2726,7 +2732,7 @@ if(nextIndex === 1 && startAlignOn.checked){ const st = startTurnText(); if(st) 
 else if(nextIndex === 1 && lastHeading !== null && dirStyle.value !== 'compass') arriveMsg += ' ' + t('thatIs').replace('{dir}', describeDirection(currentBearing, lastHeading));
 // ...and which side the destination will be on, when the map knows
 const endWp = activeRoute.waypoints[activeRoute.waypoints.length - 1];
-if(nextIndex === 1 && endWp.arrival && !(routeIntroOn.checked && activeRoute.meters)) arriveMsg += ' ' + t('destAtEnd').replace('{s}', endWp.arrival);
+if(nextIndex === 1 && (endWp.arrival || activeRoute.destSide) && !(routeIntroOn.checked && activeRoute.meters)) arriveMsg += ' ' + t('destAtEnd').replace('{s}', endWp.arrival || activeRoute.destSide);
 if(approach && nextIndex > 1) arriveMsg = t('nowWord') + ' ' + arriveMsg;
 }
 // What comes after this stretch (setting): the next point's instruction or turn, or the destination
@@ -2742,7 +2748,8 @@ else if(nx && (activeRouteTurns[k] === 'left' || activeRouteTurns[k] === 'right'
 // The length and time of a planned route, at its start (setting)
 if(nextIndex === 1 && routeIntroOn.checked && activeRoute.meters){
 const endI = activeRoute.waypoints[activeRoute.waypoints.length - 1];
-arriveMsg = t('routeIntro').replace('{d}', formatDist(activeRoute.meters)).replace('{min}', activeRoute.minutes || Math.max(1, Math.round(activeRoute.meters / 75))) + (endI.arrival ? ' ' + t('destAtEnd').replace('{s}', endI.arrival) : '') + ' ' + arriveMsg;
+const sideI = endI.arrival || activeRoute.destSide;
+arriveMsg = t('routeIntro').replace('{d}', formatDist(activeRoute.meters)).replace('{min}', activeRoute.minutes || Math.max(1, Math.round(activeRoute.meters / 75))) + (sideI ? ' ' + t('destAtEnd').replace('{s}', sideI) : '') + ' ' + arriveMsg;
 }
 if(wp.crossHead !== undefined && crossStraightOn.checked && !crossHold) arriveMsg += ' ' + startCrossHold({ heading: wp.crossHead, length: wp.crossLen, start: wp.crossStart, end: wp.crossEnd }, 'planned');
 announceEvent(arriveMsg);
@@ -2752,6 +2759,25 @@ lastRouteAnnounce = performance.now();
 return;
 }
 
+// The destination: once "you are approaching it" (30 m), and "you have passed it" with where it is now
+if(isLastPoint && !crossHold){
+if(!destNear || destNear.i !== routeIndex || destNear.r !== activeRoute){ destNear = { r: activeRoute, i: routeIndex, min: dist, near: false, passedAt: -Infinity }; }
+destNear.min = Math.min(destNear.min, dist);
+const toDest = describeDirection(bearingDegrees(lat, lon, wp.lat, wp.lon), lastHeading);
+if(!destNear.near && dist <= 30 && dist > 12){
+destNear.near = true;
+const m = t('destNear').replace('{p}', wp.label).replace('{d}', formatDist(dist)).replace('{dir}', toDest);
+announceEvent(m); if(talk) speak(m); lastRouteAnnounce = performance.now();
+return;
+}
+if(destNear.min <= 25 && dist >= destNear.min + 8 && !offRouteFlag && performance.now() - destNear.passedAt > 30000){
+destNear.passedAt = performance.now();
+const m = t('destPassed').replace('{p}', wp.label).replace('{d}', formatDist(dist)).replace('{dir}', toDest);
+announceEvent(m); if(talk) speak(m); lastRouteAnnounce = performance.now();
+if(navVibes.checked) chimeVibrate([400, 150, 400]);
+return;
+}
+}
 if(routeNotesOnly.checked) return;
 // While holding the direction across a crossing, only the arrival is said
 if(crossHold) return;
@@ -4928,7 +4954,7 @@ const first = seen[r.sig];
 if(first){ out.push({ label: k[0], route: first.route, same: first.label, of: first }); continue; }
 const route = await build(r);
 const v = { label: k[0], route: route };
-if(route){ route.plan = { lat: pl.lat, lon: pl.lon, name: pl.name, kind: k[0] }; route.origin = { lat: lat, lon: lon }; }
+if(route){ route.plan = { lat: pl.lat, lon: pl.lon, name: pl.name, kind: k[0] }; route.origin = { lat: lat, lon: lon }; extendToPlace(route); }
 out.push(v);
 if(route) seen[r.sig] = v;
 }
@@ -6529,6 +6555,20 @@ return wp.instruction.replace(/\.$/, '') + (wp.note ? ', ' + t('noteWord') + ': 
 // sense in their direction, so on the way back its turns are worked out again (your notes are kept)
 // A planned route starts on the nearest path, often 15-20 m from where you stood (your door). Going back, the
 // route then ends where you stood, or at your saved point there, and says which side it is on.
+// A planned route ends on the nearest path, which can be 12-40 m from the place (a house behind a lawn, an address
+// point in the middle of a building): the end of the path says which side the place is on and about how far,
+// "The destination is on the left, about 15 m from the path." (the route doesn't lead across the lawn or into it)
+function extendToPlace(route){
+const wps = route.waypoints, pl = route.plan;
+if(!pl || wps.length < 2) return;
+const end = wps[wps.length - 1], before = wps[wps.length - 2];
+const off = haversineMeters(end.lat, end.lon, pl.lat, pl.lon);
+if(off < 12 || off > 40) return;
+const side = angleDiff(bearingDegrees(end.lat, end.lon, pl.lat, pl.lon), bearingDegrees(before.lat, before.lon, end.lat, end.lon));
+const key = Math.abs(side) < 25 ? 'destFarAhead' : side > 0 ? 'destFarR' : 'destFarL';
+end.arrival = t(key).replace('{d}', formatDist(Math.round(off / 5) * 5));
+route.destSide = end.arrival;
+}
 function withOrigin(rev, r){
 if(!r || !r.origin || rev.length < 2) return rev;
 const saved = loadRoutes().filter((x) => x.waypoints && x.waypoints.length === 1 && x.type !== 'crossing').map((x) => ({ x: x, d: haversineMeters(r.origin.lat, r.origin.lon, x.waypoints[0].lat, x.waypoints[0].lon) })).filter((x) => x.d <= 30).sort((a, b) => a.d - b.d)[0];
