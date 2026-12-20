@@ -156,8 +156,7 @@ const STATION = { elements: [
     check('R1: the point\'s options', (await page.textContent('#sheetTitle')) === '2. Roh' && await page.isVisible('#rpNoteBtn') && await page.isVisible('#rpAroundBtn') && await page.isVisible('#rpSavePlaceBtn'), await page.textContent('#sheetTitle'));
     check('R1: a saved route: no "save this route"', !(await page.isVisible('#rpSaveRouteBtn')));
     await page.click('#rpNoteBtn'); await page.waitForTimeout(300);
-    // (version 62: then asked when to say it; the default is right at the point)
-    check('R1: note saved, also for next time', (await lastEv(page)) === 'Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase. Povie sa presne pri bode.', await lastEv(page));
+    check('R1: note saved, also for next time', (await lastEv(page)) === 'Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.', await lastEv(page));
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('directionAssistantRoutes'))[0].waypoints[1].note);
     check('R1: kept in the saved route', stored === 'Odbočte pri bytovke', stored);
     check('R1: shown in the route instructions', /poznámka: Odbočte pri bytovke/.test(await page.textContent('#navStepsList button[data-i="1"]')), await page.textContent('#navStepsList button[data-i="1"]'));

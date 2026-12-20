@@ -89,11 +89,9 @@ const recorded = { id: 'rec1', name: 'Domov - obchod', createdAt: 1, waypoints: 
       await ctx.close();
     }
     const [o, n] = res;
-    // Intended changes against the published version (version 61): a pedestrian crossing that starts with a turn says
-    // which way first ("Odbočte vľavo a prejdite cez priechod ..."; before "Prejdite cez priechod ...")
-    const merge = (x) => x.replace(/Odbočte (vľavo|vpravo) a prejdite cez/g, 'Prejdite cez').replace(/odbočte (vľavo|vpravo) a prejdite cez/g, 'prejdite cez')
-      .replace(/Turn (left|right) and cross at/g, 'Cross at').replace(/turn (left|right) and cross at/g, 'cross at')
-      .replace(/Turn (left|right) and go over/g, 'Go over').replace(/turn (left|right) and go over/g, 'go over');
+    // Intended changes against the published version (version 62): none in what is said by default (a note is said
+    // at its point as before; early only when set)
+    const merge = (x) => x;
     // ...and on a planned route the distance is measured from the nearest way point ahead (1-2 m less here), so a
     // silent way point counts as passed a little earlier: the countdown numbers and when the total is said differ
     // (the total to the destination is said every 30 seconds, by the clock: when exactly depends on how busy the

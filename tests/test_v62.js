@@ -1,6 +1,6 @@
-// Version 62: your note said a chosen distance before its point ("Za 20 m: Odbočte pri bytovke.") instead of right at
-// it: set in a route point's options during the navigation (asked right after a new note) and with When in Edit route
-// (also for a note from the prepared list and for your own point's name); said once, not repeated at the point.
+// Version 62/63: your note is always said at its point; it can also be said a chosen distance before ("Za 20 m:
+// Odbočte pri bytovke."): for one point (its options during the navigation, Early in Edit route, also for a note from
+// the prepared list and your own point's name) or for every note (setting, off by default).
 // A pedestrian crossing that starts with a turn says which way first (found by comparing with OSRM and BRouter:
 // "Odbočte vľavo a prejdite cez priechod pre chodcov cez ulicu S. H. Vajanského" on Lesná 6 -> G. Bethlena 30).
 // Run: node tests/test_v62.js [N1]
@@ -50,32 +50,34 @@ const route = { id: 'r1', name: 'Domov', createdAt: 1, waypoints: [Object.assign
   }
   async function walkTo(page, ctx, n) { for (let k = 10; k <= n; k += 5) { await setGeo(ctx, P(k, 0)); await page.waitForTimeout(700); } }
 
-  // ===== N1: a new note during the navigation, said 20 m before the point
+  // ===== N1: a new note during the navigation: by default only at the point (no question); "also 20 m before" by
+  // the button: said early once and again at the point
   if (run('N1')) { const { ctx, page, errs } = await open({ dialogs: ['Odbočte pri bytovke', '20'] });
     await startRoute(page, ctx);
     await page.click('#navStepsList button[data-i="1"]'); await page.waitForTimeout(300);
     await page.click('#rpNoteBtn'); await page.waitForTimeout(300);
-    check('N1: asked when, then confirmed', (await lastEv(page)) === 'Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase. Povie sa 20 m pred bodom.', await lastEv(page));
+    check('N1: saved, no question when', (await lastEv(page)) === 'Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.', await lastEv(page));
+    check('N1: by default only at the point', (await page.textContent('#rpWhenBtn')) === 'Povedať moju poznámku aj vopred: nie, len pri bode', await page.textContent('#rpWhenBtn'));
+    await page.click('#rpWhenBtn'); await page.waitForTimeout(300);
+    check('N1: also 20 m before', (await lastEv(page)) === 'Povie sa aj 20 m pred bodom.', await lastEv(page));
     const w = (await stored(page)).waypoints[1];
     check('N1: kept in the saved route', w.note === 'Odbočte pri bytovke' && w.sayAt === 20, w);
-    check('N1: the button says when', /^Kedy povedať moju poznámku: 20 m pred bodom$/.test(await page.textContent('#rpWhenBtn')), await page.textContent('#rpWhenBtn'));
-    check('N1: Route instructions show it', /poznámka: Odbočte pri bytovke, povie sa 20 m pred bodom/.test(await page.textContent('#navStepsList button[data-i="1"]')), await page.textContent('#navStepsList button[data-i="1"]'));
+    check('N1: Route instructions show it', /poznámka: Odbočte pri bytovke, povie sa aj 20 m pred bodom/.test(await page.textContent('#navStepsList button[data-i="1"]')), await page.textContent('#navStepsList button[data-i="1"]'));
     await page.click('#sheetCloseBtn');
     await walkTo(page, ctx, 60);
     const ev = await events(page);
     const early = ev.filter((e) => /^Za \d+ m: Roh\. Odbočte pri bytovke\.$/.test(e));
     check('N1: said once about 20 m before (own route: the point\'s name and the note)', early.length === 1 && /^Za (20|15) m/.test(early[0]), ev.filter((e) => /Za|Roh/.test(e)));
     const at = ev.find((e) => /^Roh\./.test(e));
-    check('N1: at the point: not again', !!at && !/bytovke/.test(at), at);
+    check('N1: at the point: said again', !!at && /Odbočte pri bytovke\./.test(at), at);
     check('N1: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
-  // ===== N2: right at the point (0): as before
-  if (run('N2')) { const { ctx, page, errs } = await open({ dialogs: ['Odbočte pri bytovke', '0'] });
+  // ===== N2: by default: only at the point
+  if (run('N2')) { const { ctx, page, errs } = await open({ dialogs: ['Odbočte pri bytovke'] });
     await startRoute(page, ctx);
     await page.click('#navStepsList button[data-i="1"]'); await page.waitForTimeout(300);
     await page.click('#rpNoteBtn'); await page.waitForTimeout(300);
-    check('N2: "presne pri bode"', /Povie sa presne pri bode\.$/.test(await lastEv(page)), await lastEv(page));
     await page.click('#sheetCloseBtn');
     await walkTo(page, ctx, 60);
     const ev = await events(page);
@@ -85,17 +87,31 @@ const route = { id: 'r1', name: 'Domov', createdAt: 1, waypoints: [Object.assign
     check('N2: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
-  // ===== N3: Edit route: When for your own point's name (30 m before)
+  // ===== N4: the setting "also 20 m before" for every note (a point without a note: nothing early)
+  if (run('N4')) { const r = JSON.parse(JSON.stringify(route)); r.waypoints[1].note = 'Odbočte pri bytovke';
+    const { ctx, page, errs } = await open({ route: r, settings: { noteAhead: '20' } });
+    check('N4: the setting', (await page.inputValue('#noteAhead')) === '20' && (await page.textContent('#noteAhead option[value="20"]')) === 'Aj 20 m pred bodom' && (await page.textContent('#noteAhead option[value="0"]')) === 'Nie, len pri bode');
+    await startRoute(page, ctx);
+    await walkTo(page, ctx, 60);
+    const ev = await events(page);
+    check('N4: said early once', ev.filter((e) => /^Za (20|15) m: Roh\. Odbočte pri bytovke\.$/.test(e)).length === 1, ev.filter((e) => /Za|Roh/.test(e)));
+    const at = ev.find((e) => /^Roh\./.test(e));
+    check('N4: and at the point', !!at && /Odbočte pri bytovke\./.test(at), at);
+    check('N4: no page errors', errs.length === 0, errs);
+    await ctx.close(); }
+
+  // ===== N3: Edit route: Early for your own point's name (30 m before)
   if (run('N3')) { const { ctx, page, errs } = await open({ dialogs: ['30'] });
+    check('N3: the setting is off by default', (await page.inputValue('#noteAhead')) === '0');
     await page.click('#routesBtn');
     await page.click('#routeList .menubtn >> text=/Upraviť/');
     const rows = await page.$$eval('#editRouteList > div', (els) => els.map((e) => Array.from(e.children).map((c) => c.textContent).join(' | ')));
-    check('N3: every own point has When', rows.length === 3 && rows.every((x) => /\| Kedy \| ✕$/.test(x)), rows);
-    check('N3: its label says what and when', (await page.getAttribute('#editRouteList > div:nth-child(2) .menubtn >> text=Kedy', 'aria-label')) === 'Kedy povedať moju poznámku: presne pri bode: Roh');
-    await page.click('#editRouteList > div:nth-child(2) .menubtn >> text=Kedy'); await page.waitForTimeout(200);
-    check('N3: set', (await stored(page)).waypoints[1].sayAt === 30 && (await lastEv(page)) === 'Povie sa 30 m pred bodom.', [(await stored(page)).waypoints[1], await lastEv(page)]);
+    check('N3: every own point has Early', rows.length === 3 && rows.every((x) => /\| Vopred \| ✕$/.test(x)), rows);
+    check('N3: its label says what and when', (await page.getAttribute('#editRouteList > div:nth-child(2) .menubtn >> text=Vopred', 'aria-label')) === 'Povedať moju poznámku aj vopred: nie, len pri bode: Roh');
+    await page.click('#editRouteList > div:nth-child(2) .menubtn >> text=Vopred'); await page.waitForTimeout(200);
+    check('N3: set', (await stored(page)).waypoints[1].sayAt === 30 && (await lastEv(page)) === 'Povie sa aj 30 m pred bodom.', [(await stored(page)).waypoints[1], await lastEv(page)]);
     const row = await page.$eval('#editRouteList > div:nth-child(2) .picker-item', (e) => e.textContent);
-    check('N3: shown in the list', row === 'Roh, povie sa 30 m pred bodom', row);
+    check('N3: shown in the list', row === 'Roh, povie sa aj 30 m pred bodom', row);
     check('N3: the button shows the distance', (await page.textContent('#editRouteList > div:nth-child(2) .menubtn >> nth=-2')) === '30 m');
     check('N3: no page errors', errs.length === 0, errs);
     await ctx.close(); }
