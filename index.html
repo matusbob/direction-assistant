@@ -623,13 +623,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 61</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 62</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 61;
+const APP_VERSION = 62;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -696,7 +696,7 @@ lblShowNavSteps: "During route navigation, list all points of the route on the m
 lblFocusNavStep: "When route navigation starts, move the screen reader to the current point in the route instructions, and keep it on the current point when the next one becomes current",
 planSave: "Save to my routes", planSaved: "Saved to Saved routes as \u201c{name}\u201d. There you can add a note to each point, delete points and navigate it again.",
 planSaveWait: "Adding the street names first, the route will be saved in a moment.", planAlreadySaved: "This route is already in Saved routes.",
-planSameAs: "same route as {v}", planVariantFailed: "couldn't be loaded", editNoteBtn: "Note", notePrompt: "Your note for this point (said when you reach it):", noteWord: "note", navStepsTitle: "Route instructions", rpDist: "{d} from you.", rpNoNote: "No note of yours.", rpGoHere: "Go to this point now (make it the current target)", rpAddNote: "Add my own note (said when I reach this point)", rpEditNote: "Change or remove my note", rpNoteSaved: "Note saved. It will be said at this point, also next time on this route.", rpNoteThisTime: "Note saved for this navigation. To keep it for next time, save the route.", rpNoteRemoved: "Note removed.", rpSaveRoute: "Save this route (with my notes)", rpAround: "Places around this point", placesAroundTitle: "Around {p}", rpSavePlace: "Save this point as my place", rpPlaceName: "Name of the place:", rpMore: "More options for this point (route, follow…)",
+planSameAs: "same route as {v}", planVariantFailed: "couldn't be loaded", editNoteBtn: "Note", notePrompt: "Your note for this point (said when you reach it):", noteWord: "note", navStepsTitle: "Route instructions", rpDist: "{d} from you.", rpWhen: "When to say my note: {w}", whenAt: "right at the point", whenBefore: "{d} before the point", whenBtn: "When", saidWord: "said", sayAtPrompt: "When should it be said? Type how many metres before the point (for example 20), or 0 for right at the point:", sayAtSet: "It will be said {w}.", noteAhead: "In {d}: {note}", rpNoNote: "No note of yours.", rpGoHere: "Go to this point now (make it the current target)", rpAddNote: "Add my own note (said when I reach this point)", rpEditNote: "Change or remove my note", rpNoteSaved: "Note saved. It will be said at this point, also next time on this route.", rpNoteThisTime: "Note saved for this navigation. To keep it for next time, save the route.", rpNoteRemoved: "Note removed.", rpSaveRoute: "Save this route (with my notes)", rpAround: "Places around this point", placesAroundTitle: "Around {p}", rpSavePlace: "Save this point as my place", rpPlaceName: "Name of the place:", rpMore: "More options for this point (route, follow…)",
 placesNearest: "Showing the {n} nearest places.",
 catStreets: "Streets and roads", catIntersections: "Intersections", kindStreet: "Street", approxWord: "position approximate",
 showMore: "Show {n} more", streetsFound: "{n} streets found.", ixsFound: "{n} intersections found.", allFound: "Found: {p} places, {s} streets, {i} intersections.", showingNearest: "Showing the {m} nearest; more with the button at the end of the list.",
@@ -813,7 +813,7 @@ atSavedPoint: "You are at: {p}, {d}.", nearestSaved: "Nearest of your points: {p
 nearestStairs: "Nearest stairs: {p}, {d}, {dir}.", nearestEntrance: "Nearest entrance: {p}, {d}, {dir}.", nearestExit: "Nearest exit: {p}, {d}, {dir}.",
 nearestLift: "Nearest lift: {p}, {d}, {dir}.", nearestPlatform: "Nearest platform: {p}, {d}, {dir}.",
 offRouteAway: "You're moving away from the next point, probably the wrong way. It is {dir}, {d}.",
-crossAppend: "over a pedestrian crossing", crossAppendShort: "over a short crossing ({d})", crossAloneShort: "Go over a short crossing ({d}).", crossAlone: "Cross at the pedestrian crossing.", acrossStreet: "across {s}", thenAlong: "then along {s}",
+crossAppend: "over a pedestrian crossing", crossAppendShort: "over a short crossing ({d})", crossAloneShort: "Go over a short crossing ({d}).", crossAlone: "Cross at the pedestrian crossing.", crossTurnLeft: "Turn left and", crossTurnRight: "Turn right and", acrossStreet: "across {s}", thenAlong: "then along {s}",
 planCrossings: "pedestrian crossings: {n}", destAtEnd: "At the end: {s}",
 locatingStill: "Still waiting for the position. If the phone is asking whether to allow location, allow it.",
 locatingAddress: "Position found. Looking up the address...", locatingAddressStill: "Still looking up the address. The internet connection seems slow.",
@@ -963,7 +963,7 @@ lblShowNavSteps: "Počas navigácie trasy zobraziť na hlavnej obrazovke všetky
 lblFocusNavStep: "Po spustení navigácie trasy presunúť kurzor čítačky na aktuálny bod v pokynoch trasy a držať ho na aktuálnom bode, keď sa aktuálnym stane ďalší",
 planSave: "Uložiť medzi moje trasy", planSaved: "Uložené v Uložených trasách ako \u201e{name}\u201c. Tam môžete ku každému bodu pridať poznámku, body zmazať a trasu znova navigovať.",
 planSaveWait: "Najprv sa doplnia názvy ulíc, trasa sa uloží o chvíľu.", planAlreadySaved: "Táto trasa už je v Uložených trasách.",
-planSameAs: "rovnaká trasa ako {v}", planVariantFailed: "nepodarilo sa načítať", editNoteBtn: "Poznámka", notePrompt: "Vaša poznámka k tomuto bodu (povie sa, keď k nemu prídete):", noteWord: "poznámka", navStepsTitle: "Pokyny trasy", rpDist: "Od vás {d}.", rpNoNote: "Bez vašej poznámky.", rpGoHere: "Ísť teraz k tomuto bodu (nastaviť ho ako aktuálny cieľ)", rpAddNote: "Pridať vlastnú poznámku (povie sa pri tomto bode)", rpEditNote: "Zmeniť alebo zmazať moju poznámku", rpNoteSaved: "Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.", rpNoteThisTime: "Poznámka platí pre túto navigáciu. Aby zostala aj nabudúce, uložte trasu.", rpNoteRemoved: "Poznámka zmazaná.", rpSaveRoute: "Uložiť túto trasu (aj s mojimi poznámkami)", rpAround: "Okolie tohto bodu", placesAroundTitle: "Okolie: {p}", rpSavePlace: "Uložiť tento bod ako moje miesto", rpPlaceName: "Názov miesta:", rpMore: "Ďalšie možnosti bodu (trasa, sledovanie…)",
+planSameAs: "rovnaká trasa ako {v}", planVariantFailed: "nepodarilo sa načítať", editNoteBtn: "Poznámka", notePrompt: "Vaša poznámka k tomuto bodu (povie sa, keď k nemu prídete):", noteWord: "poznámka", navStepsTitle: "Pokyny trasy", rpDist: "Od vás {d}.", rpWhen: "Kedy povedať moju poznámku: {w}", whenAt: "presne pri bode", whenBefore: "{d} pred bodom", whenBtn: "Kedy", saidWord: "povie sa", sayAtPrompt: "Kedy to povedať? Napíšte, koľko metrov pred bodom (napríklad 20), alebo 0, ak presne pri bode:", sayAtSet: "Povie sa {w}.", noteAhead: "Za {d}: {note}", rpNoNote: "Bez vašej poznámky.", rpGoHere: "Ísť teraz k tomuto bodu (nastaviť ho ako aktuálny cieľ)", rpAddNote: "Pridať vlastnú poznámku (povie sa pri tomto bode)", rpEditNote: "Zmeniť alebo zmazať moju poznámku", rpNoteSaved: "Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.", rpNoteThisTime: "Poznámka platí pre túto navigáciu. Aby zostala aj nabudúce, uložte trasu.", rpNoteRemoved: "Poznámka zmazaná.", rpSaveRoute: "Uložiť túto trasu (aj s mojimi poznámkami)", rpAround: "Okolie tohto bodu", placesAroundTitle: "Okolie: {p}", rpSavePlace: "Uložiť tento bod ako moje miesto", rpPlaceName: "Názov miesta:", rpMore: "Ďalšie možnosti bodu (trasa, sledovanie…)",
 placesNearest: "Zobrazujem {n} najbližších miest.",
 catStreets: "Ulice a cesty", catIntersections: "Križovatky", kindStreet: "Ulica", approxWord: "poloha približne",
 showMore: "Zobraziť ďalších {n}", streetsFound: "Nájdených ulíc: {n}.", ixsFound: "Nájdených križovatiek: {n}.", allFound: "Nájdené: miest {p}, ulíc {s}, križovatiek {i}.", showingNearest: "Zobrazujem {m} najbližších, ďalšie tlačidlom na konci zoznamu.",
@@ -1080,7 +1080,7 @@ atSavedPoint: "Ste pri: {p}, {d}.", nearestSaved: "Najbližší váš bod: {p}, 
 nearestStairs: "Najbližšie schody: {p}, {d}, {dir}.", nearestEntrance: "Najbližší vchod: {p}, {d}, {dir}.", nearestExit: "Najbližší východ: {p}, {d}, {dir}.",
 nearestLift: "Najbližší výťah: {p}, {d}, {dir}.", nearestPlatform: "Najbližšie nástupište: {p}, {d}, {dir}.",
 offRouteAway: "Vzďaľujete sa od ďalšieho bodu, pravdepodobne idete nesprávnym smerom. Je {dir}, {d}.",
-crossAppend: "cez priechod pre chodcov", crossAppendShort: "cez krátky priechod ({d})", crossAloneShort: "Prejdite cez krátky priechod ({d}).", crossAlone: "Prejdite cez priechod pre chodcov.", acrossStreet: "cez ulicu {s}", thenAlong: "potom popri ulici {s}",
+crossAppend: "cez priechod pre chodcov", crossAppendShort: "cez krátky priechod ({d})", crossAloneShort: "Prejdite cez krátky priechod ({d}).", crossAlone: "Prejdite cez priechod pre chodcov.", crossTurnLeft: "Odbočte vľavo a", crossTurnRight: "Odbočte vpravo a", acrossStreet: "cez ulicu {s}", thenAlong: "potom popri ulici {s}",
 planCrossings: "priechodov pre chodcov: {n}", destAtEnd: "Na konci: {s}",
 locatingStill: "Stále čakám na polohu. Ak sa telefón pýta, či povoliť polohu, povoľte ju.",
 locatingAddress: "Poloha zistená. Hľadám adresu...", locatingAddressStill: "Stále hľadám adresu. Internet je asi pomalý.",
@@ -2620,6 +2620,7 @@ currentBearing = bearingDegrees(lat, lon, wp.lat, wp.lon);
 // (setting) Near the route's line, the direction is the route's own: a map line often runs along the middle of
 // the street, and heading straight at its point would lead at an angle across the street
 if(alongLegOn.checked && routeIndex > 0){ const lb = alongLegBearing(activeRoute.waypoints[routeIndex - 1], wp, lat, lon); if(lb !== null) currentBearing = lb; }
+sayNotesAhead(lat, lon);
 const talk = voiceMode.value !== 'off';
 const announceInterval = parseInt(distRange.value, 10) || 10;
 // What to count down to: the next point that has something to say (skipping silent way points)
@@ -2765,9 +2766,9 @@ arriveMsg = wp.label + '. ' + (st ? st.replace(/\.$/, '') + (nextDist !== null ?
 }
 // Counting down: what to do comes first ("Now turn left."), then which point it is
 if(approach && nextIndex > 1) arriveMsg = (turnType === 'right' || turnType === 'left' ? msg : t('nowWord') + ' ' + msg.charAt(0).toUpperCase() + msg.slice(1).replace(/([^.])$/, '$1.')) + ' ' + wp.label + (nextDist !== null ? ', ' + t('thenDist').replace('{d}', formatDist(nextDist)) : '') + '.';
-if(!wp.instruction && wp.note) arriveMsg = arriveMsg.replace(/([^.!?])$/, '$1.') + ' ' + wp.note.replace(/([^.!?])$/, '$1.');
+if(!wp.instruction && wp.note && !notesSaidAhead.has(wp)) arriveMsg = arriveMsg.replace(/([^.!?])$/, '$1.') + ' ' + wp.note.replace(/([^.!?])$/, '$1.');
 if(wp.instruction){
-arriveMsg = (nextDist !== null ? wp.instruction.replace(/\.$/, '') + ', ' + formatDist(nextDist) + '.' : wp.instruction) + (wp.note ? ' ' + wp.note.replace(/([^.!?])$/, '$1.') : '');
+arriveMsg = (nextDist !== null ? wp.instruction.replace(/\.$/, '') + ', ' + formatDist(nextDist) + '.' : wp.instruction) + (wp.note && !notesSaidAhead.has(wp) ? ' ' + wp.note.replace(/([^.!?])$/, '$1.') : '');
 // At the very start of a planned route, also say which way that is from where the phone is pointing
 if(nextIndex === 1 && startAlignOn.checked){ const st = startTurnText(); if(st) arriveMsg += ' ' + st; }
 else if(nextIndex === 1 && lastHeading !== null && dirStyle.value !== 'compass') arriveMsg += ' ' + t('thatIs').replace('{dir}', describeDirection(currentBearing, lastHeading));
@@ -2983,6 +2984,7 @@ autoLockPending = true;
 async function startRouteNav(route){
 if(running || recording || !route.waypoints.length) return;
 activeRoute = route;
+notesSaidAhead = new Set();
 navLogStart(route);
 activeRouteTurns = computeWaypointTurns(route.waypoints);
 activeRouteLegDistances = computeLegDistances(route.waypoints);
@@ -4863,7 +4865,22 @@ crossGeom(said, c);
 return;
 }
 emit(shape.slice(from, c.b + 1), said, unnamed);
-said = { lat: q.lat, lon: q.lon, label: '', instruction: crossWords(c, false), base: crossWords(c, false), turn: 'straight', cross: midOf(c), crossing: true, crossShort: crossShortOf(c, false) };
+// A crossing that starts with a turn (you come along the sidewalk and cross to your left) says which way first:
+// "Turn left and cross at the pedestrian crossing ..." (version 62; before, only "Cross at ...", turn straight)
+let cw = crossWords(c, false), cs = crossShortOf(c, false), cturn = 'straight';
+const ce = Math.min(c.e, shape.length - 1);
+let bk = c.b, bd = 0;
+while(bk > 0 && bd < 10){ bd += haversineMeters(shape[bk - 1].lat, shape[bk - 1].lon, shape[bk].lat, shape[bk].lon); bk--; }
+if(bd >= 4 && ce > c.b){
+const cang = angleDiff(bearingDegrees(q.lat, q.lon, shape[ce].lat, shape[ce].lon), bearingDegrees(shape[bk].lat, shape[bk].lon, q.lat, q.lon));
+if(Math.abs(cang) >= 45){
+const lc = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+cturn = cang > 0 ? 'right' : 'left';
+cw = t(cang > 0 ? 'crossTurnRight' : 'crossTurnLeft') + ' ' + lc(cw);
+if(cs) cs = [lc(cs[0]), lc(cs[1])];
+}
+}
+said = { lat: q.lat, lon: q.lon, label: '', instruction: cw, base: cw, turn: cturn, cross: midOf(c), crossing: true, crossShort: cs };
 crossGeom(said, c);
 waypoints.push(said);
 steps++;
@@ -5255,6 +5272,35 @@ base.savedAs = copy.id;
 sayEvent(t('planSaved').replace('{name}', copy.name));
 }
 
+// ---------- Your notes said a chosen distance before their point ("Za 20 m: Odbočte pri bytovke.") ----------
+// wp.sayAt: metres before the point (none or 0: right at the point, as before). Said once, measured along the route;
+// then not repeated at the point. On your own route the point's name (and your note) is what is said early.
+let notesSaidAhead = new Set();
+function earlyText(wp){ return wp.instruction ? (wp.note || '') : (wp.label || '') + (wp.note ? '. ' + wp.note : ''); }
+function sayNotesAhead(lat, lon){
+if(!activeRoute) return;
+const wps = activeRoute.waypoints;
+let along = haversineMeters(lat, lon, wps[routeIndex].lat, wps[routeIndex].lon);
+for(let k = routeIndex; k < wps.length && along <= 220; k++){
+if(k > routeIndex) along += activeRouteLegDistances[k - 1] || 0;
+const wp = wps[k];
+if(!(wp.sayAt > 0) || notesSaidAhead.has(wp) || along > wp.sayAt || along <= 6) continue;
+const txt = earlyText(wp);
+notesSaidAhead.add(wp);
+if(txt) sayEvent(t('noteAhead').replace('{d}', formatDist(Math.max(5, Math.round(along / 5) * 5))).replace('{note}', txt.replace(/([^.!?])$/, '$1.')));
+}
+}
+function sayAtWords(wp){ return wp.sayAt > 0 ? t('whenBefore').replace('{d}', formatDist(wp.sayAt)) : t('whenAt'); }
+// Asks how many metres before the point; returns the new value, or null when cancelled or not a number
+function askSayAt(wp){
+const v = window.prompt(t('sayAtPrompt'), String(wp.sayAt || 0));
+if(v === null) return null;
+const n = parseInt(String(v).replace(/[^0-9]/g, ''), 10);
+if(isNaN(n) || n < 0 || n > 500) return null;
+return n;
+}
+function setSayAt(wp, n){ if(n > 0) wp.sayAt = n; else delete wp.sayAt; }
+
 // ---------- Route points during navigation ----------
 // The number of a point as the list shows it (silent way points don't count)
 function n0(i){ let n = 0; activeRoute.waypoints.forEach((w, k) => { if(k <= i && !w.via) n++; }); return n; }
@@ -5275,19 +5321,30 @@ if(i !== navStepsShown) sheetButton(body, t('rpGoHere'), () => { closeSheet(true
 sheetButton(body, wp.note ? t('rpEditNote') : t('rpAddNote'), () => {
 const v = window.prompt(t('notePrompt'), wp.note || '');
 if(v === null) return;
-const note = v.trim();
+const note = v.trim(), wasNote = !!wp.note;
 if(note) wp.note = note; else delete wp.note;
 // Kept in the saved route too (the point with the same place), so it is said next time as well
 const r = stored();
+const sw = r ? r.waypoints.find((w) => haversineMeters(w.lat, w.lon, wp.lat, wp.lon) < 2) : null;
 let kept = false;
-if(r){
-const sw = r.waypoints.find((w) => haversineMeters(w.lat, w.lon, wp.lat, wp.lon) < 2);
 if(sw){ if(note) sw.note = note; else delete sw.note; updateRouteInStorage(r); kept = true; }
-}
+// A new note: when to say it (right at the point, or so many metres before)
+if(note && !wasNote){ const n = askSayAt(wp); if(n !== null){ setSayAt(wp, n); if(sw) setSayAt(sw, n); if(r && sw) updateRouteInStorage(r); } }
 renderNavSteps(true);
 renderSheet();
-sayEvent(note ? t(kept ? 'rpNoteSaved' : 'rpNoteThisTime') : t('rpNoteRemoved'));
+sayEvent(note ? t(kept ? 'rpNoteSaved' : 'rpNoteThisTime') + ' ' + t('sayAtSet').replace('{w}', sayAtWords(wp)) : t('rpNoteRemoved'));
 }).id = 'rpNoteBtn';
+if(wp.note || !wp.instruction) sheetButton(body, t('rpWhen').replace('{w}', sayAtWords(wp)), () => {
+const n = askSayAt(wp);
+if(n === null) return;
+setSayAt(wp, n);
+const r = stored(), sw = r && r.waypoints.find((w) => haversineMeters(w.lat, w.lon, wp.lat, wp.lon) < 2);
+if(sw){ setSayAt(sw, n); updateRouteInStorage(r); }
+notesSaidAhead.delete(wp);
+renderNavSteps(true);
+renderSheet();
+sayEvent(t('sayAtSet').replace('{w}', sayAtWords(wp)));
+}).id = 'rpWhenBtn';
 if(!stored()) sheetButton(body, t('rpSaveRoute'), () => {
 const copy = JSON.parse(JSON.stringify(activeRoute));
 ['namesPromise', 'streetsDone', 'namesFinished'].forEach((k) => { delete copy[k]; });
@@ -5366,7 +5423,7 @@ wps.forEach((wp, i) => {
 if(wp.via) return;
 n++;
 const dNext = distToNextPoint(wps, i);
-const b = sheetEl('button', 'sheet-btn' + (i === cur ? ' primary' : ''), n + '. ' + (wp.instruction ? wp.instruction.replace(/\.$/, '') : wp.label) + (dNext !== null ? ', ' + formatDist(dNext) : '') + (wp.note ? ', ' + t('noteWord') + ': ' + wp.note : '') + (i === cur ? ', ' + t('pointCurrent') : i < cur ? ', ' + t('pointPassed') : ''));
+const b = sheetEl('button', 'sheet-btn' + (i === cur ? ' primary' : ''), n + '. ' + (wp.instruction ? wp.instruction.replace(/\.$/, '') : wp.label) + (dNext !== null ? ', ' + formatDist(dNext) : '') + (wp.note ? ', ' + t('noteWord') + ': ' + wp.note : '') + (wp.sayAt > 0 ? ', ' + t('saidWord') + ' ' + sayAtWords(wp) : '') + (i === cur ? ', ' + t('pointCurrent') : i < cur ? ', ' + t('pointPassed') : ''));
 b.type = 'button';
 b.dataset.i = i;
 if(i === cur){ b.setAttribute('aria-current', 'step'); b.dataset.base = b.textContent; }
@@ -6789,6 +6846,22 @@ if(voiceMode.value !== 'off') speak(msg);
 row.appendChild(useNoteBtn);
 }
 row.appendChild(renameBtn);
+// When to say it: right at the point, or so many metres before (a planned point's note, your own point's name)
+if(wp.note || !wp.instruction){
+const whenBtn = document.createElement('button');
+whenBtn.type = 'button'; whenBtn.className = 'menubtn';
+whenBtn.textContent = wp.sayAt > 0 ? formatDist(wp.sayAt) : t('whenBtn');
+whenBtn.setAttribute('aria-label', t('rpWhen').replace('{w}', sayAtWords(wp)) + ': ' + (wp.instruction ? wp.note : wp.label));
+whenBtn.addEventListener('click', () => {
+const n = askSayAt(wp);
+if(n === null) return;
+setSayAt(wp, n);
+updateRouteInStorage(route);
+renderEditRouteList(route);
+sayEvent(t('sayAtSet').replace('{w}', sayAtWords(wp)));
+});
+row.appendChild(whenBtn);
+}
 row.appendChild(delBtn);
 editRouteList.appendChild(row);
 });
@@ -6801,8 +6874,9 @@ editRouteList.appendChild(p);
 }
 
 function pointText(wp){
-if(!wp.instruction) return wp.label;
-return wp.instruction.replace(/\.$/, '') + (wp.note ? ', ' + t('noteWord') + ': ' + wp.note : '');
+const when = wp.sayAt > 0 ? ', ' + t('saidWord') + ' ' + sayAtWords(wp) : '';
+if(!wp.instruction) return wp.label + (wp.note ? ', ' + t('noteWord') + ': ' + wp.note : '') + when;
+return wp.instruction.replace(/\.$/, '') + (wp.note ? ', ' + t('noteWord') + ': ' + wp.note : '') + when;
 }
 // The way back along a route. Your own points keep their names; a planned route's instructions only make
 // sense in their direction, so on the way back its turns are worked out again (your notes are kept)

@@ -1,6 +1,7 @@
 // Map services replaced by real answers recorded with tests/record_fixtures.sh:
 // nz = Lesná 6 -> G. Bethlena 30 (Nové Zámky), ba = Nedbalova -> Hodžovo námestie (Bratislava),
-// cer = Čerešňová 11 -> Lesná 6 (Nové Zámky, Slovak only)
+// cer = Čerešňová 11 -> Lesná 6 (Nové Zámky, Slovak only), bet = Lesná 6 -> G. Bethlena 30 as the router describes it
+// in December 2026 (same path as nz, the crossing of S. H. Vajanského an instruction of its own; Slovak only)
 const fs = require('fs');
 const path = require('path');
 const FX = path.join(__dirname, 'fixtures');

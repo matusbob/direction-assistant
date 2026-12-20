@@ -125,7 +125,8 @@ const only = process.argv[2];
     await page.click('#routeList .menubtn >> text=/Upraviť/');
     const rows = await page.$$eval('#editRouteList > div', (els) => els.map((e) => Array.from(e.children).map((c) => c.textContent).join(' | ')));
     check('R3: way points are not listed for editing', rows.length === points.length && !rows.some((x) => /^Priebežný bod/.test(x)), rows);
-    check('R3: instruction points get a Note button, the destination Rename', /\| Poznámka \| ✕$/.test(rows[1]) && /\| Premenovať \| ✕$/.test(rows[rows.length - 1]), [rows[1], rows[rows.length - 1]]);
+    // (version 62: a point that says something also gets When: the destination's name, a note once there is one)
+    check('R3: instruction points get a Note button, the destination Rename', /\| Poznámka \| ✕$/.test(rows[1]) && /\| Premenovať \| Kedy \| ✕$/.test(rows[rows.length - 1]), [rows[1], rows[rows.length - 1]]);
     const noteLabel = await page.$eval('#editRouteList > div:nth-child(2) .menubtn', (e) => e.getAttribute('aria-label'));
     check('R3: the Note button says which instruction it belongs to', /^Poznámka: Odbočte vpravo/.test(noteLabel), noteLabel);
     page.once('dialog', (d) => { check('R3: the note prompt explains itself and starts empty', /Vaša poznámka k tomuto bodu/.test(d.message()) && d.defaultValue() === '', [d.message(), d.defaultValue()]); d.accept('Pozor na obrubník'); });
