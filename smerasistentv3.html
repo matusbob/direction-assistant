@@ -224,6 +224,7 @@ flex:none;
 <button type="button" id="reportMapBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblReportMap">Report to the map</span></button>
 <button type="button" id="stationsBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblStations">Stations and places</span></button>
 <button type="button" id="placesBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblPlaces">Places nearby (map)</span></button>
+<button type="button" id="exploreIxBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblExploreIx">Explore intersections</span></button>
 <button type="button" id="searchBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblSearch">Search for a place</span></button>
 <button type="button" id="trackStopBtn" class="quickbtn wide" hidden></button>
 <button type="button" id="repeatLastBtn" class="quickbtn"><span id="lblRepeatLast">Repeat last announcement</span></button>
@@ -466,6 +467,10 @@ flex:none;
 <input type="checkbox" id="turnConfirmOn" checked>
 <label for="turnConfirmOn" style="margin:0;" id="lblTurnConfirmOn">Confirm when I've turned the right way ("Great, you turned right")</label>
 </div>
+<div class="toggle">
+<input type="checkbox" id="beaconOn">
+<label for="beaconOn" style="margin:0;" id="lblBeaconOn">Sound beacon (best with headphones)</label>
+</div>
 <h3 class="settings-h" id="hOther">Places, screen and other</h3>
 <div class="toggle">
 <input type="checkbox" id="nearbyKinds" checked>
@@ -618,13 +623,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 60</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 61</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 60;
+const APP_VERSION = 61;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -691,7 +696,7 @@ lblShowNavSteps: "During route navigation, list all points of the route on the m
 lblFocusNavStep: "When route navigation starts, move the screen reader to the current point in the route instructions, and keep it on the current point when the next one becomes current",
 planSave: "Save to my routes", planSaved: "Saved to Saved routes as \u201c{name}\u201d. There you can add a note to each point, delete points and navigate it again.",
 planSaveWait: "Adding the street names first, the route will be saved in a moment.", planAlreadySaved: "This route is already in Saved routes.",
-planSameAs: "same route as {v}", planVariantFailed: "couldn't be loaded", editNoteBtn: "Note", notePrompt: "Your note for this point (said when you reach it):", noteWord: "note", navStepsTitle: "Route instructions",
+planSameAs: "same route as {v}", planVariantFailed: "couldn't be loaded", editNoteBtn: "Note", notePrompt: "Your note for this point (said when you reach it):", noteWord: "note", navStepsTitle: "Route instructions", rpDist: "{d} from you.", rpNoNote: "No note of yours.", rpGoHere: "Go to this point now (make it the current target)", rpAddNote: "Add my own note (said when I reach this point)", rpEditNote: "Change or remove my note", rpNoteSaved: "Note saved. It will be said at this point, also next time on this route.", rpNoteThisTime: "Note saved for this navigation. To keep it for next time, save the route.", rpNoteRemoved: "Note removed.", rpSaveRoute: "Save this route (with my notes)", rpAround: "Places around this point", placesAroundTitle: "Around {p}", rpSavePlace: "Save this point as my place", rpPlaceName: "Name of the place:", rpMore: "More options for this point (route, follow…)",
 placesNearest: "Showing the {n} nearest places.",
 catStreets: "Streets and roads", catIntersections: "Intersections", kindStreet: "Street", approxWord: "position approximate",
 showMore: "Show {n} more", streetsFound: "{n} streets found.", ixsFound: "{n} intersections found.", allFound: "Found: {p} places, {s} streets, {i} intersections.", showingNearest: "Showing the {m} nearest; more with the button at the end of the list.",
@@ -794,7 +799,7 @@ crossTurn: "First turn {side} by about {n} degrees, then go.", crossLeftWord: "l
 crossHoldEnd: "You have crossed.", crossFar: "You seem to be {d} from the start of this crossing.", crossStartLabel: "Start of the crossing",
 nearestCrossing: "Nearest crossing: {p}, {d}, {dir}.", crossAtStart: "start", crossAtEnd: "end",
 lblPointDistOn: "At each point of a route, also say how far it is to the next one",
-lblPieceDistOn: "In joined instructions of a planned route (\"... Then turn left ...\"), also say the distance of each short piece (for routes planned after turning it on)", lblTurnConfirmOn: "Confirm when I've turned the right way (\"Great, you turned right\")",
+lblPieceDistOn: "In joined instructions of a planned route (\"... Then turn left ...\"), also say the distance of each short piece (for routes planned after turning it on)", lblTurnConfirmOn: "Confirm when I've turned the right way (\"Great, you turned right\")", lblBeaconOn: "Sound beacon (best with headphones): during route navigation or while following a place, a short tone now and then from the direction to go: bright and high when you head straight at it, deep when it is behind you, faster near the point. Needs the compass.",
 androidBtn: "Android app: simple screen and updates", nativeStartFailed: "The Android app couldn't start the guidance. Open the app's simple screen and press Start there.",
 lblNearbyKinds: "In \"What's nearby?\", say which of my points I'm at and where my nearest stairs, entrance, exit, lift and platform are",
 lblRecalc: "Recalculate the route", recalcWorking: "Recalculating the route from where you are...", recalcDone: "Route recalculated.", recalcFailed: "The route couldn't be recalculated (no internet or the service is busy). Navigation goes on as before.",
@@ -828,7 +833,7 @@ locationReadyShare: "Location found. Press Share my location again to send it.",
 shareTitle: "My location", linkCopied: "Location link copied. Paste it into a message.",
 shareUnavailable: "Sharing isn't available here. The link is shown on screen.",
 pointOf: "Point {i} of {n}", pointPassed: "passed", pointCurrent: "current target", targetChanged: "New target:",
-lblPlaces: "Places nearby (map)", lblSearch: "Search for a place", lblDirStyle: "How to say where a place is",
+lblPlaces: "Places nearby (map)", lblExploreIx: "Explore intersections", ixLoading: "Looking for intersections nearby…", ixFound: "Intersections within 130 m: {n}, nearest first.", ixNone: "No intersection within 130 m.", ixFailed: "The map servers didn't answer. Try again in a moment.", ixPartial: "The map servers are busy: named streets only, without paths and crossings.", ixHeadingNote: "Directions are from the way the phone faces now.", ixCompassNote: "Without the compass, directions are north, south, east and west.", ixHere: "you are at it", ixArmCross: "with a pedestrian crossing", ixArmCrossSig: "with a crossing with traffic lights", ixRefresh: "Say the directions again from the way I face now", ixReload: "Search again from here", ixPlaceActions: "Options of this intersection (route here, follow…)", ixKindFoot: "footpath", ixKindCycle: "cycle path", ixKindSteps: "steps", ixKindPedestrian: "pedestrian zone", ixKindService: "service road", ixKindTrack: "track", ixKindLiving: "living street", ixKindStreet: "unnamed street", lblSearch: "Search for a place", lblDirStyle: "How to say where a place is",
 optDirSides: "Left / right / ahead / behind", optDirClock: "Clock face (at 2 o'clock)", optDirCompass: "Compass directions (north-east)",
 back: "Back", refresh: "Refresh", loading: "Loading...", meters: "m", kilometers: "km",
 myLocationPress: "My location: press to find out.", myLocTitle: "My location", readNearestAddress: "Read the nearest address",
@@ -958,7 +963,7 @@ lblShowNavSteps: "Počas navigácie trasy zobraziť na hlavnej obrazovke všetky
 lblFocusNavStep: "Po spustení navigácie trasy presunúť kurzor čítačky na aktuálny bod v pokynoch trasy a držať ho na aktuálnom bode, keď sa aktuálnym stane ďalší",
 planSave: "Uložiť medzi moje trasy", planSaved: "Uložené v Uložených trasách ako \u201e{name}\u201c. Tam môžete ku každému bodu pridať poznámku, body zmazať a trasu znova navigovať.",
 planSaveWait: "Najprv sa doplnia názvy ulíc, trasa sa uloží o chvíľu.", planAlreadySaved: "Táto trasa už je v Uložených trasách.",
-planSameAs: "rovnaká trasa ako {v}", planVariantFailed: "nepodarilo sa načítať", editNoteBtn: "Poznámka", notePrompt: "Vaša poznámka k tomuto bodu (povie sa, keď k nemu prídete):", noteWord: "poznámka", navStepsTitle: "Pokyny trasy",
+planSameAs: "rovnaká trasa ako {v}", planVariantFailed: "nepodarilo sa načítať", editNoteBtn: "Poznámka", notePrompt: "Vaša poznámka k tomuto bodu (povie sa, keď k nemu prídete):", noteWord: "poznámka", navStepsTitle: "Pokyny trasy", rpDist: "Od vás {d}.", rpNoNote: "Bez vašej poznámky.", rpGoHere: "Ísť teraz k tomuto bodu (nastaviť ho ako aktuálny cieľ)", rpAddNote: "Pridať vlastnú poznámku (povie sa pri tomto bode)", rpEditNote: "Zmeniť alebo zmazať moju poznámku", rpNoteSaved: "Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.", rpNoteThisTime: "Poznámka platí pre túto navigáciu. Aby zostala aj nabudúce, uložte trasu.", rpNoteRemoved: "Poznámka zmazaná.", rpSaveRoute: "Uložiť túto trasu (aj s mojimi poznámkami)", rpAround: "Okolie tohto bodu", placesAroundTitle: "Okolie: {p}", rpSavePlace: "Uložiť tento bod ako moje miesto", rpPlaceName: "Názov miesta:", rpMore: "Ďalšie možnosti bodu (trasa, sledovanie…)",
 placesNearest: "Zobrazujem {n} najbližších miest.",
 catStreets: "Ulice a cesty", catIntersections: "Križovatky", kindStreet: "Ulica", approxWord: "poloha približne",
 showMore: "Zobraziť ďalších {n}", streetsFound: "Nájdených ulíc: {n}.", ixsFound: "Nájdených križovatiek: {n}.", allFound: "Nájdené: miest {p}, ulíc {s}, križovatiek {i}.", showingNearest: "Zobrazujem {m} najbližších, ďalšie tlačidlom na konci zoznamu.",
@@ -1061,7 +1066,7 @@ crossTurn: "Najprv sa otočte {side} asi o {n} stupňov, potom choďte.", crossL
 crossHoldEnd: "Prešli ste priechod.", crossFar: "Zdá sa, že ste {d} od začiatku tohto priechodu.", crossStartLabel: "Začiatok priechodu",
 nearestCrossing: "Najbližší priechod: {p}, {d}, {dir}.", crossAtStart: "začiatok", crossAtEnd: "koniec",
 lblPointDistOn: "Pri každom bode trasy povedať aj, ako ďaleko je ďalší",
-lblPieceDistOn: "Pri spojených pokynoch plánovanej trasy („… Potom odbočte vľavo …“) povedať vzdialenosť aj ku každému krátkemu kúsku (platí pre trasy naplánované po zapnutí)", lblTurnConfirmOn: "Potvrdiť, keď som odbočil správne („Výborne, odbočili ste vpravo“)",
+lblPieceDistOn: "Pri spojených pokynoch plánovanej trasy („… Potom odbočte vľavo …“) povedať vzdialenosť aj ku každému krátkemu kúsku (platí pre trasy naplánované po zapnutí)", lblTurnConfirmOn: "Potvrdiť, keď som odbočil správne („Výborne, odbočili ste vpravo“)", lblBeaconOn: "Zvukový maják (najlepšie so slúchadlami): počas navigácie trasy alebo sledovania miesta každú chvíľu krátky tón zo smeru, kam treba ísť: jasný vysoký, keď idete priamo naň, hlboký, keď je za vami, a častejší blízko bodu. Potrebuje kompas.",
 androidBtn: "Android aplikácia: jednoduchá obrazovka a aktualizácie", nativeStartFailed: "Android aplikácia nevedela spustiť vedenie. Otvorte jednoduchú obrazovku aplikácie a stlačte tam Štart.",
 lblNearbyKinds: "V „Čo je blízko?“ povedať, pri ktorom mojom bode som a kde sú moje najbližšie schody, vchod, východ, výťah a nástupište",
 lblRecalc: "Prepočítať trasu", recalcWorking: "Prepočítavam trasu od miesta, kde ste...", recalcDone: "Trasa prepočítaná.", recalcFailed: "Trasu sa nepodarilo prepočítať (nie je internet alebo je služba vyťažená). Navigácia pokračuje ako doteraz.",
@@ -1095,7 +1100,7 @@ locationReadyShare: "Poloha zistená. Stlačte ešte raz Zdieľať moju polohu a
 shareTitle: "Moja poloha", linkCopied: "Odkaz na polohu je skopírovaný. Vložte ho do správy.",
 shareUnavailable: "Zdieľanie tu nie je dostupné. Odkaz je zobrazený na obrazovke.",
 pointOf: "Bod {i} z {n}", pointPassed: "prejdený", pointCurrent: "aktuálny cieľ", targetChanged: "Nový cieľ:",
-lblPlaces: "Okolie z mapy", lblSearch: "Hľadať miesto", lblDirStyle: "Ako hovoriť, kde sa miesto nachádza",
+lblPlaces: "Okolie z mapy", lblExploreIx: "Preskúmať križovatky", ixLoading: "Hľadám križovatky v okolí…", ixFound: "Križovatky do 130 m: {n}, najbližšia prvá.", ixNone: "Do 130 m sa nenašla žiadna križovatka.", ixFailed: "Mapové servery neodpovedajú. Skúste to o chvíľu znova.", ixPartial: "Mapové servery sú zaneprázdnené: len pomenované ulice, bez chodníkov a priechodov.", ixHeadingNote: "Smery sú podľa toho, kam je telefón otočený teraz.", ixCompassNote: "Bez kompasu sú smery svetové strany.", ixHere: "ste pri nej", ixArmCross: "s priechodom pre chodcov", ixArmCrossSig: "s priechodom so semaforom", ixRefresh: "Povedať smery znova podľa toho, kam sa teraz otočím", ixReload: "Hľadať znova odtiaľto", ixPlaceActions: "Možnosti tejto križovatky (trasa sem, sledovanie…)", ixKindFoot: "chodník", ixKindCycle: "cyklochodník", ixKindSteps: "schody", ixKindPedestrian: "pešia zóna", ixKindService: "účelová cesta", ixKindTrack: "poľná cesta", ixKindLiving: "obytná zóna", ixKindStreet: "ulica bez názvu", lblSearch: "Hľadať miesto", lblDirStyle: "Ako hovoriť, kde sa miesto nachádza",
 optDirSides: "Vľavo / vpravo / vpredu / vzadu", optDirClock: "Hodinový ciferník (na 2 hodinách)", optDirCompass: "Svetové strany (severovýchod)",
 back: "Späť", refresh: "Obnoviť", loading: "Načítavam...", meters: "m", kilometers: "km",
 myLocationPress: "Moja poloha: stlačte pre zistenie.", myLocTitle: "Moja poloha", readNearestAddress: "Prečítať najbližšiu adresu",
@@ -1217,7 +1222,7 @@ document.getElementById('lblRecordVoiceFeedback').textContent = t('lblRecordVoic
 document.getElementById('lblTotalDist').textContent = t('lblTotalDist');
 document.getElementById('lblAutoStart').textContent = t('lblAutoStart');
 document.getElementById('lblPauseOnLeave').textContent = t('lblPauseOnLeave');
-['hStraight','hVoice','hRoute','hCross','hRouteSay','hOther','hNav','lblNavLogOn','lblNavLogBtn','lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
+['hStraight','hVoice','hRoute','hCross','hRouteSay','hOther','hNav','lblNavLogOn','lblNavLogBtn','lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblBeaconOn','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblExploreIx','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
 document.getElementById('appVersion').textContent = t('versionWord') + ' ' + APP_VERSION + (NATIVE_VERSION ? ' · Android ' + NATIVE_VERSION : '');
 document.getElementById('lblRecWhereAmI').textContent = t('lblWhereAmI');
 document.getElementById('lblRecRepeat').textContent = t('lblRepeatLast');
@@ -1376,6 +1381,7 @@ const markCrossingBtn = document.getElementById('markCrossingBtn');
 const approachCues = document.getElementById('approachCues');
 const approachNow = document.getElementById('approachNow');
 const turnConfirmOn = document.getElementById('turnConfirmOn');
+const beaconOn = document.getElementById('beaconOn');
 const nearbyKinds = document.getElementById('nearbyKinds');
 const recWhereAmIBtn = document.getElementById('recWhereAmIBtn');
 const recRepeatBtn = document.getElementById('recRepeatBtn');
@@ -1610,6 +1616,9 @@ if(audioCtx.state === 'suspended') audioCtx.resume();
 }
 function beep(pan, freq, dur, waveType){
 if(!soundOn.checked) return;
+tone(pan, freq, dur, waveType);
+}
+function tone(pan, freq, dur, waveType){
 if(NATIVE_BEEP){ nativeCall('beep', pan, freq, Math.round(dur * 1000), waveType === 'triangle'); return; }
 try{
 ensureAudio();
@@ -1623,6 +1632,37 @@ else{o.connect(g).connect(audioCtx.destination);}
 o.start(); o.stop(audioCtx.currentTime+dur+0.02);
 }catch(e){}
 }
+// ---------- Sound beacon (setting): a short tone now and then from the direction to go ----------
+// Route navigation: towards the current route point (the same direction the voice guides to); following a place:
+// towards that place. Panned left/right by where it is; high and bright straight ahead, deep behind you. Faster near it.
+// Needs the compass (no tone without a fresh heading) and is best with headphones.
+let beaconNext = 0;
+function beaconTarget(){
+if(running && navMode === 'route' && activeRoute && !navPaused && !crossHold && !holdingStraight && currentBearing !== null)
+return { bearing: currentBearing, dist: lastDistToTarget };
+if(trackTarget && lastFix && performance.now() - lastFix.time < 15000)
+return { bearing: bearingDegrees(lastFix.lat, lastFix.lon, trackTarget.lat, trackTarget.lon), dist: haversineMeters(lastFix.lat, lastFix.lon, trackTarget.lat, trackTarget.lon) };
+return null;
+}
+function beaconSound(rel, dist){
+const a = Math.abs(rel), pan = Math.max(-1, Math.min(1, rel / 90));
+if(a <= 15) tone(0, 880, 0.09, 'triangle');
+else if(a <= 100) tone(pan, 620, 0.12, 'sine');
+else tone(rel > 0 ? 1 : -1, 300, 0.18, 'sine');
+return dist !== null && dist !== undefined && dist < 20 ? 600 : 1200;
+}
+function beaconTick(){
+if(!beaconOn.checked) return;
+const now = performance.now();
+if(now < beaconNext) return;
+const tg = beaconTarget();
+if(!tg){ beaconNext = now + 500; return; }
+const h = (running && lastHeading !== null && now - lastOrientTime < 2000) ? lastHeading : currentKnownHeading();
+// Quiet while the app itself is speaking, so the words stay clear
+if(h === null || ('speechSynthesis' in window && window.speechSynthesis.speaking)){ beaconNext = now + 400; return; }
+beaconNext = now + beaconSound(angleDiff(tg.bearing, h), tg.dist);
+}
+setInterval(beaconTick, 150);
 function vibrate(p){ if(!vibrateOn.checked || !running) return; try{navigator.vibrate(p);}catch(e){} }
 function chimeVibrate(p){ if(!vibrateOn.checked || !navigator.vibrate) return; try{navigator.vibrate(p);}catch(e){} }
 // Route navigation: a turn left is one pulse, right two; longer as the turn comes closer
@@ -2725,6 +2765,7 @@ arriveMsg = wp.label + '. ' + (st ? st.replace(/\.$/, '') + (nextDist !== null ?
 }
 // Counting down: what to do comes first ("Now turn left."), then which point it is
 if(approach && nextIndex > 1) arriveMsg = (turnType === 'right' || turnType === 'left' ? msg : t('nowWord') + ' ' + msg.charAt(0).toUpperCase() + msg.slice(1).replace(/([^.])$/, '$1.')) + ' ' + wp.label + (nextDist !== null ? ', ' + t('thenDist').replace('{d}', formatDist(nextDist)) : '') + '.';
+if(!wp.instruction && wp.note) arriveMsg = arriveMsg.replace(/([^.!?])$/, '$1.') + ' ' + wp.note.replace(/([^.!?])$/, '$1.');
 if(wp.instruction){
 arriveMsg = (nextDist !== null ? wp.instruction.replace(/\.$/, '') + ', ' + formatDist(nextDist) + '.' : wp.instruction) + (wp.note ? ' ' + wp.note.replace(/([^.!?])$/, '$1.') : '');
 // At the very start of a planned route, also say which way that is from where the phone is pointing
@@ -4248,10 +4289,14 @@ if(pl.extra) txt += ', ' + pl.extra;
 if(typeof pl.dist === 'number') txt += ', ' + formatDist(pl.dist) + ', ' + describeDirection(bearingDegrees(lat, lon, pl.lat, pl.lon), heading);
 return txt;
 }
-function openPlaces(){
+// Places around you, or (center) around a point of the route you are walking
+let placesAt = null;
+function openPlacesAround(center){ openPlaces(center); }
+function openPlaces(center){
 ensureHeadingSensor();
+placesAt = center && typeof center.lat === 'number' ? center : null;
 openSheet({
-title: () => t('placesTitle'), trigger: placesBtn,
+title: () => placesAt ? t('placesAroundTitle').replace('{p}', placesAt.name) : t('placesTitle'), trigger: placesBtn,
 render(body){
 const lbl = sheetEl('label', 'sheet-h', t('placesRadius'));
 lbl.htmlFor = 'placesRadiusSel';
@@ -4290,11 +4335,13 @@ st.busy = true; st.msg = t('loading'); st.places = []; st.shown = 60;
 if(topSheet() === sheet) renderSheet();
 announceEvent(t('loading'), true);
 let pos = null;
-try{ pos = await getPosition(); }catch(e){}
+const at = placesAt;
+if(at) pos = { coords: { latitude: at.lat, longitude: at.lon, accuracy: 5 } };
+else { try{ pos = await getPosition(); }catch(e){} }
 if(!pos){ st.msg = t('locUnavailable'); }
 else {
-st.lat = pos.coords.latitude; st.lon = pos.coords.longitude; st.heading = currentKnownHeading();
-lastFix = { lat: st.lat, lon: st.lon, acc: pos.coords.accuracy, time: performance.now(), address: null };
+st.lat = pos.coords.latitude; st.lon = pos.coords.longitude; st.heading = at ? null : currentKnownHeading();
+if(!at) lastFix = { lat: st.lat, lon: st.lon, acc: pos.coords.accuracy, time: performance.now(), address: null };
 let all = await fetchPlaces(cat, st.lat, st.lon, placesRadius), wider = placesRadius;
 // Nothing in range: look further out by itself (up to 30 km), so you learn where the nearest one is
 while(all && !all.length && wider < (cat.streets ? STREETS_MAX : cat.own ? OWN_MAX : 30000)){
@@ -4457,6 +4504,144 @@ body.appendChild(a);
 }
 };
 openSheet(sheet);
+}
+
+// ---------- Explore the intersections around you: what leaves each one, which way, and where the crossings are ----------
+const IX_WAY_TYPES = '^(trunk|primary|secondary|tertiary|unclassified|residential|living_street|pedestrian|service|footway|path|cycleway|steps|track|road)(_link)?$';
+// The ways around a position (sidewalks and crossings drawn as their own lines left out: they would make an
+// "intersection" at every kerb), with the pedestrian crossings on them. null when no map source answered.
+async function exploreWays(lat, lon){
+const q = '[out:json][timeout:12];way(around:130,' + lat.toFixed(6) + ',' + lon.toFixed(6) + ')["highway"~"' + IX_WAY_TYPES + '"]->.w;.w out geom;node(w.w)["highway"~"^(crossing|traffic_signals)$"];out;';
+const els = await overpassRetry(q, 12000);
+if(!els){
+// Busy map servers: the routing service knows the named streets (no paths, no crossings)
+const edges = await fetchStreetEdges(lat, lon, 200).catch(() => null);
+if(!edges) return null;
+return { ways: edges.map((e) => ({ name: e.names[0], kind: null, pts: e.pts })), crossings: [], partial: true };
+}
+const ways = [], crossings = [];
+els.forEach((e) => {
+const tg = e.tags || {};
+if(e.type === 'node' && (tg.highway === 'crossing' || tg.crossing)) crossings.push({ lat: e.lat, lon: e.lon, signals: tg.crossing === 'traffic_signals' || tg.crossing_signals === 'yes' || tg['crossing:signals'] === 'yes' || tg.highway === 'traffic_signals' });
+if(e.type !== 'way' || !Array.isArray(e.geometry) || e.geometry.length < 2) return;
+if(tg.footway === 'sidewalk' || tg.footway === 'crossing' || tg.path === 'sidewalk' || tg.cycleway === 'crossing' || tg.area === 'yes' || /^(driveway|parking_aisle|drive-through)$/.test(tg.service || '') || /^(private|no)$/.test(tg.access || '')) return;
+ways.push({ name: tg.name || tg.ref || '', kind: tg.highway.replace(/_link$/, ''), pts: e.geometry.map((g) => ({ lat: g.lat, lon: g.lon })) });
+});
+return { ways: ways, crossings: crossings, partial: false };
+}
+function ixArmLabel(arm){
+if(arm.name) return arm.name;
+return t({ footway: 'ixKindFoot', path: 'ixKindFoot', cycleway: 'ixKindCycle', steps: 'ixKindSteps', pedestrian: 'ixKindPedestrian', service: 'ixKindService', track: 'ixKindTrack', living_street: 'ixKindLiving' }[arm.kind] || 'ixKindStreet');
+}
+// Points where three or more ways (or ends of ways) meet, nearest first, each with its arms: the bearing of
+// each way 20 m out from the point, its name or kind, and a pedestrian crossing on it within 35 m.
+function exploreJunctions(data, lat, lon, maxN){
+const key = (p) => p.lat.toFixed(6) + ',' + p.lon.toFixed(6);
+const at = {};
+data.ways.forEach((w, wi) => {
+w.pts.forEach((p, i) => {
+const k = key(p);
+const e = at[k] || (at[k] = { lat: p.lat, lon: p.lon, arms: [] });
+if(i > 0) e.arms.push({ w: wi, i: i, step: -1 });
+if(i < w.pts.length - 1) e.arms.push({ w: wi, i: i, step: 1 });
+});
+});
+const crossKeys = {};
+data.crossings.forEach((c) => { crossKeys[key(c)] = c; });
+const found = [];
+Object.keys(at).forEach((k) => {
+const j = at[k];
+if(j.arms.length < 3) return;
+const dist = haversineMeters(lat, lon, j.lat, j.lon);
+if(dist > 130) return;
+const arms = [];
+j.arms.forEach((a) => {
+const w = data.ways[a.w];
+let i = a.i, walked = 0, far = null, cross = null;
+while(i + a.step >= 0 && i + a.step < w.pts.length){
+const d = haversineMeters(w.pts[i].lat, w.pts[i].lon, w.pts[i + a.step].lat, w.pts[i + a.step].lon);
+i += a.step; walked += d;
+if(!cross && walked <= 35 && crossKeys[key(w.pts[i])]) cross = crossKeys[key(w.pts[i])];
+if(!far && walked >= 20) far = w.pts[i];
+if(far && walked > 35) break;
+}
+far = far || w.pts[i];
+const arm = { name: w.name, kind: w.kind, bearing: bearingDegrees(j.lat, j.lon, far.lat, far.lon), cross: cross };
+// The same way drawn twice (or two pieces of it) leaving the same way: once
+const twin = arms.find((x) => ixArmLabel(x) === ixArmLabel(arm) && Math.abs(angleDiff(x.bearing, arm.bearing)) < 25);
+if(twin){ if(!twin.cross) twin.cross = arm.cross; return; }
+arms.push(arm);
+});
+if(arms.length < 3) return;
+found.push({ lat: j.lat, lon: j.lon, dist: dist, arms: arms });
+});
+found.sort((a, b) => a.dist - b.dist);
+// Two points a few metres apart (a street drawn as two lines) are one intersection: the nearer one
+const out = [];
+found.forEach((j) => { if(out.length < (maxN || 4) && !out.some((o) => haversineMeters(o.lat, o.lon, j.lat, j.lon) < 12)) out.push(j); });
+return out;
+}
+function junctionName(j){
+const named = [], kinds = [];
+j.arms.forEach((a) => { const l = ixArmLabel(a); if(a.name){ if(named.indexOf(l) === -1) named.push(l); } else if(kinds.indexOf(l) === -1) kinds.push(l); });
+const all = named.concat(kinds);
+return t('intersectionOf').replace('{streets}', all.length > 1 ? all.slice(0, -1).join(', ') + ' ' + t('andWord') + ' ' + all[all.length - 1] : all[0]);
+}
+function junctionWhere(j, lat, lon, heading){
+return j.dist < 8 ? t('ixHere') : formatDist(j.dist) + ', ' + describeDirection(bearingDegrees(lat, lon, j.lat, j.lon), heading);
+}
+// Arms in clockwise order from straight ahead (or from north without the compass); slightly left of ahead counts as ahead
+function junctionArms(j, heading){
+const from = heading === null || heading === undefined ? 0 : heading;
+const rel = (a) => (a.bearing - from + 375) % 360;
+return j.arms.slice().sort((a, b) => rel(a) - rel(b)).map((a) =>
+ixArmLabel(a) + ', ' + describeDirection(a.bearing, heading) + (a.cross ? ', ' + t(a.cross.signals ? 'ixArmCrossSig' : 'ixArmCross') : ''));
+}
+function junctionText(j, lat, lon, heading){
+return junctionName(j) + ', ' + junctionWhere(j, lat, lon, heading) + ': ' + junctionArms(j, heading).join('; ') + '.';
+}
+function openExploreIx(){
+ensureHeadingSensor(true);
+const st = { text: t('ixLoading'), res: null, busy: false };
+const sheet = {
+title: () => t('lblExploreIx'), trigger: exploreIxBtn,
+render(body){
+body.appendChild(sheetEl('p', 'sheet-text', st.text)).id = 'ixInfo';
+if(st.res){
+const heading = currentKnownHeading();
+st.res.list.forEach((j, n) => {
+body.appendChild(sheetEl('h3', 'sheet-h', junctionName(j) + ', ' + junctionWhere(j, st.res.lat, st.res.lon, heading))).dataset.ix = n;
+const ul = body.appendChild(sheetEl('ul', 'sheet-list', ''));
+junctionArms(j, heading).forEach((line) => { ul.appendChild(sheetEl('li', 'sheet-text', line)); });
+sheetButton(body, t('ixPlaceActions') + ': ' + junctionName(j), () => openPlaceActions({ name: junctionName(j), kind: '', lat: j.lat, lon: j.lon, tags: {} }));
+});
+sheetButton(body, t('ixRefresh'), () => { renderSheet(); const h = currentKnownHeading(); if(st.res.list[0]) sayEvent(junctionText(st.res.list[0], st.res.lat, st.res.lon, h)); }).id = 'ixRefreshBtn';
+}
+sheetButton(body, t('ixReload'), load).id = 'ixReloadBtn';
+}
+};
+async function load(){
+if(st.busy) return;
+st.busy = true; st.res = null; st.text = t('ixLoading');
+renderSheet();
+announceEvent(t('ixLoading'), true);
+let pos;
+try{ pos = await freshFix(); }catch(e){ st.busy = false; st.text = t('errNoGPS'); if(topSheet() === sheet) renderSheet(); sayEvent(st.text); return; }
+const lat = pos.coords.latitude, lon = pos.coords.longitude;
+const data = await exploreWays(lat, lon).catch(() => null);
+st.busy = false;
+if(!data){ st.text = t('ixFailed'); if(topSheet() === sheet) renderSheet(); sayEvent(st.text); return; }
+const list = exploreJunctions(data, lat, lon, 4);
+// The compass was only just turned on (by this tap): a moment for its first reading
+let heading = currentKnownHeading();
+for(let k = 0; heading === null && k < 8; k++){ await sleep(100); heading = currentKnownHeading(); }
+st.res = { lat: lat, lon: lon, list: list };
+st.text = (list.length ? t('ixFound').replace('{n}', list.length) : t('ixNone')) + ' ' + t(heading === null ? 'ixCompassNote' : 'ixHeadingNote') + (data.partial ? ' ' + t('ixPartial') : '');
+if(topSheet() === sheet) renderSheet();
+sayEvent(list.length ? junctionText(list[0], lat, lon, heading) : st.text);
+}
+openSheet(sheet);
+load();
 }
 
 // ---------- Tracking a place: say how far and which way it is as you move ----------
@@ -5071,6 +5256,63 @@ sayEvent(t('planSaved').replace('{name}', copy.name));
 }
 
 // ---------- Route points during navigation ----------
+// The number of a point as the list shows it (silent way points don't count)
+function n0(i){ let n = 0; activeRoute.waypoints.forEach((w, k) => { if(k <= i && !w.via) n++; }); return n; }
+// What you can do with one point of the route you are walking: go to it, give it your own note (said when you
+// reach it, kept in the saved route), look around it, follow it, save it as your place.
+function openRoutePointActions(i, num, trigger){
+if(navMode !== 'route' || !activeRoute || !activeRoute.waypoints[i]) return;
+const wp = activeRoute.waypoints[i];
+const lbl = () => (wp.instruction ? wp.instruction.replace(/\.$/, '') : wp.label);
+const place = () => ({ name: wp.label && !wp.instruction ? wp.label : t('pointOf').replace('{i}', num).replace('{n}', activeRoute.waypoints.filter((w) => !w.via).length), kind: '', lat: wp.lat, lon: wp.lon, tags: {} });
+const stored = () => loadRoutes().find((r) => r.id === activeRoute.id);
+openSheet({
+title: () => num + '. ' + lbl(), trigger: trigger,
+render(body){
+const d = lastLat !== null ? formatDist(haversineMeters(lastLat, lastLon, wp.lat, wp.lon)) : null;
+body.appendChild(sheetEl('p', 'sheet-text', (d ? t('rpDist').replace('{d}', d) + ' ' : '') + (wp.note ? t('noteWord').replace(/^\S/, (c) => c.toUpperCase()) + ': ' + wp.note + '.' : t('rpNoNote')))).id = 'rpInfo';
+if(i !== navStepsShown) sheetButton(body, t('rpGoHere'), () => { closeSheet(true); jumpToWaypoint(i); }).id = 'rpGoBtn';
+sheetButton(body, wp.note ? t('rpEditNote') : t('rpAddNote'), () => {
+const v = window.prompt(t('notePrompt'), wp.note || '');
+if(v === null) return;
+const note = v.trim();
+if(note) wp.note = note; else delete wp.note;
+// Kept in the saved route too (the point with the same place), so it is said next time as well
+const r = stored();
+let kept = false;
+if(r){
+const sw = r.waypoints.find((w) => haversineMeters(w.lat, w.lon, wp.lat, wp.lon) < 2);
+if(sw){ if(note) sw.note = note; else delete sw.note; updateRouteInStorage(r); kept = true; }
+}
+renderNavSteps(true);
+renderSheet();
+sayEvent(note ? t(kept ? 'rpNoteSaved' : 'rpNoteThisTime') : t('rpNoteRemoved'));
+}).id = 'rpNoteBtn';
+if(!stored()) sheetButton(body, t('rpSaveRoute'), () => {
+const copy = JSON.parse(JSON.stringify(activeRoute));
+['namesPromise', 'streetsDone', 'namesFinished'].forEach((k) => { delete copy[k]; });
+copy.id = Date.now().toString(36);
+copy.name = (activeRoute.name || t('destinationPoint')) + ' - ' + new Date().toLocaleDateString();
+copy.createdAt = Date.now();
+saveRoute(copy);
+// From now on this navigation is the saved route: later notes go into it as well
+activeRoute.id = copy.id;
+renderSheet();
+sayEvent(t('planSaved').replace('{name}', copy.name));
+}).id = 'rpSaveRouteBtn';
+sheetButton(body, t('rpAround'), () => openPlacesAround(place())).id = 'rpAroundBtn';
+sheetButton(body, t('rpSavePlace'), () => {
+const name = (window.prompt(t('rpPlaceName'), wp.label && !wp.instruction ? wp.label : (wp.note || '')) || '').trim();
+if(!name) return;
+const id = Date.now().toString(36);
+saveRoute({ id: id, name: name, createdAt: Date.now(), waypoints: [{ lat: wp.lat, lon: wp.lon, label: name }] });
+attachAddress(id, wp.lat, wp.lon);
+sayEvent(t('pointSaved') + ': ' + name);
+}).id = 'rpSavePlaceBtn';
+sheetButton(body, t('rpMore'), () => openPlaceActions(place())).id = 'rpMoreBtn';
+}
+});
+}
 function openRoutePoints(){
 if(navMode !== 'route' || !activeRoute) return;
 routePointsList.innerHTML = '';
@@ -5128,14 +5370,7 @@ const b = sheetEl('button', 'sheet-btn' + (i === cur ? ' primary' : ''), n + '. 
 b.type = 'button';
 b.dataset.i = i;
 if(i === cur){ b.setAttribute('aria-current', 'step'); b.dataset.base = b.textContent; }
-b.addEventListener('click', () => {
-if(i === navStepsShown) return;
-// A tap (with VoiceOver: a double tap) could change the target by mistake; ask first
-const d = lastLat !== null ? formatDist(haversineMeters(lastLat, lastLon, wp.lat, wp.lon)) : '?';
-const lbl = wp.instruction ? wp.instruction.replace(/\.$/, '') : wp.label;
-if(!window.confirm(t('confirmTarget').replace('{p}', lbl).replace('{d}', d))) return;
-jumpToWaypoint(i);
-});
+b.addEventListener('click', () => openRoutePointActions(i, n0(i), b));
 navStepsList.appendChild(b);
 });
 if(focused !== null){ const again = navStepsList.querySelector('[data-i="' + focused + '"]'); if(again) again.focus(); }
@@ -5462,6 +5697,7 @@ startAlignOn: startAlignOn.checked,
 approachCues: approachCues.value,
 approachNow: approachNow.value,
 turnConfirmOn: turnConfirmOn.checked,
+beaconOn: beaconOn.checked,
 nearbyKinds: nearbyKinds.checked,
 distRange: distRange.value,
 stepLength: stepLength.value,
@@ -5532,6 +5768,7 @@ if(typeof s.startAlignOn === 'boolean') startAlignOn.checked = s.startAlignOn;
 if(s.approachCues && Array.from(approachCues.options).some((o) => o.value === s.approachCues)) approachCues.value = s.approachCues;
 if(s.approachNow && Array.from(approachNow.options).some((o) => o.value === s.approachNow)) approachNow.value = s.approachNow;
 if(typeof s.turnConfirmOn === 'boolean') turnConfirmOn.checked = s.turnConfirmOn;
+if(typeof s.beaconOn === 'boolean') beaconOn.checked = s.beaconOn;
 if(typeof s.nearbyKinds === 'boolean') nearbyKinds.checked = s.nearbyKinds;
 if(s.offRouteDist && Array.from(offRouteDist.options).some((o) => o.value === s.offRouteDist)) offRouteDist.value = s.offRouteDist;
 if(s.distRange) distRange.value = s.distRange;
@@ -5877,8 +6114,16 @@ const inHall = (pl.buildings || []).some((b) => insidePolygon(here, b.pts));
 if(inHall) parts.push(t('stInHall'));
 // On a platform (its outline from the map): which one
 const onPf = (pl.platforms || []).find((x) => x.pts.length > 3 && x.pts[0][0] === x.pts[x.pts.length - 1][0] && x.pts[0][1] === x.pts[x.pts.length - 1][1] && insidePolygon(here, x.pts));
-// A platform the map has no number for: your own platform point on it (or right by it) names it
-const ownPf = onPf && !onPf.ref ? pl.points.find((pt) => !pt.fromMap && pt.kind === 'platform' && (insidePolygon(pt, onPf.pts) || nearestOutline(pt, [onPf]).d <= 6)) : null;
+// A platform the map has no number for: your own platform point on it names it. Saved a few metres off it (the GPS
+// is rarely better than 10 m on a platform) still counts, as long as this is the platform nearest to it; a point you
+// gave another kind ("Iné") counts when its name says platform ("3. nástupište", "Perón 3").
+const isOwnPf = (pt) => !pt.fromMap && (pt.kind === 'platform' || /nástupi|perón|peron|platform/i.test(pt.label || ''));
+const pfShapes = (pl.platforms || []).filter((x) => x.pts.length > 3);
+const ownPf = onPf && !onPf.ref ? (pl.points.filter(isOwnPf).map((pt) => {
+if(insidePolygon(pt, onPf.pts)) return { pt, d: 0 };
+const n = nearestOutline(pt, pfShapes);
+return { pt, d: n && n.shape === onPf ? n.d : Infinity };
+}).filter((x) => x.d <= 15).sort((a, b) => a.d - b.d || haversineMeters(here.lat, here.lon, a.pt.lat, a.pt.lon) - haversineMeters(here.lat, here.lon, b.pt.lat, b.pt.lon))[0] || {}).pt || null : null;
 if(onPf) parts.push(onPf.ref ? t('stOnPlatformN').replace('{r}', onPf.ref) : ownPf ? t('stOnPlatformOwn').replace('{p}', ownPf.label + (ownPf.note ? ' (' + ownPf.note + ')' : '')) : t('stOnPlatform'));
 // Right after where you are: the point you're at (within 15 m): your own point before the map's, unless it was said as the platform's name
 const atPt = pts.filter((x) => x.d <= 15 && !(ownPf && x.pt === ownPf)).sort((a, b) => (a.pt.fromMap ? 1 : 0) - (b.pt.fromMap ? 1 : 0) || a.d - b.d)[0];
@@ -5924,7 +6169,7 @@ const A = toXY(here, a), B = toXY(here, b);
 const dx = B.x - A.x, dy = B.y - A.y, L2 = dx * dx + dy * dy || 1;
 const u = Math.max(0, Math.min(1, (-A.x * dx - A.y * dy) / L2));
 const x = A.x + u * dx, y = A.y + u * dy, d = Math.hypot(x, y);
-if(!best || d < best.d) best = { d: d, lat: here.lat + y / 111320, lon: here.lon + x / (111320 * Math.cos(here.lat * Math.PI / 180)) };
+if(!best || d < best.d) best = { d: d, lat: here.lat + y / 111320, lon: here.lon + x / (111320 * Math.cos(here.lat * Math.PI / 180)), shape: sh };
 }
 });
 return best;
@@ -6232,7 +6477,15 @@ if(!ok) sayEvent(t('shGetFail'));
 document.getElementById('sharedRoutesBtn').addEventListener('click', () => { closeRoutesOverlay(); openShared(routesBtn); });
 
 
-[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, navLogOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
+[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, navLogOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, beaconOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
+// Turning the beacon on is a tap: the moment the phone lets a web page start its sound (and ask for the compass)
+beaconOn.addEventListener('change', () => {
+if(!beaconOn.checked) return;
+try{ if(soundsInSilent.checked && navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+if(!NATIVE_BEEP) ensureAudio();
+ensureHeadingSensor(true);
+tone(0, 880, 0.09, 'triangle');
+});
 recalcBtn.addEventListener('click', recalcRoute);
 distRange.addEventListener('change', saveSettings);
 stepLength.addEventListener('change', saveSettings);
@@ -7101,7 +7354,9 @@ nearbyBtn.addEventListener('click', findNearbyPoints);
 document.getElementById('navLogBtn').addEventListener('click', sendNavLog);
 document.getElementById('settingsToggle').addEventListener('click', () => { showSettings(document.getElementById('settingsBody').hidden); saveSettings(); });
 myLocationBtn.addEventListener('click', openMyLocation);
-placesBtn.addEventListener('click', openPlaces);
+placesBtn.addEventListener('click', () => openPlaces());
+const exploreIxBtn = document.getElementById('exploreIxBtn');
+exploreIxBtn.addEventListener('click', openExploreIx);
 searchBtn.addEventListener('click', openSearch);
 trackStopBtn.addEventListener('click', () => stopTracking(true));
 sheetCloseBtn.addEventListener('click', () => closeSheet(false));

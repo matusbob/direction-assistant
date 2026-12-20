@@ -89,13 +89,9 @@ const recorded = { id: 'rec1', name: 'Domov - obchod', createdAt: 1, waypoints: 
       await ctx.close();
     }
     const [o, n] = res;
-    // Intended changes against the published version (version 60): a sharp bend said as a turn round the corner;
-    // near the destination "Blížite sa k cieľu" once (left out here)
-    const merge = (x) => x.replace(/Zabočte doprava za roh \(bez prechodu\)/g, 'Trasa zatáča doprava').replace(/Zabočte doľava za roh \(bez prechodu\)/g, 'Trasa zatáča doľava')
-      .replace(/Turn right round the corner \(no crossing\)/g, 'The route bends right').replace(/Turn left round the corner \(no crossing\)/g, 'The route bends left')
-      .replace(/zabočte doprava za roh \(bez prechodu\)/g, 'trasa zatáča doprava').replace(/zabočte doľava za roh \(bez prechodu\)/g, 'trasa zatáča doľava')
-      // (and the end of the path says how far the address point is: "Cieľ je vľavo, asi 20 m od chodníka.")
-      .replace(/Cieľ je (vľavo|vpravo|vpredu), asi \d+ m od chodníka\./g, 'Váš cieľ je $1.').replace(/The destination is (on the left|on the right|ahead), about \d+ m from the path\./g, 'Your destination is $1.');
+    // Intended changes against the published version (version 60): none in what is said (the version 61 beacon is
+    // off by default, Explore intersections and a route point's options are only on request)
+    const merge = (x) => x;
     // ...and on a planned route the distance is measured from the nearest way point ahead (1-2 m less here), so a
     // silent way point counts as passed a little earlier: the countdown numbers and when the total is said differ
     // (the total to the destination is said every 30 seconds, by the clock: when exactly depends on how busy the
