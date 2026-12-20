@@ -77,6 +77,8 @@ async function install(page, mode = {}) {
   // mode.station: a made-up station (tracks, platforms, stairs, a lift) for "Stations and places"; otherwise unreachable
   for (const h of ['https://overpass-api.de/**', 'https://overpass.private.coffee/**', 'https://maps.mail.ru/**', 'https://overpass.kumi.systems/**']) await page.route(h, (r) => {
     const q = decodeURIComponent(r.request().url());
+    // Explore intersections (version 61): the ways and crossings around you (mode.ixWays); otherwise unreachable
+    if (q.includes('node(w.w)')) { log.ix = (log.ix || 0) + 1; return mode.ixWays ? json(r, JSON.stringify(mode.ixWays)) : r.abort(); }
     if (mode.station && q.includes('railway:track_ref')) { log.station = (log.station || 0) + 1; return json(r, JSON.stringify(mode.station)); }
     // Railway stations of the map: near you (mode.stationsNear) or by name (mode.stationsByName)
     if (q.includes('"railway"~"^(station|halt)$"')) { log.stationSearch = (log.stationSearch || 0) + 1; const list = q.includes('area["ISO3166-1"') ? mode.stationsByName : mode.stationsNear; return list ? json(r, JSON.stringify({ elements: list })) : r.abort(); }

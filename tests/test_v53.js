@@ -126,19 +126,19 @@ const at = (p, north, east) => ({ lat: p.lat + north * M_LAT, lon: p.lon + east 
     check('Q4: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
-  // ===== Q5: tapping a point of the list asks before it becomes the target
-  if (run('Q5')) { const opts = { routes: [recorded], settings: { autoRecalc: false }, dialogs: [false, true] };
+  // ===== Q5: tapping a point of the list doesn't change the target by itself (version 61: it opens the point's
+  // options; "Ísť teraz k tomuto bodu" makes it the target)
+  if (run('Q5')) { const opts = { routes: [recorded], settings: { autoRecalc: false } };
     const { ctx, page, errs } = await open({}, opts);
     await startRecorded(page);
     await walk(page, ctx, [S[0]]);
     const before = await page.$eval('#navStepsList [aria-current="step"]', (e) => e.textContent);
-    let asked = null; page.once('dialog', (d) => { asked = d.message(); });
     await page.click('#navStepsList .sheet-btn >> nth=3'); await page.waitForTimeout(300);
-    check('Q5: it asks', /^Navigovať odteraz k bodu „Cieľ“ \(\d+ m odtiaľto\)\? Zrušiť: navigácia pokračuje ako doteraz\.$/.test(asked || ''), asked);
-    check('Q5: cancelled: the target stays', (await page.$eval('#navStepsList [aria-current="step"]', (e) => e.textContent)) === before, before);
-    await page.click('#navStepsList .sheet-btn >> nth=3'); await page.waitForTimeout(300);
+    check('Q5: the point\'s options open', /^4\. Cieľ$/.test(await page.textContent('#sheetTitle')) && await page.isVisible('#rpGoBtn'), await page.textContent('#sheetTitle'));
+    check('Q5: the target stays', (await page.$eval('#navStepsList [aria-current="step"]', (e) => e.textContent)) === before, before);
+    await page.click('#rpGoBtn'); await page.waitForTimeout(300);
     const cur = await page.$eval('#navStepsList [aria-current="step"]', (e) => e.textContent);
-    check('Q5: confirmed: Cieľ is the target', /^4\. Cieľ/.test(cur) && (await events(page)).includes('Nový cieľ: Cieľ.'), cur);
+    check('Q5: "go to this point": Cieľ is the target', /^4\. Cieľ/.test(cur) && (await events(page)).includes('Nový cieľ: Cieľ.'), cur);
     check('Q5: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
