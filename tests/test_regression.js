@@ -89,14 +89,17 @@ const recorded = { id: 'rec1', name: 'Domov - obchod', createdAt: 1, waypoints: 
       await ctx.close();
     }
     const [o, n] = res;
-    // Intended changes against the published version (version 62): none in what is said by default (a note is said
-    // at its point as before; early only when set)
-    const merge = (x) => x;
+    // Intended changes against the published version (version 63): after the last turn "Potom už stále rovno až do
+    // cieľa, 120 m." (setting, on); the first metres of a route say every 5 m whether you get closer (left out below);
+    // the plan list has one item per path and says the turns (its spoken summary is checked in test_plan_routes)
+    const merge = (x) => x.replace(/ Potom už stále rovno až do cieľa, \d+ m\./g, '').replace(/ Celá trasa je stále rovno, \d+ m\./g, '')
+      .replace(/ Then straight on all the way to the destination, \d+ m\./g, '').replace(/ The whole route is straight on, \d+ m\./g, '');
     // ...and on a planned route the distance is measured from the nearest way point ahead (1-2 m less here), so a
     // silent way point counts as passed a little earlier: the countdown numbers and when the total is said differ
     // (the total to the destination is said every 30 seconds, by the clock: when exactly depends on how busy the
     // test machine is, so it is left out of the comparison everywhere)
-    const noTotal = (list) => list.filter((x) => !/^(Celkovo do cieľa|Total to destination): \d+m\.$/.test(x) && !/^(Blížite sa k cieľu|Approaching the destination): /.test(x));
+    const noTotal = (list) => list.filter((x) => !/^(Celkovo do cieľa|Total to destination): \d+m\.$/.test(x) && !/^(Blížite sa k cieľu|Approaching the destination): /.test(x)
+      && !/^(Dobrý smer, |Pozor, vzďaľujete sa\. |Nepribližujete sa\. |Right way, |Careful, you are moving away\. |You are not getting closer\. )/.test(x) && !/pokynov: \d|\d+ instructions/.test(x));
     const planNums = (list) => name !== 'planned' ? noTotal(list) : noTotal(list).map((x) => x.replace(/^\d+m, /, 'Nm, '));
     const known = (list) => planNums(list.map(merge));
     o.events = planNums(o.events); o.speaks = planNums(o.speaks);

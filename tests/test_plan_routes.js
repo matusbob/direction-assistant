@@ -59,21 +59,24 @@ const only = process.argv[2];
     await openPlan(page);
     const v = await page.$$eval('#sheetBody [data-variant]', (els) => els.map((e) => e.dataset.variant + ' | ' + e.tagName + ' | ' + e.textContent));
     check('R1: four kinds asked for, the map default with alternatives', JSON.stringify(log.route) === JSON.stringify(['named', 'default+alt', 'shortest', 'nosteps']), log.route);
-    // (the shortest comes first: Po chodníkoch, 425 m; then the usual order)
-    check('R1: all six are listed, the shortest first, then in order', v.length === 6 && /^planRecommended \| BUTTON \| Po chodníkoch \(podľa mapy\): \d/.test(v[0]) && /^planNamed \| BUTTON \| Po pomenovaných uliciach: /.test(v[1]) && /^planShortest \| BUTTON \| Najkratšia trasa: /.test(v[2]) && /^planNoSteps \| BUTTON \| Bez schodov: rovnaká trasa ako Po chodníkoch/.test(v[3]) && /^planFewestSignals \| BUTTON \| Najmenej semaforov: rovnaká trasa ako Po chodníkoch \(podľa mapy\), 425 m.*, bez semaforov$/.test(v[4]) && /^planFewestTurns \| BUTTON \| Najmenej odbočiek: rovnaká trasa ako Po chodníkoch/.test(v[5]), v);
-    check('R1: the shortest says it is the same as the footpath route', /Najkratšia trasa: rovnaká trasa ako Po chodníkoch \(podľa mapy\), /.test(v[2]), v[2]);
+    // (version 64: the same path found as several kinds is one item; the shortest first; the cursor on it)
+    check('R1: two items: the footpath route (also the shortest, without steps, fewest lights and turns) first, then named streets',
+      v.length === 2 && /^planRecommended \| BUTTON \| Po chodníkoch \(podľa mapy\), najkratšia trasa, bez schodov, najmenej semaforov, najmenej odbočiek: 425 m, .*bez semaforov/.test(v[0]) && /^planNamed \| BUTTON \| Po pomenovaných uliciach: /.test(v[1]), v);
+    check('R1: the item knows all its kinds', (await page.getAttribute('#sheetBody [data-variant="planRecommended"]', 'data-variants')) === 'planRecommended planShortest planNoSteps planFewestSignals planFewestTurns');
+    check('R1: the cursor is on the shortest', await page.evaluate(() => document.activeElement && document.activeElement.dataset.variant === 'planRecommended'));
     const msg = await page.textContent('#planMsg');
-    check('R1: the spoken summary names all six', /Po chodníkoch .*Po pomenovaných uliciach: .*Najkratšia trasa: rovnaká trasa ako Po chodníkoch.*Bez schodov: .*Najmenej semaforov: .*Najmenej odbočiek: /.test(msg), msg);
+    check('R1: the spoken summary: the two items', /^Po chodníkoch \(podľa mapy\), najkratšia trasa, bez schodov, najmenej semaforov, najmenej odbočiek: 425 m.*\. Po pomenovaných uliciach: .*\.$/.test(msg), msg);
     check('R1: the router is asked about each different path once (2 kinds + 2 alternatives)', log.trace === 4, log.trace);
-    await page.click('#sheetBody [data-variant="planShortest"]');
-    check('R1: the same route opens with its own name', (await page.textContent('#sheetTitle')) === 'Najkratšia trasa' && await page.isVisible('#planStartBtn') && await page.isVisible('#planSaveBtn'));
+    await page.click('#sheetBody [data-variants~="planShortest"]');
+    check('R1: the item opens as its first kind', (await page.textContent('#sheetTitle')) === 'Po chodníkoch (podľa mapy)' && await page.isVisible('#planStartBtn') && await page.isVisible('#planSaveBtn'), await page.textContent('#sheetTitle'));
     check('R1: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 
   if (run('R1b')) { const { ctx, page, errs } = await open({ routeFail: ['shortest'] });
     await openPlan(page);
     const v = await page.$$eval('#sheetBody [data-variant]', (els) => els.map((e) => e.tagName + ' | ' + e.textContent));
-    check('R1b: a kind that could not be loaded says so and is not a button', v.length === 6 && v[2] === 'P | Najkratšia trasa: nepodarilo sa načítať.' && /^BUTTON \| Bez schodov: /.test(v[3]), v);
+    // (version 64: the same path found as several kinds is one item)
+    check('R1b: a kind that could not be loaded says so and is not a button', v.length === 3 && v[2] === 'P | Najkratšia trasa: nepodarilo sa načítať.' && /^BUTTON \| Po chodníkoch \(podľa mapy\), bez schodov, /.test(v[0]), v);
     check('R1b: no page errors', errs.length === 0, errs);
     await ctx.close(); }
 

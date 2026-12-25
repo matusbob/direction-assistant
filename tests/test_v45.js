@@ -30,7 +30,7 @@ const at = (p, north, east) => ({ lat: p.lat + north * M_LAT, lon: p.lon + east 
       sessionStorage.setItem('__seeded', '1');
       localStorage.setItem(a.sk, JSON.stringify(Object.assign({ lang: 'sk' }, a.settings)));
       if (a.routes) localStorage.setItem(a.rk, JSON.stringify(a.routes));
-    }, { sk: SETTINGS_KEY, rk: ROUTES_KEY, settings: Object.assign({ fastGps: true, approachCues: 'off', startAlignOn: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true, unit: 'degrees', voiceMode: 'drift' }, opts.settings || {}), routes: opts.routes || null });
+    }, { sk: SETTINGS_KEY, rk: ROUTES_KEY, settings: Object.assign({ fastGps: true, approachCues: 'off', startAlignOn: false, startCheckM: '0', nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true, unit: 'degrees', voiceMode: 'drift' }, opts.settings || {}), routes: opts.routes || null });
     const log = await install(page, mode);
     await page.goto(APP);
     await face(page, opts.heading === undefined ? 45 : opts.heading);
@@ -58,7 +58,13 @@ const at = (p, north, east) => ({ lat: p.lat + north * M_LAT, lon: p.lon + east 
   // The shortest kind is listed first (v57); the checks below look at the kinds in their usual order
   const ORDER = ['planNamed', 'planRecommended', 'planShortest', 'planNoSteps', 'planFewestSignals', 'planFewestTurns'];
   const usual = (v) => v.slice().sort((a, b) => ORDER.indexOf(a.split(' | ')[0]) - ORDER.indexOf(b.split(' | ')[0]));
-  const variants = (page) => page.$$eval('#sheetBody [data-variant]', (els) => els.map((e) => e.dataset.variant + ' | ' + e.textContent));
+  // (version 64: the same path found as several kinds is one item; here one line per kind as before, the later
+  // kinds of an item "rovnaká trasa ako" its first)
+  const NAMES = { planNamed: 'Po pomenovaných uliciach', planRecommended: 'Po chodníkoch (podľa mapy)', planShortest: 'Najkratšia trasa', planNoSteps: 'Bez schodov', planFewestSignals: 'Najmenej semaforov', planFewestTurns: 'Najmenej odbočiek' };
+  const variants = (page) => page.$$eval('#sheetBody [data-variant]', (els, NAMES) => [].concat(...els.map((e) => {
+    const ks = (e.dataset.variants || e.dataset.variant).split(' '), sum = e.textContent.slice(e.textContent.indexOf(': ') + 2);
+    return ks.map((k, i) => k + ' | ' + NAMES[k] + ': ' + (i ? 'rovnaká trasa ako ' + NAMES[ks[0]] + ', ' : '') + sum);
+  })), NAMES);
   const startRecorded = async (page) => { await page.click('#routesBtn'); await page.click('#routeList .picker-item >> nth=0'); await page.waitForTimeout(300); };
 
   // ===== P1: Bratislava, a walk with traffic lights, a gate and bollards
