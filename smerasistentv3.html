@@ -447,6 +447,10 @@ flex:none;
 <label for="nextTurnOn" style="margin:0;" id="lblNextTurnOn">At each point of a route, also say what comes next ("..., 227 m. Then turn left onto Hradná.")</label>
 </div>
 <div class="toggle">
+<input type="checkbox" id="straightEndOn" checked>
+<label for="straightEndOn" style="margin:0;" id="lblStraightEndOn">After the last turn, say that it is straight on all the way to the destination ("Then straight on all the way to the destination, 120 m.")</label>
+</div>
+<div class="toggle">
 <input type="checkbox" id="navLogOn" checked>
 <label for="navLogOn" style="margin:0;" id="lblNavLogOn">Keep a record of the last 3 route navigations in this phone (position, compass and what was said), to send when something went wrong</label>
 </div>
@@ -478,6 +482,29 @@ flex:none;
 <option value="20">20 m</option>
 <option value="30">30 m</option>
 <option value="50">50 m</option>
+</select>
+<label for="startCheckM" id="lblStartCheckM">At the start of a route, every 5 m say whether I'm getting closer to the point, for the first</label>
+<select id="startCheckM">
+<option value="0">No</option>
+<option value="20">20 m</option>
+<option value="30" selected>30 m</option>
+<option value="50">50 m</option>
+</select>
+<label for="progressSay" id="lblProgressSay">Say how much of the route is left</label>
+<select id="progressSay">
+<option value="off" selected>No</option>
+<option value="last">The last 2 instructions</option>
+<option value="half">The last instructions and halfway</option>
+<option value="thirds">The last instructions, thirds and halfway</option>
+</select>
+<label for="planFocus" id="lblPlanFocus">After planning, put the cursor on</label>
+<select id="planFocus">
+<option value="shortest" selected>The shortest route</option>
+<option value="planNamed">Along named streets</option>
+<option value="planRecommended">Along paths (by the map)</option>
+<option value="planNoSteps">Without steps</option>
+<option value="planFewestSignals">Fewest traffic lights</option>
+<option value="planFewestTurns">Fewest turns</option>
 </select>
 <h3 class="settings-h" id="hOther">Places, screen and other</h3>
 <div class="toggle">
@@ -631,13 +658,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 63</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 64</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 63;
+const APP_VERSION = 64;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -704,7 +731,7 @@ lblShowNavSteps: "During route navigation, list all points of the route on the m
 lblFocusNavStep: "When route navigation starts, move the screen reader to the current point in the route instructions, and keep it on the current point when the next one becomes current",
 planSave: "Save to my routes", planSaved: "Saved to Saved routes as \u201c{name}\u201d. There you can add a note to each point, delete points and navigate it again.",
 planSaveWait: "Adding the street names first, the route will be saved in a moment.", planAlreadySaved: "This route is already in Saved routes.",
-planSameAs: "same route as {v}", planVariantFailed: "couldn't be loaded", editNoteBtn: "Note", notePrompt: "Your note for this point (said when you reach it):", noteWord: "note", navStepsTitle: "Route instructions", rpDist: "{d} from you.", rpWhen: "Say my note early too: {w}", whenAt: "no, only at the point", whenBefore: "also {d} before the point", whenBtn: "Early", saidWord: "said", sayAtPrompt: "At the point it is always said. How many metres before the point should it also be said (for example 20)? 0 = only at the point:", sayAtSet: "It will be said {w}.", lblNoteAhead: "Also say my notes to route points this far before the point (at the point they are always said)", optNoteAtPoint: "No, only at the point", optNoteBefore: "Also {d} before", noteAhead: "In {d}: {note}", rpNoNote: "No note of yours.", rpGoHere: "Go to this point now (make it the current target)", rpAddNote: "Add my own note (said when I reach this point)", rpEditNote: "Change or remove my note", rpNoteSaved: "Note saved. It will be said at this point, also next time on this route.", rpNoteThisTime: "Note saved for this navigation. To keep it for next time, save the route.", rpNoteRemoved: "Note removed.", rpSaveRoute: "Save this route (with my notes)", rpAround: "Places around this point", placesAroundTitle: "Around {p}", rpSavePlace: "Save this point as my place", rpPlaceName: "Name of the place:", rpMore: "More options for this point (route, follow…)",
+planSameAs: "same route as {v}", planVariantFailed: "couldn't be loaded", editNoteBtn: "Note", notePrompt: "Your note for this point (said when you reach it):", noteWord: "note", navStepsTitle: "Route instructions", rpDist: "{d} from you.", lblStartCheckM: "At the start of a route, every 5 m say whether I'm getting closer to the point, for the first", scOk: "Right way, {d}.", scAway: "Careful, you are moving away. The point is {dir}, {d}.", scSide: "You are not getting closer. The point is {dir}, {d}.", lblPlanFocus: "After planning, put the cursor on", lblProgressSay: "Say how much of the route is left", lblStraightEndOn: "After the last turn, say that it is straight on all the way to the destination (\"Then straight on all the way to the destination, 120 m.\")", straightToEnd: "Then straight on all the way to the destination, {d}.", straightWhole: "The whole route is straight on, {d}.", planTurns: "{n} turns", planNoTurns: "no turns, straight on", optProgLast: "The last 2 instructions", optProgHalf: "The last instructions and halfway", optProgThirds: "The last instructions, thirds and halfway", progLast: "This is the last instruction before the destination.", progLeft1: "1 more instruction to the destination.", progLeft2: "2 more instructions to the destination.", progThird: "A third of the route behind you, {d} to the destination.", progHalf: "Halfway, {d} to the destination.", progTwoThirds: "Two thirds of the route behind you, {d} to the destination.", optPlanFocusShortest: "The shortest route", rpWhen: "Say my note early too: {w}", whenAt: "no, only at the point", whenBefore: "also {d} before the point", whenBtn: "Early", saidWord: "said", sayAtPrompt: "At the point it is always said. How many metres before the point should it also be said (for example 20)? 0 = only at the point:", sayAtSet: "It will be said {w}.", lblNoteAhead: "Also say my notes to route points this far before the point (at the point they are always said)", optNoteAtPoint: "No, only at the point", optNoteBefore: "Also {d} before", noteAhead: "In {d}: {note}", rpNoNote: "No note of yours.", rpGoHere: "Go to this point now (make it the current target)", rpAddNote: "Add my own note (said when I reach this point)", rpEditNote: "Change or remove my note", rpNoteSaved: "Note saved. It will be said at this point, also next time on this route.", rpNoteThisTime: "Note saved for this navigation. To keep it for next time, save the route.", rpNoteRemoved: "Note removed.", rpSaveRoute: "Save this route (with my notes)", rpAround: "Places around this point", placesAroundTitle: "Around {p}", rpSavePlace: "Save this point as my place", rpPlaceName: "Name of the place:", rpMore: "More options for this point (route, follow…)",
 placesNearest: "Showing the {n} nearest places.",
 catStreets: "Streets and roads", catIntersections: "Intersections", kindStreet: "Street", approxWord: "position approximate",
 showMore: "Show {n} more", streetsFound: "{n} streets found.", ixsFound: "{n} intersections found.", allFound: "Found: {p} places, {s} streets, {i} intersections.", showingNearest: "Showing the {m} nearest; more with the button at the end of the list.",
@@ -971,7 +998,7 @@ lblShowNavSteps: "Počas navigácie trasy zobraziť na hlavnej obrazovke všetky
 lblFocusNavStep: "Po spustení navigácie trasy presunúť kurzor čítačky na aktuálny bod v pokynoch trasy a držať ho na aktuálnom bode, keď sa aktuálnym stane ďalší",
 planSave: "Uložiť medzi moje trasy", planSaved: "Uložené v Uložených trasách ako \u201e{name}\u201c. Tam môžete ku každému bodu pridať poznámku, body zmazať a trasu znova navigovať.",
 planSaveWait: "Najprv sa doplnia názvy ulíc, trasa sa uloží o chvíľu.", planAlreadySaved: "Táto trasa už je v Uložených trasách.",
-planSameAs: "rovnaká trasa ako {v}", planVariantFailed: "nepodarilo sa načítať", editNoteBtn: "Poznámka", notePrompt: "Vaša poznámka k tomuto bodu (povie sa, keď k nemu prídete):", noteWord: "poznámka", navStepsTitle: "Pokyny trasy", rpDist: "Od vás {d}.", rpWhen: "Povedať moju poznámku aj vopred: {w}", whenAt: "nie, len pri bode", whenBefore: "aj {d} pred bodom", whenBtn: "Vopred", saidWord: "povie sa", sayAtPrompt: "Pri bode sa povie vždy. Koľko metrov pred bodom ju povedať aj vopred (napríklad 20)? 0 = len pri bode:", sayAtSet: "Povie sa {w}.", lblNoteAhead: "Moje poznámky k bodom trasy povedať aj vopred (pri bode sa povedia vždy)", optNoteAtPoint: "Nie, len pri bode", optNoteBefore: "Aj {d} pred bodom", noteAhead: "Za {d}: {note}", rpNoNote: "Bez vašej poznámky.", rpGoHere: "Ísť teraz k tomuto bodu (nastaviť ho ako aktuálny cieľ)", rpAddNote: "Pridať vlastnú poznámku (povie sa pri tomto bode)", rpEditNote: "Zmeniť alebo zmazať moju poznámku", rpNoteSaved: "Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.", rpNoteThisTime: "Poznámka platí pre túto navigáciu. Aby zostala aj nabudúce, uložte trasu.", rpNoteRemoved: "Poznámka zmazaná.", rpSaveRoute: "Uložiť túto trasu (aj s mojimi poznámkami)", rpAround: "Okolie tohto bodu", placesAroundTitle: "Okolie: {p}", rpSavePlace: "Uložiť tento bod ako moje miesto", rpPlaceName: "Názov miesta:", rpMore: "Ďalšie možnosti bodu (trasa, sledovanie…)",
+planSameAs: "rovnaká trasa ako {v}", planVariantFailed: "nepodarilo sa načítať", editNoteBtn: "Poznámka", notePrompt: "Vaša poznámka k tomuto bodu (povie sa, keď k nemu prídete):", noteWord: "poznámka", navStepsTitle: "Pokyny trasy", rpDist: "Od vás {d}.", lblStartCheckM: "Na začiatku trasy každých 5 m povedať, či sa približujem k bodu, počas prvých", scOk: "Dobrý smer, {d}.", scAway: "Pozor, vzďaľujete sa. Bod je {dir}, {d}.", scSide: "Nepribližujete sa. Bod je {dir}, {d}.", lblPlanFocus: "Po naplánovaní dať kurzor na", lblProgressSay: "Hlásiť, koľko ostáva do cieľa", lblStraightEndOn: "Po poslednej odbočke povedať, že už je to stále rovno až do cieľa („Potom už stále rovno až do cieľa, 120 m.“)", straightToEnd: "Potom už stále rovno až do cieľa, {d}.", straightWhole: "Celá trasa je stále rovno, {d}.", planTurns: "odbočiek: {n}", planNoTurns: "bez odbočiek, stále rovno", optProgLast: "Posledné 2 pokyny", optProgHalf: "Posledné pokyny a polovicu trasy", optProgThirds: "Posledné pokyny, tretiny a polovicu trasy", progLast: "Toto je posledný pokyn pred cieľom.", progLeft1: "Do cieľa ešte 1 pokyn.", progLeft2: "Do cieľa ešte 2 pokyny.", progThird: "Tretina trasy za vami, do cieľa {d}.", progHalf: "Polovica trasy, do cieľa {d}.", progTwoThirds: "Dve tretiny trasy za vami, do cieľa {d}.", optPlanFocusShortest: "Najkratšiu trasu", rpWhen: "Povedať moju poznámku aj vopred: {w}", whenAt: "nie, len pri bode", whenBefore: "aj {d} pred bodom", whenBtn: "Vopred", saidWord: "povie sa", sayAtPrompt: "Pri bode sa povie vždy. Koľko metrov pred bodom ju povedať aj vopred (napríklad 20)? 0 = len pri bode:", sayAtSet: "Povie sa {w}.", lblNoteAhead: "Moje poznámky k bodom trasy povedať aj vopred (pri bode sa povedia vždy)", optNoteAtPoint: "Nie, len pri bode", optNoteBefore: "Aj {d} pred bodom", noteAhead: "Za {d}: {note}", rpNoNote: "Bez vašej poznámky.", rpGoHere: "Ísť teraz k tomuto bodu (nastaviť ho ako aktuálny cieľ)", rpAddNote: "Pridať vlastnú poznámku (povie sa pri tomto bode)", rpEditNote: "Zmeniť alebo zmazať moju poznámku", rpNoteSaved: "Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.", rpNoteThisTime: "Poznámka platí pre túto navigáciu. Aby zostala aj nabudúce, uložte trasu.", rpNoteRemoved: "Poznámka zmazaná.", rpSaveRoute: "Uložiť túto trasu (aj s mojimi poznámkami)", rpAround: "Okolie tohto bodu", placesAroundTitle: "Okolie: {p}", rpSavePlace: "Uložiť tento bod ako moje miesto", rpPlaceName: "Názov miesta:", rpMore: "Ďalšie možnosti bodu (trasa, sledovanie…)",
 placesNearest: "Zobrazujem {n} najbližších miest.",
 catStreets: "Ulice a cesty", catIntersections: "Križovatky", kindStreet: "Ulica", approxWord: "poloha približne",
 showMore: "Zobraziť ďalších {n}", streetsFound: "Nájdených ulíc: {n}.", ixsFound: "Nájdených križovatiek: {n}.", allFound: "Nájdené: miest {p}, ulíc {s}, križovatiek {i}.", showingNearest: "Zobrazujem {m} najbližších, ďalšie tlačidlom na konci zoznamu.",
@@ -1230,7 +1257,7 @@ document.getElementById('lblRecordVoiceFeedback').textContent = t('lblRecordVoic
 document.getElementById('lblTotalDist').textContent = t('lblTotalDist');
 document.getElementById('lblAutoStart').textContent = t('lblAutoStart');
 document.getElementById('lblPauseOnLeave').textContent = t('lblPauseOnLeave');
-['hStraight','hVoice','hRoute','hCross','hRouteSay','hOther','hNav','lblNavLogOn','lblNavLogBtn','lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblBeaconOn','lblNoteAhead','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblExploreIx','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
+['hStraight','hVoice','hRoute','hCross','hRouteSay','hOther','hNav','lblNavLogOn','lblNavLogBtn','lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblBeaconOn','lblNoteAhead','lblStartCheckM','lblProgressSay','lblStraightEndOn','lblPlanFocus','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblExploreIx','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
 document.getElementById('appVersion').textContent = t('versionWord') + ' ' + APP_VERSION + (NATIVE_VERSION ? ' · Android ' + NATIVE_VERSION : '');
 document.getElementById('lblRecWhereAmI').textContent = t('lblWhereAmI');
 document.getElementById('lblRecRepeat').textContent = t('lblRepeatLast');
@@ -1244,6 +1271,10 @@ routeAnnounceEvery.options[0].text = t('optAnnMeters');
 approachCues.options[0].text = t('optApproachOff');
 noteAhead.options[0].text = t('optNoteAtPoint');
 for(let k = 1; k < noteAhead.options.length; k++) noteAhead.options[k].text = t('optNoteBefore').replace('{d}', noteAhead.options[k].value + ' m');
+startCheckM.options[0].text = t('optNo');
+['optNo', 'optProgLast', 'optProgHalf', 'optProgThirds'].forEach((k, i) => { progressSay.options[i].text = t(k); });
+planFocus.options[0].text = t('optPlanFocusShortest');
+for(let k = 1; k < planFocus.options.length; k++) planFocus.options[k].text = t(planFocus.options[k].value);
 swingFilter.options[0].text = t('optSwingOff');
 for(let k = 1; k < swingFilter.options.length; k++){ const v = swingFilter.options[k].value; swingFilter.options[k].text = v === '1' ? t('optSwingOneSec') : t('optSwingSec').replace('{n}', lang === 'sk' ? v.replace('.', ',') : v); }
 Array.from(crossThreshold.options).forEach((o) => { o.text = t('optDegN').replace('{n}', o.value); });
@@ -1393,6 +1424,10 @@ const approachNow = document.getElementById('approachNow');
 const turnConfirmOn = document.getElementById('turnConfirmOn');
 const beaconOn = document.getElementById('beaconOn');
 const noteAhead = document.getElementById('noteAhead');
+const startCheckM = document.getElementById('startCheckM');
+const planFocus = document.getElementById('planFocus');
+const progressSay = document.getElementById('progressSay');
+const straightEndOn = document.getElementById('straightEndOn');
 const nearbyKinds = document.getElementById('nearbyKinds');
 const recWhereAmIBtn = document.getElementById('recWhereAmIBtn');
 const recRepeatBtn = document.getElementById('recRepeatBtn');
@@ -1875,6 +1910,24 @@ announceEvent(msg);
 if(voiceMode.value !== 'off') speak(msg);
 }
 
+// Halfway and thirds of the route (setting): "Polovica trasy, do cieľa 450 m." Routes of 150 m or more, each once
+let progressSaid = {};
+function sayProgress(currentLegRemaining){
+const marks = progressSay.value === 'thirds' ? [1 / 3, 1 / 2, 2 / 3] : progressSay.value === 'half' ? [1 / 2] : [];
+if(!marks.length || !activeRoute) return;
+let total = 0, rest = currentLegRemaining;
+activeRouteLegDistances.forEach((d, i) => { total += d; if(i >= routeIndex) rest += d; });
+if(total < 150) return;
+const done = 1 - rest / total;
+marks.forEach((m) => {
+const key = m.toFixed(2);
+if(done < m || progressSaid[key]) return;
+progressSaid[key] = true;
+// A mark passed long ago (a jump to a later point): not said
+if(done > m + 0.15) return;
+sayEvent(t(m < 0.4 ? 'progThird' : m < 0.6 ? 'progHalf' : 'progTwoThirds').replace('{d}', formatDist(Math.round(rest / 10) * 10)));
+});
+}
 function turnPhrase(turnType){
 if(turnType === 'right') return t('turnRight');
 if(turnType === 'left') return t('turnLeft');
@@ -2610,6 +2663,8 @@ const b = navStepsList.querySelector('[aria-current="step"]');
 if(b && b.dataset.base) b.textContent = b.dataset.base + ', ' + t('stillDist').replace('{d}', formatDist(m));
 }
 function updateRouteBearing(lat, lon){
+// (the direction check at the start counts from the very first fix, also the one that reaches the start point)
+if(startChk && !startChk.last) startChk.last = { lat: lat, lon: lon };
 if(!activeRoute || routeIndex >= activeRoute.waypoints.length) return;
 // Crossing your own marked crossing: holding its direction does it all (and says when you're across)
 if(activeRoute.crossing) return;
@@ -2645,10 +2700,11 @@ const viaK = activeRoute.waypoints[k];
 annDist = Math.min(annDist, haversineMeters(lat, lon, viaK.lat, viaK.lon) + Math.max(0, rest));
 }
 if(liveDistOn.checked) showLiveDist(annIndex, annDist);
+startCheck(lat, lon, annIndex, annDist);
 const annWp = activeRoute.waypoints[annIndex];
 // Close to a point while counting down to it, nothing else is said, so "5 m" and "now" come on time
 const approachNear = approachCues.value !== 'off' && annDist <= Math.max.apply(null, approachCues.value.split(',').map(Number)) + 2;
-if(!approachNear) announceTotalRemaining(dist);
+if(!approachNear){ announceTotalRemaining(dist); sayProgress(dist); }
 if(closestAnnIndex !== annIndex){ closestAnnIndex = annIndex; closestToAnn = null; }
 const toAnn = haversineMeters(lat, lon, annWp.lat, annWp.lon);
 if(closestToAnn === null || toAnn < closestToAnn) closestToAnn = toAnn;
@@ -2797,6 +2853,26 @@ const nx = wpsN[k];
 if(nx && k === wpsN.length - 1){ if(!(nextIndex === 1 && nx.arrival && wp.instruction)) arriveMsg = withNext(arriveMsg, nx.arrival ? nx.arrival.replace(/\.$/, '').replace(/^\S/, (c) => c.toLowerCase()) : t('thenDest'), nextDist); }
 else if(nx && nx.instruction) arriveMsg = withNext(arriveMsg, nx.instruction.split(', ')[0].split('. ' + t('thenWord') + ' ')[0].replace(/\.$/, '').replace(/^\S/, (c) => c.toLowerCase()), nextDist);
 else if(nx && (activeRouteTurns[k] === 'left' || activeRouteTurns[k] === 'right')) arriveMsg = withNext(arriveMsg, turnPhrase(activeRouteTurns[k]).replace(/\.$/, '').toLowerCase(), nextDist);
+}
+// How many instructions are left to the destination (setting): "Do cieľa ešte 2 pokyny." / "Toto je posledný pokyn pred cieľom."
+if(progressSay.value !== 'off' && nextIndex > 1){
+const wpsP = activeRoute.waypoints;
+let left = 0;
+for(let q = nextIndex; q < wpsP.length - 1; q++) if(!wpsP[q].via) left++;
+if(left <= 2) arriveMsg = arriveMsg.replace(/([^.!?])$/, '$1.') + ' ' + (left === 0 ? t('progLast') : t(left === 1 ? 'progLeft1' : 'progLeft2'));
+}
+// After the last turn (setting, on by default): "Potom už stále rovno až do cieľa, 120 m." when points without a turn
+// (a crossing straight on) are still to come; and a route with no turn at all says so at its start
+if(straightEndOn.checked){
+const wpsS = activeRoute.waypoints, lastS = wpsS.length - 1;
+const turnAt = (q) => { const w = wpsS[q], tq = w.instruction ? w.turn : activeRouteTurns[q]; return tq === 'left' || tq === 'right'; };
+let turnsLeft = 0, pointsLeft = 0, restS = 0;
+for(let q = nextIndex; q < lastS; q++) if(!wpsS[q].via){ pointsLeft++; if(turnAt(q)) turnsLeft++; }
+for(let q = nextIndex - 1; q < lastS; q++) restS += activeRouteLegDistances[q] || 0;
+if(!turnsLeft && pointsLeft && restS >= 40){
+if(turnAt(nextIndex - 1)) arriveMsg = arriveMsg.replace(/([^.!?])$/, '$1.') + ' ' + t('straightToEnd').replace('{d}', formatDist(Math.round(restS / 5) * 5));
+else if(nextIndex === 1) arriveMsg = arriveMsg.replace(/([^.!?])$/, '$1.') + ' ' + t('straightWhole').replace('{d}', formatDist(Math.round(restS / 5) * 5));
+}
 }
 // The length and time of a planned route, at its start (setting)
 if(nextIndex === 1 && routeIntroOn.checked && activeRoute.meters){
@@ -2996,6 +3072,8 @@ async function startRouteNav(route){
 if(running || recording || !route.waypoints.length) return;
 activeRoute = route;
 notesSaidAhead = new Set();
+startChk = { last: null, walked: 0, done: false };
+progressSaid = {};
 navLogStart(route);
 activeRouteTurns = computeWaypointTurns(route.waypoints);
 activeRouteLegDistances = computeLegDistances(route.waypoints);
@@ -5050,11 +5128,14 @@ if(onChange) onChange();
 route.namesFinished = true;
 }
 function planSummary(route, kind){
-let txt = t('planSummary').replace('{d}', formatDist(route.meters)).replace('{min}', route.minutes).replace('{n}', route.steps) + (route.crossings ? ', ' + t('planCrossings').replace('{n}', route.crossings) : '');
+const ks = Array.isArray(kind) ? kind : [kind], has = (k) => ks.indexOf(k) !== -1;
+// How many times you turn (left/right, a corner): "odbočiek: 2", or none at all, "bez odbočiek, stále rovno" (version 64)
+const turns = (route.waypoints || []).filter((w, i) => i > 0 && !w.via && !w.dest && (w.turn === 'left' || w.turn === 'right')).length;
+let txt = t('planSummary').replace('{d}', formatDist(route.meters)).replace('{min}', route.minutes).replace('{n}', route.steps) + ', ' + (turns ? t('planTurns').replace('{n}', turns) : t('planNoTurns')) + (route.crossings ? ', ' + t('planCrossings').replace('{n}', route.crossings) : '');
 // Traffic lights and steps, when the router told us (for "fewest traffic lights" also when there are none)
-if(typeof route.signals === 'number' && (route.signals || kind === 'planFewestSignals')) txt += ', ' + (route.signals ? t('planSignals').replace('{n}', route.signals) : t('planNoSignals'));
-else if(route.signals === null && kind === 'planFewestSignals') txt += ', ' + t('planUnknownSignals');
-if(typeof route.stairs === 'number' && (route.stairs || kind === 'planNoSteps')) txt += ', ' + (route.stairs ? t('planStairs').replace('{n}', route.stairs) : t('planNoStairs'));
+if(typeof route.signals === 'number' && (route.signals || has('planFewestSignals'))) txt += ', ' + (route.signals ? t('planSignals').replace('{n}', route.signals) : t('planNoSignals'));
+else if(route.signals === null && has('planFewestSignals')) txt += ', ' + t('planUnknownSignals');
+if(typeof route.stairs === 'number' && (route.stairs || has('planNoSteps'))) txt += ', ' + (route.stairs ? t('planStairs').replace('{n}', route.stairs) : t('planNoStairs'));
 return txt;
 }
 // The shortest kind of route comes first; the others keep their usual order
@@ -5069,9 +5150,11 @@ const sheet = {
 title: () => t('planTitle').replace('{name}', pl.name), trigger: null,
 render(body){
 body.appendChild(sheetEl('p', 'sheet-text', st.msg)).id = 'planMsg';
-if(st.variants.some((v) => v.route)) shortestFirst(st.variants).forEach((v) => {
-if(!v.route){ body.appendChild(sheetEl('p', 'sheet-text', t(v.label) + ': ' + t(v.reason || 'planVariantFailed') + '.')).dataset.variant = v.label; return; }
-sheetButton(body, t(v.label) + ': ' + (v.same ? t('planSameAs').replace('{v}', t(v.same)) + ', ' : '') + planSummary(v.route, v.label), () => openPlanVariant(v)).dataset.variant = v.label;
+if(st.variants.some((v) => v.route)) planGroups(st.variants).forEach((g) => {
+if(!g.route){ body.appendChild(sheetEl('p', 'sheet-text', t(g.v.label) + ': ' + t(g.v.reason || 'planVariantFailed') + '.')).dataset.variant = g.v.label; return; }
+const b = sheetButton(body, planGroupText(g), () => openPlanVariant(g.v));
+b.dataset.variant = g.v.label;
+b.dataset.variants = g.labels.join(' ');
 });
 if(st.variants.some((v) => v.route)) body.appendChild(sheetEl('p', 'sheet-text', t('planWarning')));
 }
@@ -5097,14 +5180,37 @@ else {
 const lat = pos.coords.latitude, lon = pos.coords.longitude;
 st.variants = await planAllKinds(lat, lon, pl);
 if(!st.variants.some((v) => v.route)) st.msg = t('planError');
-else st.msg = shortestFirst(st.variants).map((v) => t(v.label) + ': ' + (!v.route ? t(v.reason || 'planVariantFailed') : (v.same ? t('planSameAs').replace('{v}', t(v.same)) + ', ' : '') + planSummary(v.route, v.label)) + '.').join(' ');
+else st.msg = planGroups(st.variants).map((g) => (!g.route ? t(g.v.label) + ': ' + t(g.v.reason || 'planVariantFailed') : planGroupText(g)) + '.').join(' ');
 // The route starts where GPS puts you: when that is unsure (among tall buildings, just out of a tram), say so first
 if(pos.coords.accuracy > 20 && st.variants.some((v) => v.route)) st.msg = t('planAccWarn').replace('{d}', formatDist(pos.coords.accuracy)) + ' ' + st.msg;
 }
 st.busy = false;
-if(topSheet() === sheet) renderSheet();
-sayEvent(st.msg);
+if(topSheet() === sheet){
+renderSheet();
+// The cursor on the shortest route (or the kind chosen in Settings), to choose it with one tap
+const want = planFocus.value === 'shortest' ? null : planFocus.value;
+const btns = Array.from(sheetBody.querySelectorAll('[data-variants]'));
+const b = (want && btns.find((x) => x.dataset.variants.split(' ').indexOf(want) !== -1)) || btns[0];
+if(b){ b.focus(); announceEvent(st.msg); if(voiceMode.value !== 'off') speak(st.msg); }
+else sayEvent(st.msg);
+} else sayEvent(st.msg);
 })();
+}
+// The same path found as several kinds is one item: "Po pomenovaných uliciach, najkratšia trasa: 452 m, ...";
+// the item with the shortest route first, then the usual order; kinds that failed at the end of their place
+function planGroups(vs){
+const groups = [];
+vs.forEach((v) => {
+if(v.route && v.same){ const g = groups.find((x) => x.route === v.route); if(g){ g.labels.push(v.label); return; } }
+groups.push({ v: v, route: v.route, labels: [v.label] });
+});
+let best = -1;
+groups.forEach((g, i) => { if(g.route && (best < 0 || g.route.meters < groups[best].route.meters)) best = i; });
+return best <= 0 ? groups : [groups[best]].concat(groups.filter((g, i) => i !== best));
+}
+function planGroupText(g){
+const names = g.labels.map((l, i) => (i ? t(l).charAt(0).toLowerCase() + t(l).slice(1) : t(l)));
+return names.join(', ') + ': ' + planSummary(g.route, g.labels);
 }
 // The kinds of route, each with how the router is asked for it
 const PLAN_KINDS = [
@@ -5281,6 +5387,31 @@ saveRoute(copy);
 base.saving = false;
 base.savedAs = copy.id;
 sayEvent(t('planSaved').replace('{name}', copy.name));
+}
+
+// ---------- The first metres of a route: the right way? (setting "At the start of a route, every 5 m ...", 30 m) ----------
+// Leaving a building in an unknown place it is easy to set off the wrong way, and the usual warnings come only after
+// tens of metres. For the first metres walked (by GPS) it says every 5 m whether you came closer to the next point
+// ("Dobrý smer, 35 m.") or went away from it ("Pozor, vzďaľujete sa. Bod je vľavo vzadu, 40 m."); then as usual.
+let startChk = null;
+function startCheck(lat, lon, annIndex, annDist){
+const lim = parseInt(startCheckM.value, 10) || 0;
+if(!lim || !startChk || startChk.done || offRouteFlag || navPaused || crossHold) return;
+if(!startChk.last){ startChk.last = { lat: lat, lon: lon }; return; }
+const moved = haversineMeters(startChk.last.lat, startChk.last.lon, lat, lon);
+if(moved < 5) return;
+const prev = startChk.last;
+startChk.last = { lat: lat, lon: lon };
+startChk.walked += moved;
+if(startChk.walked >= lim) startChk.done = true;
+// Close to a point its countdown speaks; otherwise: closer to it than 5 m ago, or further away?
+const wp = activeRoute.waypoints[annIndex];
+if(annDist < 8) return;
+const ch = haversineMeters(prev.lat, prev.lon, wp.lat, wp.lon) - haversineMeters(lat, lon, wp.lat, wp.lon);
+const where = (key) => t(key).replace('{dir}', describeDirection(bearingDegrees(lat, lon, wp.lat, wp.lon), currentKnownHeading())).replace('{d}', formatDist(annDist));
+if(ch >= 2.5) sayEvent(t('scOk').replace('{d}', formatDist(annDist)));
+else if(ch <= -2.5){ sayEvent(where('scAway')); if(navVibes.checked) vibrate(VIBE_OFF_ROUTE); }
+else sayEvent(where('scSide'));
 }
 
 // ---------- Your notes said a chosen distance before their point ("Za 20 m: Odbočte pri bytovke.") ----------
@@ -5768,6 +5899,10 @@ approachNow: approachNow.value,
 turnConfirmOn: turnConfirmOn.checked,
 beaconOn: beaconOn.checked,
 noteAhead: noteAhead.value,
+startCheckM: startCheckM.value,
+planFocus: planFocus.value,
+progressSay: progressSay.value,
+straightEndOn: straightEndOn.checked,
 nearbyKinds: nearbyKinds.checked,
 distRange: distRange.value,
 stepLength: stepLength.value,
@@ -5840,6 +5975,10 @@ if(s.approachNow && Array.from(approachNow.options).some((o) => o.value === s.ap
 if(typeof s.turnConfirmOn === 'boolean') turnConfirmOn.checked = s.turnConfirmOn;
 if(typeof s.beaconOn === 'boolean') beaconOn.checked = s.beaconOn;
 if(s.noteAhead && Array.from(noteAhead.options).some((o) => o.value === s.noteAhead)) noteAhead.value = s.noteAhead;
+if(s.startCheckM && Array.from(startCheckM.options).some((o) => o.value === s.startCheckM)) startCheckM.value = s.startCheckM;
+if(s.planFocus && Array.from(planFocus.options).some((o) => o.value === s.planFocus)) planFocus.value = s.planFocus;
+if(s.progressSay && Array.from(progressSay.options).some((o) => o.value === s.progressSay)) progressSay.value = s.progressSay;
+if(typeof s.straightEndOn === 'boolean') straightEndOn.checked = s.straightEndOn;
 if(typeof s.nearbyKinds === 'boolean') nearbyKinds.checked = s.nearbyKinds;
 if(s.offRouteDist && Array.from(offRouteDist.options).some((o) => o.value === s.offRouteDist)) offRouteDist.value = s.offRouteDist;
 if(s.distRange) distRange.value = s.distRange;
@@ -6548,7 +6687,7 @@ if(!ok) sayEvent(t('shGetFail'));
 document.getElementById('sharedRoutesBtn').addEventListener('click', () => { closeRoutesOverlay(); openShared(routesBtn); });
 
 
-[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, navLogOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, beaconOn, noteAhead, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
+[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, navLogOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, beaconOn, noteAhead, startCheckM, planFocus, progressSay, straightEndOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
 // Turning the beacon on is a tap: the moment the phone lets a web page start its sound (and ask for the compass)
 beaconOn.addEventListener('change', () => {
 if(!beaconOn.checked) return;
