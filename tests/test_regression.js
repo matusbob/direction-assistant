@@ -12,7 +12,7 @@ if (!oldFile) {
 }
 const OLD = 'file://' + oldFile;
 // New settings of this version turned off, so the rest can be compared with the published version
-const NEW_OFF = { pointDistOn: false, offRouteCourse: false, nearbyKinds: false, approachCues: 'off', startAlignOn: false, autoRecalc: false, routeNameStreets: false, navVibes: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true, unit: 'degrees', voiceMode: 'drift', alongLegOn: false };
+const NEW_OFF = { pointDistOn: false, offRouteCourse: false, nearbyKinds: false, approachCues: 'off', startAlignOn: false, autoRecalc: false, routeNameStreets: false, navVibes: false, nextTurnOn: false, routeIntroOn: false, liveDistOn: false, settingsOpen: true, unit: 'degrees', voiceMode: 'drift', alongLegOn: false, recentFirst: false, recentLabelsOn: false };
 const recorded = { id: 'rec1', name: 'Domov - obchod', createdAt: 1, waypoints: [
   { lat: 47.97663, lon: 18.16087, label: 'Štart' }, { lat: 47.97720, lon: 18.16150, label: 'Vchod do parku' },
   { lat: 47.97790, lon: 18.16120, label: 'Lavička' }, { lat: 47.97840, lon: 18.16200, label: 'Cieľ' }] };
@@ -89,11 +89,8 @@ const recorded = { id: 'rec1', name: 'Domov - obchod', createdAt: 1, waypoints: 
       await ctx.close();
     }
     const [o, n] = res;
-    // Intended changes against the published version (version 63): after the last turn "Potom už stále rovno až do
-    // cieľa, 120 m." (setting, on); the first metres of a route say every 5 m whether you get closer (left out below);
-    // the plan list has one item per path and says the turns (its spoken summary is checked in test_plan_routes)
-    const merge = (x) => x.replace(/ Potom už stále rovno až do cieľa, \d+ m\./g, '').replace(/ Celá trasa je stále rovno, \d+ m\./g, '')
-      .replace(/ Then straight on all the way to the destination, \d+ m\./g, '').replace(/ The whole route is straight on, \d+ m\./g, '');
+    // Intended changes against the published version (version 64): none in what is said (version 65 only orders lists)
+    const merge = (x) => x;
     // ...and on a planned route the distance is measured from the nearest way point ahead (1-2 m less here), so a
     // silent way point counts as passed a little earlier: the countdown numbers and when the total is said differ
     // (the total to the destination is said every 30 seconds, by the clock: when exactly depends on how busy the

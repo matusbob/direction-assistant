@@ -14,7 +14,11 @@ An accessible walking assistant for blind and visually impaired people. It helps
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 64, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 65, https://matusbob.github.io/direction-assistant/) vie:
+
+- **Naposledy použité navrchu** (nové vo verzii 65, dve nastavenia v časti Miesta, obrazovka a ostatné, obe predvolene zapnuté):
+  - keď pomenúvate bod (označenie bodu pri nahrávaní trasy, Uložiť toto miesto), navrchu zoznamu sú názvy, ktoré ste naposledy použili (najviac 8, najnovší prvý), aj vaše vlastné napísané (napríklad „Bytovka“); pod nimi „Vlastný názov…“ a potom ostatné (Vchod, Východ…);
+  - v Uložených trasách sú v Mojich miestach aj v Trasách navrchu tie, ktoré ste naposledy použili (navigovali, späť, naplánovali sem, z Čo je blízko) alebo uložili. Po vypnutí sú v poradí, v akom ste ich uložili.
 
 - **Kontrola smeru na začiatku trasy** (nové vo verzii 64, nastavenie v časti Čo hovorí trasa, predvolene 30 m): keď vyjdete z budovy na neznámom mieste, počas prvých metrov trasy aplikácia každých 5 m (podľa GPS) povie, či sa k bodu približujete: „Dobrý smer, 35 m.“, alebo „Pozor, vzďaľujete sa. Bod je vľavo vzadu, 40 m.“ (s vibráciou), prípadne „Nepribližujete sa. Bod je vpravo, 38 m.“ Zlý smer tak zistíte po pár metroch, nie po desiatkach. Dá sa nastaviť na 20, 30 alebo 50 m alebo vypnúť. GPS sa pri budovách mýli aj o 10 m, takže prvé hlásenie môže byť nepresné; dôležitý je smer, ktorým sa čísla menia.
 - **Zoznam trás po naplánovaní** (verzia 64): rovnaké trasy sú jedna položka so všetkými názvami („Po chodníkoch (podľa mapy), najkratšia trasa, bez schodov: 425 m, asi 5 min, pokynov: 3, odbočiek: 1, …“), najkratšia je prvá a **kurzor (VoiceOver) skočí rovno na ňu**, takže ju vyberiete jedným ťuknutím. Na ktorú trasu má kurzor skočiť, zmeníte v Nastaveniach („Po naplánovaní dať kurzor na“).

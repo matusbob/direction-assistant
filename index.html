@@ -508,6 +508,14 @@ flex:none;
 </select>
 <h3 class="settings-h" id="hOther">Places, screen and other</h3>
 <div class="toggle">
+<input type="checkbox" id="recentLabelsOn" checked>
+<label for="recentLabelsOn" style="margin:0;" id="lblRecentLabelsOn">When I name a point (marking, saving a place), offer the names I used last at the top, my own names too</label>
+</div>
+<div class="toggle">
+<input type="checkbox" id="recentFirst" checked>
+<label for="recentFirst" style="margin:0;" id="lblRecentFirst">In Saved routes, put the places and routes I used (or saved) most recently at the top</label>
+</div>
+<div class="toggle">
 <input type="checkbox" id="nearbyKinds" checked>
 <label for="nearbyKinds" style="margin:0;" id="lblNearbyKinds">In "What's nearby?", say which of my points I'm at and where my nearest stairs, entrance, exit, lift and platform are</label>
 </div>
@@ -658,13 +666,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 64</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 65</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 64;
+const APP_VERSION = 65;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -731,7 +739,7 @@ lblShowNavSteps: "During route navigation, list all points of the route on the m
 lblFocusNavStep: "When route navigation starts, move the screen reader to the current point in the route instructions, and keep it on the current point when the next one becomes current",
 planSave: "Save to my routes", planSaved: "Saved to Saved routes as \u201c{name}\u201d. There you can add a note to each point, delete points and navigate it again.",
 planSaveWait: "Adding the street names first, the route will be saved in a moment.", planAlreadySaved: "This route is already in Saved routes.",
-planSameAs: "same route as {v}", planVariantFailed: "couldn't be loaded", editNoteBtn: "Note", notePrompt: "Your note for this point (said when you reach it):", noteWord: "note", navStepsTitle: "Route instructions", rpDist: "{d} from you.", lblStartCheckM: "At the start of a route, every 5 m say whether I'm getting closer to the point, for the first", scOk: "Right way, {d}.", scAway: "Careful, you are moving away. The point is {dir}, {d}.", scSide: "You are not getting closer. The point is {dir}, {d}.", lblPlanFocus: "After planning, put the cursor on", lblProgressSay: "Say how much of the route is left", lblStraightEndOn: "After the last turn, say that it is straight on all the way to the destination (\"Then straight on all the way to the destination, 120 m.\")", straightToEnd: "Then straight on all the way to the destination, {d}.", straightWhole: "The whole route is straight on, {d}.", planTurns: "{n} turns", planNoTurns: "no turns, straight on", optProgLast: "The last 2 instructions", optProgHalf: "The last instructions and halfway", optProgThirds: "The last instructions, thirds and halfway", progLast: "This is the last instruction before the destination.", progLeft1: "1 more instruction to the destination.", progLeft2: "2 more instructions to the destination.", progThird: "A third of the route behind you, {d} to the destination.", progHalf: "Halfway, {d} to the destination.", progTwoThirds: "Two thirds of the route behind you, {d} to the destination.", optPlanFocusShortest: "The shortest route", rpWhen: "Say my note early too: {w}", whenAt: "no, only at the point", whenBefore: "also {d} before the point", whenBtn: "Early", saidWord: "said", sayAtPrompt: "At the point it is always said. How many metres before the point should it also be said (for example 20)? 0 = only at the point:", sayAtSet: "It will be said {w}.", lblNoteAhead: "Also say my notes to route points this far before the point (at the point they are always said)", optNoteAtPoint: "No, only at the point", optNoteBefore: "Also {d} before", noteAhead: "In {d}: {note}", rpNoNote: "No note of yours.", rpGoHere: "Go to this point now (make it the current target)", rpAddNote: "Add my own note (said when I reach this point)", rpEditNote: "Change or remove my note", rpNoteSaved: "Note saved. It will be said at this point, also next time on this route.", rpNoteThisTime: "Note saved for this navigation. To keep it for next time, save the route.", rpNoteRemoved: "Note removed.", rpSaveRoute: "Save this route (with my notes)", rpAround: "Places around this point", placesAroundTitle: "Around {p}", rpSavePlace: "Save this point as my place", rpPlaceName: "Name of the place:", rpMore: "More options for this point (route, follow…)",
+planSameAs: "same route as {v}", planVariantFailed: "couldn't be loaded", editNoteBtn: "Note", notePrompt: "Your note for this point (said when you reach it):", noteWord: "note", navStepsTitle: "Route instructions", rpDist: "{d} from you.", lblStartCheckM: "At the start of a route, every 5 m say whether I'm getting closer to the point, for the first", scOk: "Right way, {d}.", scAway: "Careful, you are moving away. The point is {dir}, {d}.", scSide: "You are not getting closer. The point is {dir}, {d}.", lblPlanFocus: "After planning, put the cursor on", lblProgressSay: "Say how much of the route is left", lblRecentFirst: "In Saved routes, put the places and routes I used (or saved) most recently at the top", lblRecentLabelsOn: "When I name a point (marking, saving a place), offer the names I used last at the top, my own names too", lblStraightEndOn: "After the last turn, say that it is straight on all the way to the destination (\"Then straight on all the way to the destination, 120 m.\")", straightToEnd: "Then straight on all the way to the destination, {d}.", straightWhole: "The whole route is straight on, {d}.", planTurns: "{n} turns", planNoTurns: "no turns, straight on", optProgLast: "The last 2 instructions", optProgHalf: "The last instructions and halfway", optProgThirds: "The last instructions, thirds and halfway", progLast: "This is the last instruction before the destination.", progLeft1: "1 more instruction to the destination.", progLeft2: "2 more instructions to the destination.", progThird: "A third of the route behind you, {d} to the destination.", progHalf: "Halfway, {d} to the destination.", progTwoThirds: "Two thirds of the route behind you, {d} to the destination.", optPlanFocusShortest: "The shortest route", rpWhen: "Say my note early too: {w}", whenAt: "no, only at the point", whenBefore: "also {d} before the point", whenBtn: "Early", saidWord: "said", sayAtPrompt: "At the point it is always said. How many metres before the point should it also be said (for example 20)? 0 = only at the point:", sayAtSet: "It will be said {w}.", lblNoteAhead: "Also say my notes to route points this far before the point (at the point they are always said)", optNoteAtPoint: "No, only at the point", optNoteBefore: "Also {d} before", noteAhead: "In {d}: {note}", rpNoNote: "No note of yours.", rpGoHere: "Go to this point now (make it the current target)", rpAddNote: "Add my own note (said when I reach this point)", rpEditNote: "Change or remove my note", rpNoteSaved: "Note saved. It will be said at this point, also next time on this route.", rpNoteThisTime: "Note saved for this navigation. To keep it for next time, save the route.", rpNoteRemoved: "Note removed.", rpSaveRoute: "Save this route (with my notes)", rpAround: "Places around this point", placesAroundTitle: "Around {p}", rpSavePlace: "Save this point as my place", rpPlaceName: "Name of the place:", rpMore: "More options for this point (route, follow…)",
 placesNearest: "Showing the {n} nearest places.",
 catStreets: "Streets and roads", catIntersections: "Intersections", kindStreet: "Street", approxWord: "position approximate",
 showMore: "Show {n} more", streetsFound: "{n} streets found.", ixsFound: "{n} intersections found.", allFound: "Found: {p} places, {s} streets, {i} intersections.", showingNearest: "Showing the {m} nearest; more with the button at the end of the list.",
@@ -998,7 +1006,7 @@ lblShowNavSteps: "Počas navigácie trasy zobraziť na hlavnej obrazovke všetky
 lblFocusNavStep: "Po spustení navigácie trasy presunúť kurzor čítačky na aktuálny bod v pokynoch trasy a držať ho na aktuálnom bode, keď sa aktuálnym stane ďalší",
 planSave: "Uložiť medzi moje trasy", planSaved: "Uložené v Uložených trasách ako \u201e{name}\u201c. Tam môžete ku každému bodu pridať poznámku, body zmazať a trasu znova navigovať.",
 planSaveWait: "Najprv sa doplnia názvy ulíc, trasa sa uloží o chvíľu.", planAlreadySaved: "Táto trasa už je v Uložených trasách.",
-planSameAs: "rovnaká trasa ako {v}", planVariantFailed: "nepodarilo sa načítať", editNoteBtn: "Poznámka", notePrompt: "Vaša poznámka k tomuto bodu (povie sa, keď k nemu prídete):", noteWord: "poznámka", navStepsTitle: "Pokyny trasy", rpDist: "Od vás {d}.", lblStartCheckM: "Na začiatku trasy každých 5 m povedať, či sa približujem k bodu, počas prvých", scOk: "Dobrý smer, {d}.", scAway: "Pozor, vzďaľujete sa. Bod je {dir}, {d}.", scSide: "Nepribližujete sa. Bod je {dir}, {d}.", lblPlanFocus: "Po naplánovaní dať kurzor na", lblProgressSay: "Hlásiť, koľko ostáva do cieľa", lblStraightEndOn: "Po poslednej odbočke povedať, že už je to stále rovno až do cieľa („Potom už stále rovno až do cieľa, 120 m.“)", straightToEnd: "Potom už stále rovno až do cieľa, {d}.", straightWhole: "Celá trasa je stále rovno, {d}.", planTurns: "odbočiek: {n}", planNoTurns: "bez odbočiek, stále rovno", optProgLast: "Posledné 2 pokyny", optProgHalf: "Posledné pokyny a polovicu trasy", optProgThirds: "Posledné pokyny, tretiny a polovicu trasy", progLast: "Toto je posledný pokyn pred cieľom.", progLeft1: "Do cieľa ešte 1 pokyn.", progLeft2: "Do cieľa ešte 2 pokyny.", progThird: "Tretina trasy za vami, do cieľa {d}.", progHalf: "Polovica trasy, do cieľa {d}.", progTwoThirds: "Dve tretiny trasy za vami, do cieľa {d}.", optPlanFocusShortest: "Najkratšiu trasu", rpWhen: "Povedať moju poznámku aj vopred: {w}", whenAt: "nie, len pri bode", whenBefore: "aj {d} pred bodom", whenBtn: "Vopred", saidWord: "povie sa", sayAtPrompt: "Pri bode sa povie vždy. Koľko metrov pred bodom ju povedať aj vopred (napríklad 20)? 0 = len pri bode:", sayAtSet: "Povie sa {w}.", lblNoteAhead: "Moje poznámky k bodom trasy povedať aj vopred (pri bode sa povedia vždy)", optNoteAtPoint: "Nie, len pri bode", optNoteBefore: "Aj {d} pred bodom", noteAhead: "Za {d}: {note}", rpNoNote: "Bez vašej poznámky.", rpGoHere: "Ísť teraz k tomuto bodu (nastaviť ho ako aktuálny cieľ)", rpAddNote: "Pridať vlastnú poznámku (povie sa pri tomto bode)", rpEditNote: "Zmeniť alebo zmazať moju poznámku", rpNoteSaved: "Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.", rpNoteThisTime: "Poznámka platí pre túto navigáciu. Aby zostala aj nabudúce, uložte trasu.", rpNoteRemoved: "Poznámka zmazaná.", rpSaveRoute: "Uložiť túto trasu (aj s mojimi poznámkami)", rpAround: "Okolie tohto bodu", placesAroundTitle: "Okolie: {p}", rpSavePlace: "Uložiť tento bod ako moje miesto", rpPlaceName: "Názov miesta:", rpMore: "Ďalšie možnosti bodu (trasa, sledovanie…)",
+planSameAs: "rovnaká trasa ako {v}", planVariantFailed: "nepodarilo sa načítať", editNoteBtn: "Poznámka", notePrompt: "Vaša poznámka k tomuto bodu (povie sa, keď k nemu prídete):", noteWord: "poznámka", navStepsTitle: "Pokyny trasy", rpDist: "Od vás {d}.", lblStartCheckM: "Na začiatku trasy každých 5 m povedať, či sa približujem k bodu, počas prvých", scOk: "Dobrý smer, {d}.", scAway: "Pozor, vzďaľujete sa. Bod je {dir}, {d}.", scSide: "Nepribližujete sa. Bod je {dir}, {d}.", lblPlanFocus: "Po naplánovaní dať kurzor na", lblProgressSay: "Hlásiť, koľko ostáva do cieľa", lblRecentFirst: "V Uložených trasách dať navrch miesta a trasy, ktoré som naposledy použil (alebo uložil)", lblRecentLabelsOn: "Keď pomenúvam bod (označenie, uloženie miesta), ponúknuť navrchu názvy, ktoré som naposledy použil, aj moje vlastné", lblStraightEndOn: "Po poslednej odbočke povedať, že už je to stále rovno až do cieľa („Potom už stále rovno až do cieľa, 120 m.“)", straightToEnd: "Potom už stále rovno až do cieľa, {d}.", straightWhole: "Celá trasa je stále rovno, {d}.", planTurns: "odbočiek: {n}", planNoTurns: "bez odbočiek, stále rovno", optProgLast: "Posledné 2 pokyny", optProgHalf: "Posledné pokyny a polovicu trasy", optProgThirds: "Posledné pokyny, tretiny a polovicu trasy", progLast: "Toto je posledný pokyn pred cieľom.", progLeft1: "Do cieľa ešte 1 pokyn.", progLeft2: "Do cieľa ešte 2 pokyny.", progThird: "Tretina trasy za vami, do cieľa {d}.", progHalf: "Polovica trasy, do cieľa {d}.", progTwoThirds: "Dve tretiny trasy za vami, do cieľa {d}.", optPlanFocusShortest: "Najkratšiu trasu", rpWhen: "Povedať moju poznámku aj vopred: {w}", whenAt: "nie, len pri bode", whenBefore: "aj {d} pred bodom", whenBtn: "Vopred", saidWord: "povie sa", sayAtPrompt: "Pri bode sa povie vždy. Koľko metrov pred bodom ju povedať aj vopred (napríklad 20)? 0 = len pri bode:", sayAtSet: "Povie sa {w}.", lblNoteAhead: "Moje poznámky k bodom trasy povedať aj vopred (pri bode sa povedia vždy)", optNoteAtPoint: "Nie, len pri bode", optNoteBefore: "Aj {d} pred bodom", noteAhead: "Za {d}: {note}", rpNoNote: "Bez vašej poznámky.", rpGoHere: "Ísť teraz k tomuto bodu (nastaviť ho ako aktuálny cieľ)", rpAddNote: "Pridať vlastnú poznámku (povie sa pri tomto bode)", rpEditNote: "Zmeniť alebo zmazať moju poznámku", rpNoteSaved: "Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.", rpNoteThisTime: "Poznámka platí pre túto navigáciu. Aby zostala aj nabudúce, uložte trasu.", rpNoteRemoved: "Poznámka zmazaná.", rpSaveRoute: "Uložiť túto trasu (aj s mojimi poznámkami)", rpAround: "Okolie tohto bodu", placesAroundTitle: "Okolie: {p}", rpSavePlace: "Uložiť tento bod ako moje miesto", rpPlaceName: "Názov miesta:", rpMore: "Ďalšie možnosti bodu (trasa, sledovanie…)",
 placesNearest: "Zobrazujem {n} najbližších miest.",
 catStreets: "Ulice a cesty", catIntersections: "Križovatky", kindStreet: "Ulica", approxWord: "poloha približne",
 showMore: "Zobraziť ďalších {n}", streetsFound: "Nájdených ulíc: {n}.", ixsFound: "Nájdených križovatiek: {n}.", allFound: "Nájdené: miest {p}, ulíc {s}, križovatiek {i}.", showingNearest: "Zobrazujem {m} najbližších, ďalšie tlačidlom na konci zoznamu.",
@@ -1257,7 +1265,7 @@ document.getElementById('lblRecordVoiceFeedback').textContent = t('lblRecordVoic
 document.getElementById('lblTotalDist').textContent = t('lblTotalDist');
 document.getElementById('lblAutoStart').textContent = t('lblAutoStart');
 document.getElementById('lblPauseOnLeave').textContent = t('lblPauseOnLeave');
-['hStraight','hVoice','hRoute','hCross','hRouteSay','hOther','hNav','lblNavLogOn','lblNavLogBtn','lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblBeaconOn','lblNoteAhead','lblStartCheckM','lblProgressSay','lblStraightEndOn','lblPlanFocus','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblExploreIx','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
+['hStraight','hVoice','hRoute','hCross','hRouteSay','hOther','hNav','lblNavLogOn','lblNavLogBtn','lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblBeaconOn','lblNoteAhead','lblStartCheckM','lblProgressSay','lblStraightEndOn','lblPlanFocus','lblRecentLabelsOn','lblRecentFirst','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblExploreIx','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
 document.getElementById('appVersion').textContent = t('versionWord') + ' ' + APP_VERSION + (NATIVE_VERSION ? ' · Android ' + NATIVE_VERSION : '');
 document.getElementById('lblRecWhereAmI').textContent = t('lblWhereAmI');
 document.getElementById('lblRecRepeat').textContent = t('lblRepeatLast');
@@ -1428,6 +1436,8 @@ const startCheckM = document.getElementById('startCheckM');
 const planFocus = document.getElementById('planFocus');
 const progressSay = document.getElementById('progressSay');
 const straightEndOn = document.getElementById('straightEndOn');
+const recentLabelsOn = document.getElementById('recentLabelsOn');
+const recentFirst = document.getElementById('recentFirst');
 const nearbyKinds = document.getElementById('nearbyKinds');
 const recWhereAmIBtn = document.getElementById('recWhereAmIBtn');
 const recRepeatBtn = document.getElementById('recRepeatBtn');
@@ -5903,6 +5913,8 @@ startCheckM: startCheckM.value,
 planFocus: planFocus.value,
 progressSay: progressSay.value,
 straightEndOn: straightEndOn.checked,
+recentLabelsOn: recentLabelsOn.checked,
+recentFirst: recentFirst.checked,
 nearbyKinds: nearbyKinds.checked,
 distRange: distRange.value,
 stepLength: stepLength.value,
@@ -5979,6 +5991,8 @@ if(s.startCheckM && Array.from(startCheckM.options).some((o) => o.value === s.st
 if(s.planFocus && Array.from(planFocus.options).some((o) => o.value === s.planFocus)) planFocus.value = s.planFocus;
 if(s.progressSay && Array.from(progressSay.options).some((o) => o.value === s.progressSay)) progressSay.value = s.progressSay;
 if(typeof s.straightEndOn === 'boolean') straightEndOn.checked = s.straightEndOn;
+if(typeof s.recentLabelsOn === 'boolean') recentLabelsOn.checked = s.recentLabelsOn;
+if(typeof s.recentFirst === 'boolean') recentFirst.checked = s.recentFirst;
 if(typeof s.nearbyKinds === 'boolean') nearbyKinds.checked = s.nearbyKinds;
 if(s.offRouteDist && Array.from(offRouteDist.options).some((o) => o.value === s.offRouteDist)) offRouteDist.value = s.offRouteDist;
 if(s.distRange) distRange.value = s.distRange;
@@ -6687,7 +6701,7 @@ if(!ok) sayEvent(t('shGetFail'));
 document.getElementById('sharedRoutesBtn').addEventListener('click', () => { closeRoutesOverlay(); openShared(routesBtn); });
 
 
-[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, navLogOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, beaconOn, noteAhead, startCheckM, planFocus, progressSay, straightEndOn, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
+[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, navLogOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, beaconOn, noteAhead, startCheckM, planFocus, progressSay, straightEndOn, recentLabelsOn, recentFirst, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
 // Turning the beacon on is a tap: the moment the phone lets a web page start its sound (and ask for the compass)
 beaconOn.addEventListener('change', () => {
 if(!beaconOn.checked) return;
@@ -6812,6 +6826,14 @@ const routes = loadRoutes().filter((r) => r.id !== id);
 try{ localStorage.setItem(ROUTES_KEY, JSON.stringify(routes)); }catch(e){}
 }
 
+// When a saved place or route was last used (navigated, back, planned to): the list puts it at the top
+function markUsed(id){
+const routes = loadRoutes();
+const r = routes.find((x) => x.id === id);
+if(!r) return;
+r.usedAt = Date.now();
+try{ localStorage.setItem(ROUTES_KEY, JSON.stringify(routes)); }catch(e){}
+}
 function updateRouteInStorage(route){
 const routes = loadRoutes();
 const idx = routes.findIndex((r) => r.id === route.id);
@@ -6913,6 +6935,7 @@ b.textContent = label + ' (' + Math.round(dist) + 'm)' + (nearbyKinds.checked &&
 b.addEventListener('click', () => {
 if(!endCurrentFor(label)) return;
 closePicker();
+markUsed(route.id);
 if(route.type === 'crossing' && route.crossing){ startCrossing(route, !!reverse); return; }
 startRouteNav(route);
 });
@@ -7148,6 +7171,14 @@ reader.readAsText(file);
 const PRESET_LABELS_EN = ['Entrance','Exit','Platform','Stairs','Elevator','Crossing','Bus stop','Turn','Obstacle'];
 const PRESET_LABELS_SK = ['Vchod','Východ','Nástupište','Schody','Výťah','Priechod pre chodcov','Zastávka','Odbočka','Prekážka'];
 function presetLabels(){ return lang === 'sk' ? PRESET_LABELS_SK : PRESET_LABELS_EN; }
+// The names you gave points last (presets and your own), most recent first, at most 8 (version 65)
+const RECENT_LABELS_KEY = 'directionAssistantRecentLabels';
+function recentLabels(){ try{ const r = JSON.parse(localStorage.getItem(RECENT_LABELS_KEY)); return Array.isArray(r) ? r : []; }catch(e){ return []; } }
+function rememberLabel(l){
+const r = recentLabels().filter((x) => x !== l);
+r.unshift(l);
+try{ localStorage.setItem(RECENT_LABELS_KEY, JSON.stringify(r.slice(0, 8))); }catch(e){}
+}
 
 function openLabelPicker(triggerEl, onPick, opts){
 opts = opts || {};
@@ -7162,19 +7193,23 @@ customBtn.addEventListener('click', () => {
 pickerCancel = null;
 closePicker();
 const v = window.prompt(opts.customPrompt || t('customLabelPrompt'), opts.customDefault || '');
-if(v && v.trim()) onPick(v.trim());
+if(v && v.trim()){ if(!opts.labels) rememberLabel(v.trim()); onPick(v.trim()); }
 else if(opts.onCancel) opts.onCancel();
 });
 const labels = opts.labels || presetLabels();
-// Suggested names come first, your own name after them; the usual labels the other way round
-if(!opts.labels) pickerList.appendChild(customBtn);
-labels.forEach((lbl) => {
+const addLabel = (lbl) => {
 const b = document.createElement('button');
 b.type = 'button'; b.className = 'picker-item';
 b.textContent = lbl;
-b.addEventListener('click', () => { pickerCancel = null; onPick(lbl); closePicker(); });
+b.addEventListener('click', () => { pickerCancel = null; if(!opts.labels) rememberLabel(lbl); onPick(lbl); closePicker(); });
 pickerList.appendChild(b);
-});
+};
+// Suggested names come first, your own name after them; the usual labels the other way round, and (setting)
+// the names you used last before them all
+const recent = !opts.labels && recentLabelsOn.checked ? recentLabels() : [];
+recent.forEach(addLabel);
+if(!opts.labels) pickerList.appendChild(customBtn);
+labels.filter((l) => recent.indexOf(l) === -1).forEach(addLabel);
 if(opts.labels) pickerList.appendChild(customBtn);
 pickerCancel = opts.onCancel || null;
 pickerOverlay.hidden = false;
@@ -7195,7 +7230,9 @@ return;
 // Your places (one point: home, a stop...) first, under their own heading, then the routes
 const isPlace = (r) => r.waypoints.length === 1 && r.type !== 'crossing';
 const nPlaces = routes.filter(isPlace).length;
-routes.sort((a, b) => (isPlace(a) ? 0 : 1) - (isPlace(b) ? 0 : 1));
+// (setting, on) within each, the one used or saved most recently first; otherwise in the order saved
+const when = (r) => r.usedAt || r.createdAt || 0;
+routes.sort((a, b) => (isPlace(a) ? 0 : 1) - (isPlace(b) ? 0 : 1) || (recentFirst.checked ? when(b) - when(a) : 0));
 let shownH = null;
 routes.forEach((r) => {
 const kindH = isPlace(r) ? 'p' : 'r';
@@ -7216,6 +7253,7 @@ navBtn.textContent = r.name + ' (' + r.waypoints.filter((w) => !w.via).length + 
 if(r.type === 'crossing' && r.crossing) navBtn.textContent = r.name + ' (' + t('crossKind') + ', ' + formatDist(r.crossing.length) + ')';
 navBtn.addEventListener('click', () => {
 if(!endCurrentFor(r.name)) return;
+markUsed(r.id);
 routesOverlay.hidden = true;
 if(r.type === 'crossing' && r.crossing){ startCrossing(r, false); return; }
 startRouteNav(r);
@@ -7229,6 +7267,7 @@ backBtn.type = 'button'; backBtn.className = 'menubtn'; backBtn.style.flex = '1'
 backBtn.textContent = '⇄ ' + (r.type === 'crossing' ? t('crossBack') : t('navigateBack'));
 backBtn.addEventListener('click', () => {
 if(!endCurrentFor(r.name)) return;
+markUsed(r.id);
 routesOverlay.hidden = true;
 if(r.type === 'crossing' && r.crossing){ startCrossing(r, true); return; }
 startRouteNav({ id: r.id, name: r.name, meters: r.meters, minutes: r.minutes, waypoints: withOrigin(reversedWaypoints(r.waypoints), r) });
@@ -7245,7 +7284,7 @@ if(r.waypoints.length === 1 && r.type !== 'crossing'){
 const planBtn = document.createElement('button');
 planBtn.type = 'button'; planBtn.className = 'menubtn'; planBtn.style.flex = '1';
 planBtn.textContent = t('planHere');
-planBtn.addEventListener('click', () => { closeRoutesOverlay(); openPlan({ name: r.name, lat: r.waypoints[0].lat, lon: r.waypoints[0].lon }); });
+planBtn.addEventListener('click', () => { markUsed(r.id); closeRoutesOverlay(); openPlan({ name: r.name, lat: r.waypoints[0].lat, lon: r.waypoints[0].lon }); });
 row2.appendChild(planBtn);
 }
 
