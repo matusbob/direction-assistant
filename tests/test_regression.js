@@ -89,7 +89,7 @@ const recorded = { id: 'rec1', name: 'Domov - obchod', createdAt: 1, waypoints: 
       await ctx.close();
     }
     const [o, n] = res;
-    // Intended changes against the published version (version 64): none in what is said (version 65 only orders lists)
+    // Intended changes against the published version (version 65): none in what is said (version 66 adds trips by public transport)
     const merge = (x) => x;
     // ...and on a planned route the distance is measured from the nearest way point ahead (1-2 m less here), so a
     // silent way point counts as passed a little earlier: the countdown numbers and when the total is said differ

@@ -75,6 +75,9 @@ async function install(page, mode = {}) {
     if (mode.notesFail) return r.abort();
     return json(r, JSON.stringify({ type: 'Feature', properties: { id: 4242, status: 'open' } }));
   });
+  // Public transport connections (version 66): mode.transit (a Transitous answer), otherwise unreachable
+  log.transit = [];
+  await page.route('https://api.transitous.org/**', (r) => { log.transit.push(r.request().url()); return mode.transit ? json(r, JSON.stringify(typeof mode.transit === 'function' ? mode.transit(r.request().url()) : mode.transit)) : r.abort(); });
   // mode.station: a made-up station (tracks, platforms, stairs, a lift) for "Stations and places"; otherwise unreachable
   for (const h of ['https://overpass-api.de/**', 'https://overpass.private.coffee/**', 'https://maps.mail.ru/**', 'https://overpass.kumi.systems/**']) await page.route(h, (r) => {
     const q = decodeURIComponent(r.request().url());

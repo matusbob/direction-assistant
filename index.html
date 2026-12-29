@@ -227,6 +227,9 @@ flex:none;
 <button type="button" id="exploreIxBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblExploreIx">Explore intersections</span></button>
 <button type="button" id="searchBtn" class="quickbtn" aria-haspopup="dialog"><span id="lblSearch">Search for a place</span></button>
 <button type="button" id="trackStopBtn" class="quickbtn wide" hidden></button>
+<button type="button" id="tripInfoBtn" class="quickbtn wide" hidden><span id="lblTripInfo">Where am I on the trip</span></button>
+<button type="button" id="tripNextBtn" class="quickbtn wide" hidden><span id="lblTripNext">I got off: go on</span></button>
+<button type="button" id="tripStopBtn" class="quickbtn wide" hidden><span id="lblTripStop">End the public transport trip</span></button>
 <button type="button" id="repeatLastBtn" class="quickbtn"><span id="lblRepeatLast">Repeat last announcement</span></button>
 <button type="button" id="historyBtn" class="quickbtn"><span id="lblHistory">Announcement history</span></button>
 <button type="button" id="shareLocBtn" class="quickbtn"><span id="lblShareLoc">Share my location</span></button>
@@ -497,6 +500,23 @@ flex:none;
 <option value="half">The last instructions and halfway</option>
 <option value="thirds">The last instructions, thirds and halfway</option>
 </select>
+<label for="rideProgress" id="lblRideProgress">On a train, bus or tram, say how much of the ride is done</label>
+<select id="rideProgress">
+<option value="off">No</option>
+<option value="50,90">50 and 90 %</option>
+<option value="25,50,75,90">25, 50, 75 and 90 %</option>
+<option value="20,50,75,90,95" selected>20, 50, 75, 90 and 95 %</option>
+</select>
+<label for="rideDepCount" id="lblRideDepCount">Before a train, bus or tram leaves, count down by its timetable</label>
+<select id="rideDepCount">
+<option value="off">No</option>
+<option value="300,180,120,60,0">5, 3, 2 and 1 min and now</option>
+<option value="300,180,120,60,30,0" selected>5, 3, 2 and 1 min, about 30 s and now</option>
+</select>
+<div class="toggle">
+<input type="checkbox" id="rideStops" checked>
+<label for="rideStops" style="margin:0;" id="lblRideStops">On a train, bus or tram, say the next stop</label>
+</div>
 <label for="planFocus" id="lblPlanFocus">After planning, put the cursor on</label>
 <select id="planFocus">
 <option value="shortest" selected>The shortest route</option>
@@ -666,13 +686,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 65</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 66</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 65;
+const APP_VERSION = 66;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -739,7 +759,7 @@ lblShowNavSteps: "During route navigation, list all points of the route on the m
 lblFocusNavStep: "When route navigation starts, move the screen reader to the current point in the route instructions, and keep it on the current point when the next one becomes current",
 planSave: "Save to my routes", planSaved: "Saved to Saved routes as \u201c{name}\u201d. There you can add a note to each point, delete points and navigate it again.",
 planSaveWait: "Adding the street names first, the route will be saved in a moment.", planAlreadySaved: "This route is already in Saved routes.",
-planSameAs: "same route as {v}", planVariantFailed: "couldn't be loaded", editNoteBtn: "Note", notePrompt: "Your note for this point (said when you reach it):", noteWord: "note", navStepsTitle: "Route instructions", rpDist: "{d} from you.", lblStartCheckM: "At the start of a route, every 5 m say whether I'm getting closer to the point, for the first", scOk: "Right way, {d}.", scAway: "Careful, you are moving away. The point is {dir}, {d}.", scSide: "You are not getting closer. The point is {dir}, {d}.", lblPlanFocus: "After planning, put the cursor on", lblProgressSay: "Say how much of the route is left", lblRecentFirst: "In Saved routes, put the places and routes I used (or saved) most recently at the top", lblRecentLabelsOn: "When I name a point (marking, saving a place), offer the names I used last at the top, my own names too", lblStraightEndOn: "After the last turn, say that it is straight on all the way to the destination (\"Then straight on all the way to the destination, 120 m.\")", straightToEnd: "Then straight on all the way to the destination, {d}.", straightWhole: "The whole route is straight on, {d}.", planTurns: "{n} turns", planNoTurns: "no turns, straight on", optProgLast: "The last 2 instructions", optProgHalf: "The last instructions and halfway", optProgThirds: "The last instructions, thirds and halfway", progLast: "This is the last instruction before the destination.", progLeft1: "1 more instruction to the destination.", progLeft2: "2 more instructions to the destination.", progThird: "A third of the route behind you, {d} to the destination.", progHalf: "Halfway, {d} to the destination.", progTwoThirds: "Two thirds of the route behind you, {d} to the destination.", optPlanFocusShortest: "The shortest route", rpWhen: "Say my note early too: {w}", whenAt: "no, only at the point", whenBefore: "also {d} before the point", whenBtn: "Early", saidWord: "said", sayAtPrompt: "At the point it is always said. How many metres before the point should it also be said (for example 20)? 0 = only at the point:", sayAtSet: "It will be said {w}.", lblNoteAhead: "Also say my notes to route points this far before the point (at the point they are always said)", optNoteAtPoint: "No, only at the point", optNoteBefore: "Also {d} before", noteAhead: "In {d}: {note}", rpNoNote: "No note of yours.", rpGoHere: "Go to this point now (make it the current target)", rpAddNote: "Add my own note (said when I reach this point)", rpEditNote: "Change or remove my note", rpNoteSaved: "Note saved. It will be said at this point, also next time on this route.", rpNoteThisTime: "Note saved for this navigation. To keep it for next time, save the route.", rpNoteRemoved: "Note removed.", rpSaveRoute: "Save this route (with my notes)", rpAround: "Places around this point", placesAroundTitle: "Around {p}", rpSavePlace: "Save this point as my place", rpPlaceName: "Name of the place:", rpMore: "More options for this point (route, follow…)",
+planSameAs: "same route as {v}", planVariantFailed: "couldn't be loaded", editNoteBtn: "Note", notePrompt: "Your note for this point (said when you reach it):", noteWord: "note", navStepsTitle: "Route instructions", rpDist: "{d} from you.", lblStartCheckM: "At the start of a route, every 5 m say whether I'm getting closer to the point, for the first", scOk: "Right way, {d}.", scAway: "Careful, you are moving away. The point is {dir}, {d}.", scSide: "You are not getting closer. The point is {dir}, {d}.", lblPlanFocus: "After planning, put the cursor on", lblProgressSay: "Say how much of the route is left", lblRideProgress: "On a train, bus or tram, say how much of the ride is done", lblRideStops: "On a train, bus or tram, say the next stop", lblTripInfo: "Where am I on the trip", lblTripNext: "I got off: go on", lblTripStop: "End the public transport trip", actTransit: "Connections by train, bus or tram", transitHere: "Train, bus, tram here", transitTitle: "Connections to {p}", transitLoading: "Looking for connections…", transitFound: "Connections: {n}, the earliest first.", transitNone: "No connection found. Transitous knows Slovak trains and Bratislava's trams and buses, not the town buses of other towns.", transitError: "The timetable service didn't answer. Try again in a moment.", transitLater: "Later connections", transitAttrib: "Timetables: Transitous (transitous.org) and its sources; maps © OpenStreetMap contributors", itHead: "Leaves {dep} ({in}), arrives {arr}, {dur} min", itIn: "in {n} min", itNow: "now", itNoTransfer: "no change", itTransfers: "changes: {n}", itTitle: "Connection {dep} to {arr}", tlWalk: "walk {min} min to {p}", tlRide: "{mode} {line} towards {dir}, leaves {dep} from {from}", tlTrack: "(platform or track {t})", tlArr: "arrives {arr} at {to}", tlStops: "{n} stops on the way", tmTrain: "train", tmBus: "bus", tmTram: "tram", tmTrolley: "trolleybus", tmMetro: "metro", tmFerry: "ferry", tripHere: "where you are", tripStart: "Start the trip", tripWalk: "On foot to {p}.", tripDone: "You have arrived: {p}. The trip is over.", tripStopped: "The public transport trip has ended.", tripThen: "Then: {x}.", rideBoard: "Get on: {mode} {line} towards {dir}, leaves {dep} from {from}.", rideOff: "Get off at {p}, arriving {arr}, {n} stops before it.", rideScheduled: "Times are as timetabled.", rideStatus: "{mode} {line} to {p}", rideDepIn: "It leaves in {n} min by the timetable.", rideDepNow: "It leaves now by the timetable.", rideDepSec: "It leaves in about {n} seconds by the timetable.", lblRideDepCount: "Before a train, bus or tram leaves, count down by its timetable", optDepMin: "5, 3, 2 and 1 min and now", optDepSec: "5, 3, 2 and 1 min, about 30 s and now", rideProgressSay: "{n} % of the ride done, {d} to {p}, arriving {arr}.", rideNext: "Next stop: {p}, {t}.", ridePrepare: "Prepare to get off: the next stop is {p}.", rideNear: "Prepare to get off: {p} in about {d}.", rideArrive: "Get off: {p}.", lblRecentFirst: "In Saved routes, put the places and routes I used (or saved) most recently at the top", lblRecentLabelsOn: "When I name a point (marking, saving a place), offer the names I used last at the top, my own names too", lblStraightEndOn: "After the last turn, say that it is straight on all the way to the destination (\"Then straight on all the way to the destination, 120 m.\")", straightToEnd: "Then straight on all the way to the destination, {d}.", straightWhole: "The whole route is straight on, {d}.", planTurns: "{n} turns", planNoTurns: "no turns, straight on", optProgLast: "The last 2 instructions", optProgHalf: "The last instructions and halfway", optProgThirds: "The last instructions, thirds and halfway", progLast: "This is the last instruction before the destination.", progLeft1: "1 more instruction to the destination.", progLeft2: "2 more instructions to the destination.", progThird: "A third of the route behind you, {d} to the destination.", progHalf: "Halfway, {d} to the destination.", progTwoThirds: "Two thirds of the route behind you, {d} to the destination.", optPlanFocusShortest: "The shortest route", rpWhen: "Say my note early too: {w}", whenAt: "no, only at the point", whenBefore: "also {d} before the point", whenBtn: "Early", saidWord: "said", sayAtPrompt: "At the point it is always said. How many metres before the point should it also be said (for example 20)? 0 = only at the point:", sayAtSet: "It will be said {w}.", lblNoteAhead: "Also say my notes to route points this far before the point (at the point they are always said)", optNoteAtPoint: "No, only at the point", optNoteBefore: "Also {d} before", noteAhead: "In {d}: {note}", rpNoNote: "No note of yours.", rpGoHere: "Go to this point now (make it the current target)", rpAddNote: "Add my own note (said when I reach this point)", rpEditNote: "Change or remove my note", rpNoteSaved: "Note saved. It will be said at this point, also next time on this route.", rpNoteThisTime: "Note saved for this navigation. To keep it for next time, save the route.", rpNoteRemoved: "Note removed.", rpSaveRoute: "Save this route (with my notes)", rpAround: "Places around this point", placesAroundTitle: "Around {p}", rpSavePlace: "Save this point as my place", rpPlaceName: "Name of the place:", rpMore: "More options for this point (route, follow…)",
 placesNearest: "Showing the {n} nearest places.",
 catStreets: "Streets and roads", catIntersections: "Intersections", kindStreet: "Street", approxWord: "position approximate",
 showMore: "Show {n} more", streetsFound: "{n} streets found.", ixsFound: "{n} intersections found.", allFound: "Found: {p} places, {s} streets, {i} intersections.", showingNearest: "Showing the {m} nearest; more with the button at the end of the list.",
@@ -1006,7 +1026,7 @@ lblShowNavSteps: "Počas navigácie trasy zobraziť na hlavnej obrazovke všetky
 lblFocusNavStep: "Po spustení navigácie trasy presunúť kurzor čítačky na aktuálny bod v pokynoch trasy a držať ho na aktuálnom bode, keď sa aktuálnym stane ďalší",
 planSave: "Uložiť medzi moje trasy", planSaved: "Uložené v Uložených trasách ako \u201e{name}\u201c. Tam môžete ku každému bodu pridať poznámku, body zmazať a trasu znova navigovať.",
 planSaveWait: "Najprv sa doplnia názvy ulíc, trasa sa uloží o chvíľu.", planAlreadySaved: "Táto trasa už je v Uložených trasách.",
-planSameAs: "rovnaká trasa ako {v}", planVariantFailed: "nepodarilo sa načítať", editNoteBtn: "Poznámka", notePrompt: "Vaša poznámka k tomuto bodu (povie sa, keď k nemu prídete):", noteWord: "poznámka", navStepsTitle: "Pokyny trasy", rpDist: "Od vás {d}.", lblStartCheckM: "Na začiatku trasy každých 5 m povedať, či sa približujem k bodu, počas prvých", scOk: "Dobrý smer, {d}.", scAway: "Pozor, vzďaľujete sa. Bod je {dir}, {d}.", scSide: "Nepribližujete sa. Bod je {dir}, {d}.", lblPlanFocus: "Po naplánovaní dať kurzor na", lblProgressSay: "Hlásiť, koľko ostáva do cieľa", lblRecentFirst: "V Uložených trasách dať navrch miesta a trasy, ktoré som naposledy použil (alebo uložil)", lblRecentLabelsOn: "Keď pomenúvam bod (označenie, uloženie miesta), ponúknuť navrchu názvy, ktoré som naposledy použil, aj moje vlastné", lblStraightEndOn: "Po poslednej odbočke povedať, že už je to stále rovno až do cieľa („Potom už stále rovno až do cieľa, 120 m.“)", straightToEnd: "Potom už stále rovno až do cieľa, {d}.", straightWhole: "Celá trasa je stále rovno, {d}.", planTurns: "odbočiek: {n}", planNoTurns: "bez odbočiek, stále rovno", optProgLast: "Posledné 2 pokyny", optProgHalf: "Posledné pokyny a polovicu trasy", optProgThirds: "Posledné pokyny, tretiny a polovicu trasy", progLast: "Toto je posledný pokyn pred cieľom.", progLeft1: "Do cieľa ešte 1 pokyn.", progLeft2: "Do cieľa ešte 2 pokyny.", progThird: "Tretina trasy za vami, do cieľa {d}.", progHalf: "Polovica trasy, do cieľa {d}.", progTwoThirds: "Dve tretiny trasy za vami, do cieľa {d}.", optPlanFocusShortest: "Najkratšiu trasu", rpWhen: "Povedať moju poznámku aj vopred: {w}", whenAt: "nie, len pri bode", whenBefore: "aj {d} pred bodom", whenBtn: "Vopred", saidWord: "povie sa", sayAtPrompt: "Pri bode sa povie vždy. Koľko metrov pred bodom ju povedať aj vopred (napríklad 20)? 0 = len pri bode:", sayAtSet: "Povie sa {w}.", lblNoteAhead: "Moje poznámky k bodom trasy povedať aj vopred (pri bode sa povedia vždy)", optNoteAtPoint: "Nie, len pri bode", optNoteBefore: "Aj {d} pred bodom", noteAhead: "Za {d}: {note}", rpNoNote: "Bez vašej poznámky.", rpGoHere: "Ísť teraz k tomuto bodu (nastaviť ho ako aktuálny cieľ)", rpAddNote: "Pridať vlastnú poznámku (povie sa pri tomto bode)", rpEditNote: "Zmeniť alebo zmazať moju poznámku", rpNoteSaved: "Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.", rpNoteThisTime: "Poznámka platí pre túto navigáciu. Aby zostala aj nabudúce, uložte trasu.", rpNoteRemoved: "Poznámka zmazaná.", rpSaveRoute: "Uložiť túto trasu (aj s mojimi poznámkami)", rpAround: "Okolie tohto bodu", placesAroundTitle: "Okolie: {p}", rpSavePlace: "Uložiť tento bod ako moje miesto", rpPlaceName: "Názov miesta:", rpMore: "Ďalšie možnosti bodu (trasa, sledovanie…)",
+planSameAs: "rovnaká trasa ako {v}", planVariantFailed: "nepodarilo sa načítať", editNoteBtn: "Poznámka", notePrompt: "Vaša poznámka k tomuto bodu (povie sa, keď k nemu prídete):", noteWord: "poznámka", navStepsTitle: "Pokyny trasy", rpDist: "Od vás {d}.", lblStartCheckM: "Na začiatku trasy každých 5 m povedať, či sa približujem k bodu, počas prvých", scOk: "Dobrý smer, {d}.", scAway: "Pozor, vzďaľujete sa. Bod je {dir}, {d}.", scSide: "Nepribližujete sa. Bod je {dir}, {d}.", lblPlanFocus: "Po naplánovaní dať kurzor na", lblProgressSay: "Hlásiť, koľko ostáva do cieľa", lblRideProgress: "Vo vlaku, autobuse alebo električke hlásiť, koľko z jazdy je za mnou", lblRideStops: "Vo vlaku, autobuse alebo električke hlásiť ďalšiu zastávku", lblTripInfo: "Kde som na ceste", lblTripNext: "Vystúpil som, pokračovať", lblTripStop: "Ukončiť cestu verejnou dopravou", actTransit: "Spojenie vlakom, autobusom alebo električkou", transitHere: "Vlak, bus, električka sem", transitTitle: "Spojenia do: {p}", transitLoading: "Hľadám spojenia…", transitFound: "Spojení: {n}, najskoršie prvé.", transitNone: "Spojenie sa nenašlo. Transitous pozná vlaky na Slovensku a električky a autobusy v Bratislave, mestské autobusy iných miest nie.", transitError: "Služba cestovných poriadkov neodpovedá. Skúste to o chvíľu znova.", transitLater: "Neskoršie spojenia", transitAttrib: "Cestovné poriadky: Transitous (transitous.org) a jeho zdroje; mapy © prispievatelia OpenStreetMap", itHead: "Odchod {dep} ({in}), príchod {arr}, {dur} min", itIn: "o {n} min", itNow: "teraz", itNoTransfer: "bez prestupu", itTransfers: "prestupy: {n}", itTitle: "Spojenie {dep} – {arr}", tlWalk: "pešo {min} min do: {p}", tlRide: "{mode} {line} smer {dir}, odchod {dep} z: {from}", tlTrack: "(nástupište alebo koľaj {t})", tlArr: "príchod {arr} do: {to}", tlStops: "zastávky po ceste: {n}", tmTrain: "vlak", tmBus: "autobus", tmTram: "električka", tmTrolley: "trolejbus", tmMetro: "metro", tmFerry: "loď", tripHere: "kde ste", tripStart: "Spustiť cestu", tripWalk: "Pešo do: {p}.", tripDone: "Ste v cieli: {p}. Cesta skončila.", tripStopped: "Cesta verejnou dopravou je ukončená.", tripThen: "Potom: {x}.", rideBoard: "Nastúpte: {mode} {line} smer {dir}, odchod {dep} z: {from}.", rideOff: "Vystúpite: {p}, príchod {arr}, zastávok pred ňou: {n}.", rideScheduled: "Časy sú podľa cestovného poriadku.", rideStatus: "{mode} {line} do: {p}", rideDepIn: "Odchod podľa cestovného poriadku o {n} min.", rideDepNow: "Odchod podľa cestovného poriadku teraz.", rideDepSec: "Odchod podľa cestovného poriadku približne o {n} sekúnd.", lblRideDepCount: "Pred odchodom vlaku, autobusu alebo električky odpočítavať podľa cestovného poriadku", optDepMin: "5, 3, 2 a 1 min a teraz", optDepSec: "5, 3, 2 a 1 min, približne 30 s a teraz", rideProgressSay: "Za vami je {n} % jazdy, do: {p} ešte {d}, príchod {arr}.", rideNext: "Ďalšia zastávka: {p}, {t}.", ridePrepare: "Pripravte sa vystúpiť: ďalšia zastávka je {p}.", rideNear: "Pripravte sa vystúpiť: {p} o asi {d}.", rideArrive: "Vystúpte: {p}.", lblRecentFirst: "V Uložených trasách dať navrch miesta a trasy, ktoré som naposledy použil (alebo uložil)", lblRecentLabelsOn: "Keď pomenúvam bod (označenie, uloženie miesta), ponúknuť navrchu názvy, ktoré som naposledy použil, aj moje vlastné", lblStraightEndOn: "Po poslednej odbočke povedať, že už je to stále rovno až do cieľa („Potom už stále rovno až do cieľa, 120 m.“)", straightToEnd: "Potom už stále rovno až do cieľa, {d}.", straightWhole: "Celá trasa je stále rovno, {d}.", planTurns: "odbočiek: {n}", planNoTurns: "bez odbočiek, stále rovno", optProgLast: "Posledné 2 pokyny", optProgHalf: "Posledné pokyny a polovicu trasy", optProgThirds: "Posledné pokyny, tretiny a polovicu trasy", progLast: "Toto je posledný pokyn pred cieľom.", progLeft1: "Do cieľa ešte 1 pokyn.", progLeft2: "Do cieľa ešte 2 pokyny.", progThird: "Tretina trasy za vami, do cieľa {d}.", progHalf: "Polovica trasy, do cieľa {d}.", progTwoThirds: "Dve tretiny trasy za vami, do cieľa {d}.", optPlanFocusShortest: "Najkratšiu trasu", rpWhen: "Povedať moju poznámku aj vopred: {w}", whenAt: "nie, len pri bode", whenBefore: "aj {d} pred bodom", whenBtn: "Vopred", saidWord: "povie sa", sayAtPrompt: "Pri bode sa povie vždy. Koľko metrov pred bodom ju povedať aj vopred (napríklad 20)? 0 = len pri bode:", sayAtSet: "Povie sa {w}.", lblNoteAhead: "Moje poznámky k bodom trasy povedať aj vopred (pri bode sa povedia vždy)", optNoteAtPoint: "Nie, len pri bode", optNoteBefore: "Aj {d} pred bodom", noteAhead: "Za {d}: {note}", rpNoNote: "Bez vašej poznámky.", rpGoHere: "Ísť teraz k tomuto bodu (nastaviť ho ako aktuálny cieľ)", rpAddNote: "Pridať vlastnú poznámku (povie sa pri tomto bode)", rpEditNote: "Zmeniť alebo zmazať moju poznámku", rpNoteSaved: "Poznámka uložená. Povie sa pri tomto bode, aj nabudúce na tejto trase.", rpNoteThisTime: "Poznámka platí pre túto navigáciu. Aby zostala aj nabudúce, uložte trasu.", rpNoteRemoved: "Poznámka zmazaná.", rpSaveRoute: "Uložiť túto trasu (aj s mojimi poznámkami)", rpAround: "Okolie tohto bodu", placesAroundTitle: "Okolie: {p}", rpSavePlace: "Uložiť tento bod ako moje miesto", rpPlaceName: "Názov miesta:", rpMore: "Ďalšie možnosti bodu (trasa, sledovanie…)",
 placesNearest: "Zobrazujem {n} najbližších miest.",
 catStreets: "Ulice a cesty", catIntersections: "Križovatky", kindStreet: "Ulica", approxWord: "poloha približne",
 showMore: "Zobraziť ďalších {n}", streetsFound: "Nájdených ulíc: {n}.", ixsFound: "Nájdených križovatiek: {n}.", allFound: "Nájdené: miest {p}, ulíc {s}, križovatiek {i}.", showingNearest: "Zobrazujem {m} najbližších, ďalšie tlačidlom na konci zoznamu.",
@@ -1265,7 +1285,7 @@ document.getElementById('lblRecordVoiceFeedback').textContent = t('lblRecordVoic
 document.getElementById('lblTotalDist').textContent = t('lblTotalDist');
 document.getElementById('lblAutoStart').textContent = t('lblAutoStart');
 document.getElementById('lblPauseOnLeave').textContent = t('lblPauseOnLeave');
-['hStraight','hVoice','hRoute','hCross','hRouteSay','hOther','hNav','lblNavLogOn','lblNavLogBtn','lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblBeaconOn','lblNoteAhead','lblStartCheckM','lblProgressSay','lblStraightEndOn','lblPlanFocus','lblRecentLabelsOn','lblRecentFirst','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblExploreIx','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
+['hStraight','hVoice','hRoute','hCross','hRouteSay','hOther','hNav','lblNavLogOn','lblNavLogBtn','lblLiveDistOn','lblAlongLegOn','lblNextTurnOn','lblRouteIntroOn','lblSharedRoutes','lblStations','lblNavVibes','lblRouteNameStreets','lblAutoRecalc','lblOwnCrossOnRoutes','lblCrossIxOn','lblReportMap','lblSwingFilter','lblSwingOnCrossing','lblSoundsInSilent','lblMarkCrossing','lblCrossStraightOn','lblCrossThreshold','lblCrossConfirmEvery','lblStartAlignOn','lblOffRouteHint','lblOffRouteCourse','lblRouteAnnounceEvery','lblPointDistOn','lblPieceDistOn','lblTurnConfirmOn','lblBeaconOn','lblNoteAhead','lblStartCheckM','lblProgressSay','lblStraightEndOn','lblRideProgress','lblRideStops','lblRideDepCount','lblTripInfo','lblTripNext','lblTripStop','lblPlanFocus','lblRecentLabelsOn','lblRecentFirst','lblApproachCues','lblApproachNow','lblNearbyKinds','lblRecalc','lblShowNavSteps','navStepsTitle','lblPlaces','lblExploreIx','lblSearch','lblDirStyle','lblLiveLocation','lblShowQuickBar','lblFastGps','lblOffRouteDist','quickBarTitle','lblRepeatLast','lblHistory','lblCompass','lblShareLoc','lblSavePlace','lblRoutePoints','lblOsmAttrib','lblOwnPoi','lblFocusNavStep'].forEach((id) => { document.getElementById(id).textContent = t(id); });
 document.getElementById('appVersion').textContent = t('versionWord') + ' ' + APP_VERSION + (NATIVE_VERSION ? ' · Android ' + NATIVE_VERSION : '');
 document.getElementById('lblRecWhereAmI').textContent = t('lblWhereAmI');
 document.getElementById('lblRecRepeat').textContent = t('lblRepeatLast');
@@ -1280,6 +1300,8 @@ approachCues.options[0].text = t('optApproachOff');
 noteAhead.options[0].text = t('optNoteAtPoint');
 for(let k = 1; k < noteAhead.options.length; k++) noteAhead.options[k].text = t('optNoteBefore').replace('{d}', noteAhead.options[k].value + ' m');
 startCheckM.options[0].text = t('optNo');
+rideProgress.options[0].text = t('optNo');
+['optNo', 'optDepMin', 'optDepSec'].forEach((k, i) => { rideDepCount.options[i].text = t(k); });
 ['optNo', 'optProgLast', 'optProgHalf', 'optProgThirds'].forEach((k, i) => { progressSay.options[i].text = t(k); });
 planFocus.options[0].text = t('optPlanFocusShortest');
 for(let k = 1; k < planFocus.options.length; k++) planFocus.options[k].text = t(planFocus.options[k].value);
@@ -1436,6 +1458,9 @@ const startCheckM = document.getElementById('startCheckM');
 const planFocus = document.getElementById('planFocus');
 const progressSay = document.getElementById('progressSay');
 const straightEndOn = document.getElementById('straightEndOn');
+const rideProgress = document.getElementById('rideProgress');
+const rideStops = document.getElementById('rideStops');
+const rideDepCount = document.getElementById('rideDepCount');
 const recentLabelsOn = document.getElementById('recentLabelsOn');
 const recentFirst = document.getElementById('recentFirst');
 const nearbyKinds = document.getElementById('nearbyKinds');
@@ -1741,7 +1766,7 @@ wakeLock.addEventListener('release', () => { wakeLock = null; });
 }
 async function releaseWakeLock(){
 if(NATIVE){ if(!trackTarget) nativeCall('keepScreenOn', false); return; }
-if(!wakeLock || trackTarget) return;
+if(!wakeLock || trackTarget || (trip && trip.ride)) return;
 try{ await wakeLock.release(); }catch(e){}
 wakeLock = null;
 }
@@ -2269,6 +2294,7 @@ stopStepEstimate();
 if(index >= activeRoute.waypoints.length){
 playChime('done');
 const lastWp = activeRoute.waypoints[activeRoute.waypoints.length - 1];
+routeCompleted = true;
 const doneMsg = lastWp.label + ". " + t('routeDone');
 announceEvent(doneMsg);
 if(voiceMode.value !== 'off') speak(doneMsg);
@@ -2337,6 +2363,7 @@ const afterNextIndex = nextIndex + 1;
 
 if(afterNextIndex >= activeRoute.waypoints.length){
 playChime('done');
+routeCompleted = true;
 const doneMsg = next.label + ". " + t('routeDone');
 announceEvent(doneMsg);
 if(voiceMode.value !== 'off') speak(doneMsg);
@@ -2805,6 +2832,7 @@ offRouteStreak = 0; offRouteFlag = false; lastDistToTarget = null; minDistToTarg
 
 if(nextIndex >= activeRoute.waypoints.length){
 playChime('done');
+routeCompleted = true;
 const doneMsg = (approach ? t('nowWord') + ' ' : '') + wp.label + ". " + (wp.arrival ? wp.arrival + ' ' : '') + t('routeDone');
 announceEvent(doneMsg);
 if(voiceMode.value !== 'off') speak(doneMsg);
@@ -3165,7 +3193,10 @@ if(voiceMode.value !== 'off') speak(t('routeNavStart') + ". " + t('routeNext') +
 }
 }
 
+let routeCompleted = false;
 function stopRouteNav(finished){
+const completed = finished && routeCompleted;
+routeCompleted = false;
 if(navLog && !navLog.stoppedAt){ navLog.events.push([navLogSec(), finished ? '(stop: finished or recalculated)' : '(stop)']); navLog.stoppedAt = Date.now(); navLogSave(); }
 running = false;
 releaseWakeLock();
@@ -3196,6 +3227,8 @@ renderNavSteps(true);
 if(!routePointsOverlay.hidden) closeRoutePoints();
 navPaused = false;
 
+// A walk of a public transport trip: arrived, the next part; stopped by you, the trip ends
+if(trip && trip.walking){ trip.walking = false; if(completed){ trip.i++; setTimeout(tripLegStart, 1500); } else if(!finished) tripEnd(true); }
 if(!finished){
 announceEvent(t('routeStopped').replace(/\.$/, '') + '. ' + t('stoppedSub'));
 announce(t('routeStopped'), t('stoppedSub'));
@@ -4597,6 +4630,7 @@ saveRoute({ id: id, name: pl.name, createdAt: Date.now(), waypoints: [wp] });
 if(!pl.address) attachAddress(id, pl.lat, pl.lon);
 sayEvent(t('pointSaved') + ': ' + pl.name);
 }).id = 'actSaveBtn';
+sheetButton(body, t('actTransit'), () => openTransit(pl)).id = 'actTransitBtn';
 const a = sheetEl('a', 'sheet-btn', t('actGoogleTransit'));
 a.id = 'actTransitLink';
 a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + pl.lat.toFixed(6) + ',' + pl.lon.toFixed(6) + '&travelmode=transit';
@@ -4605,6 +4639,269 @@ body.appendChild(a);
 }
 };
 openSheet(sheet);
+}
+
+// ---------- Public transport: connections and a trip on foot + train, bus or tram (version 66) ----------
+// Connections from Transitous (transitous.org, free and open, from public timetables: Slovak trains, Bratislava's
+// trams and buses; not the town buses of other towns; times as timetabled, no live delays in Slovakia). A trip: each
+// walk with the usual walking navigation; each ride followed by GPS: how much is done, the next stop, "prepare to get
+// off" and "get off"; before it leaves, the minutes to its timetabled departure.
+const TRANSIT_API = 'https://api.transitous.org/api/v4/plan';
+let trip = null;
+const fmtClock = (iso) => new Date(iso).toLocaleTimeString(lang === 'sk' ? 'sk-SK' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+const isRail = (m) => !/BUS|TRAM|TROLLEY|COACH|FERRY|CABLE|GONDOLA|FUNICULAR/.test(m || '');
+function modeWord(l){
+const m = l.mode || '';
+if(/TRAM/.test(m)) return t('tmTram');
+if(/TROLLEY/.test(m)) return t('tmTrolley');
+if(/BUS|COACH/.test(m)) return t('tmBus');
+if(/SUBWAY|METRO/.test(m)) return t('tmMetro');
+if(/FERRY/.test(m)) return t('tmFerry');
+return t('tmTrain');
+}
+const legName = (l) => (l.displayName || l.routeShortName || l.tripShortName || '').trim();
+const trackOf = (st) => st.track || st.scheduledTrack || '';
+const stopName = (st, pl) => (st.name === 'END' ? pl.name : st.name === 'START' ? t('tripHere') : st.name);
+function legText(l, pl){
+if(l.mode === 'WALK') return t('tlWalk').replace('{min}', Math.max(1, Math.round(l.duration / 60))).replace('{p}', stopName(l.to, pl));
+const tr = trackOf(l.from), n = (l.intermediateStops || []).length;
+return t('tlRide').replace('{mode}', modeWord(l)).replace('{line}', legName(l)).replace('{dir}', l.headsign || stopName(l.to, pl)).replace('{dep}', fmtClock(l.startTime)).replace('{from}', l.from.name)
++ (tr ? ' ' + t('tlTrack').replace('{t}', tr) : '') + ', ' + t('tlArr').replace('{arr}', fmtClock(l.endTime)).replace('{to}', stopName(l.to, pl)) + (n ? ', ' + t('tlStops').replace('{n}', n) : '');
+}
+function itinText(it, pl){
+const mins = Math.round((new Date(it.startTime).getTime() - Date.now()) / 60000);
+const head = t('itHead').replace('{dep}', fmtClock(it.startTime)).replace('{in}', mins > 0 ? t('itIn').replace('{n}', mins) : t('itNow')).replace('{arr}', fmtClock(it.endTime)).replace('{dur}', Math.round(it.duration / 60))
++ ', ' + (it.transfers ? t('itTransfers').replace('{n}', it.transfers) : t('itNoTransfer'));
+return head + ': ' + it.legs.map((l) => legText(l, pl)).join('; ').replace(/\.$/, '') + '.';
+}
+function transitAttrib(body){
+const a = sheetEl('a', 'sheet-text', t('transitAttrib'));
+a.href = 'https://transitous.org/sources/'; a.target = '_blank'; a.rel = 'noopener'; a.style.display = 'block';
+body.appendChild(a);
+}
+function openTransit(pl){
+const st = { msg: t('transitLoading'), its: [], next: null, busy: false };
+const sheet = {
+title: () => t('transitTitle').replace('{p}', pl.name), trigger: null,
+render(body){
+body.appendChild(sheetEl('p', 'sheet-text', st.msg)).id = 'transitMsg';
+st.its.forEach((it, n) => { sheetButton(body, itinText(it, pl), () => openTransitItin(it, pl)).dataset.it = n; });
+if(st.next && !st.busy) sheetButton(body, t('transitLater'), () => load(st.next)).id = 'transitLaterBtn';
+transitAttrib(body);
+}
+};
+async function load(cursor){
+if(st.busy) return;
+st.busy = true; st.msg = t('transitLoading');
+if(topSheet() === sheet) renderSheet();
+announceEvent(st.msg, true);
+let pos = null;
+try{ pos = await getPosition(); }catch(e){}
+if(!pos){ st.busy = false; st.msg = t('locUnavailable'); if(topSheet() === sheet) renderSheet(); sayEvent(st.msg); return; }
+const url = TRANSIT_API + '?fromPlace=' + pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6) + '&toPlace=' + pl.lat.toFixed(6) + ',' + pl.lon.toFixed(6)
++ '&time=' + encodeURIComponent(new Date().toISOString()) + '&numItineraries=5' + (cursor ? '&pageCursor=' + encodeURIComponent(cursor) : '');
+const d = await fetchJson(url, 25000);
+st.busy = false;
+const its = d && Array.isArray(d.itineraries) ? d.itineraries.filter((it) => it.legs && it.legs.some((l) => l.mode !== 'WALK')) : null;
+if(!its) st.msg = t('transitError');
+else if(!its.length) st.msg = t('transitNone');
+else {
+// The same train from two timetable sources (Slovak and foreign): once
+const key = (it) => it.legs.filter((l) => l.mode !== 'WALK').map((l) => l.startTime + '|' + l.endTime).join(',');
+const all = (cursor ? st.its : []).concat(its), seen = {};
+st.its = all.filter((it) => { const k = key(it); if(seen[k]) return false; seen[k] = true; return true; }); st.next = d.nextPageCursor || null; st.msg = t('transitFound').replace('{n}', st.its.length); }
+if(topSheet() === sheet){
+renderSheet();
+const first = sheetBody.querySelector('[data-it="' + (cursor && its && its.length ? Math.max(0, st.its.length - its.length) : 0) + '"]');
+if(first) first.focus();
+}
+sayEvent(st.msg + (its && its.length ? ' ' + itinText(its[0], pl) : ''));
+}
+openSheet(sheet);
+load(null);
+}
+// One connection: every part, the stops on the way with their times; start it
+function openTransitItin(it, pl){
+openSheet({
+title: () => t('itTitle').replace('{dep}', fmtClock(it.startTime)).replace('{arr}', fmtClock(it.endTime)),
+render(body){
+sheetButton(body, t('tripStart'), () => startTrip(it, pl), true).id = 'tripStartBtn';
+const ol = body.appendChild(sheetEl('ol', 'sheet-list', ''));
+it.legs.forEach((l) => {
+const li = ol.appendChild(sheetEl('li', 'sheet-text', legText(l, pl).replace(/\.$/, '') + '.'));
+if(l.mode !== 'WALK' && (l.intermediateStops || []).length){
+const ul = li.appendChild(sheetEl('ul', 'sheet-list', ''));
+l.intermediateStops.forEach((s) => { ul.appendChild(sheetEl('li', 'sheet-text', s.name + ', ' + fmtClock(s.arrival || s.departure))); });
+}
+});
+transitAttrib(body);
+}
+});
+}
+function startTrip(it, pl){
+if(running || recording){ sayEvent(t('stopFirst')); return; }
+closeSheet(true);
+if(trip) tripEnd(false);
+trip = { it: it, pl: pl, i: 0, ride: null, walking: false };
+updateTripButtons();
+tripLegStart();
+}
+function tripLegStart(){
+if(!trip) return;
+const legs = trip.it.legs;
+if(trip.i >= legs.length){ playChime('done'); sayEvent(t('tripDone').replace('{p}', trip.pl.name)); tripEnd(false); return; }
+const l = legs[trip.i];
+if(l.mode === 'WALK') tripWalk(l);
+else rideStart(l);
+}
+async function tripWalk(l){
+const to = { name: stopName(l.to, trip.pl), lat: l.to.lat, lon: l.to.lon };
+let pos = null;
+try{ pos = await getPosition(); }catch(e){}
+if(!trip) return;
+if(!pos){ sayEvent(t('errNoGPS')); return; }
+const lat = pos.coords.latitude, lon = pos.coords.longitude;
+// Already there (a stop right where you stand, or a few steps from where you got off): the next part
+if(haversineMeters(lat, lon, to.lat, to.lon) < 40 || (l.distance !== undefined && l.distance < 30) || haversineMeters(l.from.lat, l.from.lon, to.lat, to.lon) < 30){ trip.i++; tripLegStart(); return; }
+sayEvent(t('tripWalk').replace('{p}', to.name));
+const vs = await planAllKinds(lat, lon, to, 'planRecommended').catch(() => []);
+if(!trip) return;
+const v = (vs || []).find((x) => x.route);
+const route = v ? v.route : { id: 'trip' + Date.now().toString(36), name: to.name, waypoints: [{ lat: to.lat, lon: to.lon, label: to.name }] };
+trip.walking = true;
+updateTripButtons();
+startRouteNav(route);
+}
+// Distance along a line (list of {lat, lon}) of its point nearest to p
+function alongLine(line, cum, p){
+const kx = 111320 * Math.cos(p.lat * Math.PI / 180), ky = 110540;
+let best = Infinity, at = 0;
+for(let i = 1; i < line.length; i++){
+const ax = (line[i - 1].lon - p.lon) * kx, ay = (line[i - 1].lat - p.lat) * ky, bx = (line[i].lon - p.lon) * kx, by = (line[i].lat - p.lat) * ky;
+const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+const f = L2 > 0 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)) : 0;
+const d = Math.hypot(ax + dx * f, ay + dy * f);
+if(d < best){ best = d; at = cum[i - 1] + (cum[i] - cum[i - 1]) * f; }
+}
+return { along: at, off: best };
+}
+function rideStart(l){
+const stops = [l.from].concat(l.intermediateStops || [], [l.to]).map((x) => ({ name: stopName(x, trip.pl), lat: x.lat, lon: x.lon, time: x.arrival || x.departure, track: trackOf(x) }));
+let line = l.legGeometry && l.legGeometry.points ? decodePolyline6(l.legGeometry.points) : [];
+if(line.length < 2) line = stops.map((x) => ({ lat: x.lat, lon: x.lon }));
+const cum = [0];
+for(let i = 1; i < line.length; i++) cum.push(cum[i - 1] + haversineMeters(line[i - 1].lat, line[i - 1].lon, line[i].lat, line[i].lon));
+stops.forEach((x) => { x.along = alongLine(line, cum, x).along; });
+const r = { l: l, stops: stops, line: line, cum: cum, total: cum[cum.length - 1] || 1, rail: isRail(l.mode), said: {}, nextIdx: 1, arrived: false, near: false, prepared: false, watch: null, timer: null, dep: new Date(l.startTime).getTime(), started: false };
+trip.ride = r;
+const n = stops.length - 2, tr = stops[0].track;
+sayEvent(t('rideBoard').replace('{mode}', modeWord(l)).replace('{line}', legName(l)).replace('{dir}', l.headsign || stops[stops.length - 1].name).replace('{dep}', fmtClock(l.startTime))
+.replace('{from}', stops[0].name) + (tr ? ' ' + t('tlTrack').replace('{t}', tr) + '.' : '') + ' ' + t('rideOff').replace('{p}', stops[stops.length - 1].name).replace('{arr}', fmtClock(l.endTime)).replace('{n}', n)
++ (l.realTime ? '' : ' ' + t('rideScheduled')));
+announce(t('rideStatus').replace('{mode}', modeWord(l)).replace('{line}', legName(l)).replace('{p}', stops[stops.length - 1].name), '');
+r.watch = navigator.geolocation.watchPosition(rideGPS, () => {}, { enableHighAccuracy: true });
+r.timer = setInterval(rideTick, 3000);
+requestWakeLock();
+updateTripButtons();
+}
+// Before it leaves (setting): the time to its timetabled departure, 5, 3, 2 and 1 min, about 30 s, now. By the
+// timetable only (minutes; the bus may be a minute early or late): it says so
+function rideTick(){
+const r = trip && trip.ride;
+if(!r || r.started) return;
+const secs = (r.dep - Date.now()) / 1000;
+(rideDepCount.value === 'off' ? [] : rideDepCount.value.split(',').map(Number)).forEach((th) => {
+if(r.said['d' + th] || secs > th || secs < th - (th >= 60 ? 45 : 20)) return;
+r.said['d' + th] = true;
+sayEvent(th >= 60 ? t('rideDepIn').replace('{n}', th / 60) : th ? t('rideDepSec').replace('{n}', th) : t('rideDepNow'));
+});
+if(secs < -60) r.started = true;
+}
+function rideGPS(pos){
+const r = trip && trip.ride;
+if(!r) return;
+const c = pos.coords;
+rememberFix(c);
+if(c.accuracy > 60) return;
+const p = { lat: c.latitude, lon: c.longitude };
+r.lastP = p;
+if(r.arrived) return;
+const { along } = alongLine(r.line, r.cum, p);
+const last = r.stops[r.stops.length - 1];
+const dTo = Math.max(0, r.total - along);
+if(along > (r.rail ? 300 : 60)) r.started = true;
+// How much is done (setting)
+const pct = along / r.total * 100;
+(rideProgress.value === 'off' ? [] : rideProgress.value.split(',').map(Number)).forEach((m) => {
+if(r.said['p' + m] || pct < m) return;
+r.said['p' + m] = true;
+if(pct < m + 15) sayEvent(t('rideProgressSay').replace('{n}', m).replace('{p}', last.name).replace('{d}', formatDist(Math.round(dTo / 100) * 100 || dTo)).replace('{arr}', fmtClock(r.l.endTime)));
+});
+// The next stop: the first one still ahead
+let ni = r.stops.findIndex((x, k) => k > 0 && x.along > along + (r.rail ? 150 : 25));
+if(ni < 0) ni = r.stops.length - 1;
+if(ni !== r.nextIdx){
+r.nextIdx = ni;
+if(ni === r.stops.length - 1 && !r.prepared){ r.prepared = true; sayEvent(t('ridePrepare').replace('{p}', last.name)); if(navVibes.checked) vibrate([300, 150, 300]); }
+else if(ni < r.stops.length - 1 && rideStops.checked) sayEvent(t('rideNext').replace('{p}', r.stops[ni].name).replace('{t}', fmtClock(r.stops[ni].time)));
+}
+// Getting close (rail 1.5 km, bus or tram 300 m), and there
+if(!r.near && r.started && dTo <= (r.rail ? 1500 : 300)){ r.near = true; if(!r.prepared || r.rail){ r.prepared = true; sayEvent(t('rideNear').replace('{p}', last.name).replace('{d}', formatDist(Math.round(dTo / 50) * 50 || dTo))); if(navVibes.checked) vibrate([300, 150, 300]); } }
+if(r.started && dTo <= (r.rail ? 250 : 50) && haversineMeters(p.lat, p.lon, last.lat, last.lon) <= (r.rail ? 400 : 80)){
+r.arrived = true;
+playChime('arrive');
+sayEvent(t('rideArrive').replace('{p}', last.name));
+if(navVibes.checked) vibrate([500, 200, 500]);
+updateTripButtons();
+// Off the train: the next part starts by itself after a minute (or at once with "I got off")
+r.offTimer = setTimeout(rideEnd, 60000);
+}
+announce(t('rideStatus').replace('{mode}', modeWord(r.l)).replace('{line}', legName(r.l)).replace('{p}', last.name) + ', ' + Math.round(pct) + ' %', '');
+}
+function rideStop(){
+const r = trip && trip.ride;
+if(!r) return;
+if(r.watch !== null) navigator.geolocation.clearWatch(r.watch);
+clearInterval(r.timer); clearTimeout(r.offTimer);
+trip.ride = null;
+}
+function rideEnd(){
+if(!trip || !trip.ride) return;
+rideStop();
+trip.i++;
+updateTripButtons();
+tripLegStart();
+}
+function tripEnd(stopped){
+if(!trip) return;
+rideStop();
+const walking = trip.walking;
+trip = null;
+updateTripButtons();
+if(walking && running) stopRouteNav(false);
+if(!running && !recording) releaseWakeLock();
+if(stopped) sayEvent(t('tripStopped'));
+}
+function tripInfo(){
+if(!trip) return;
+const r = trip.ride, legs = trip.it.legs;
+let txt;
+if(r){
+const last = r.stops[r.stops.length - 1];
+const p = r.lastP ? alongLine(r.line, r.cum, r.lastP) : null;
+const done = p ? Math.round(p.along / r.total * 100) : null;
+txt = t('rideStatus').replace('{mode}', modeWord(r.l)).replace('{line}', legName(r.l)).replace('{p}', last.name) + (done !== null ? ', ' + done + ' %' : '') + '. '
++ (r.nextIdx < r.stops.length - 1 ? t('rideNext').replace('{p}', r.stops[r.nextIdx].name).replace('{t}', fmtClock(r.stops[r.nextIdx].time)) + ' ' : '')
++ t('rideOff').replace('{p}', last.name).replace('{arr}', fmtClock(r.l.endTime)).replace('{n}', Math.max(0, r.stops.length - 1 - r.nextIdx));
+} else txt = legText(legs[Math.min(trip.i, legs.length - 1)], trip.pl).replace(/\.$/, '') + '.';
+const rest = legs.slice(trip.i + 1).filter((l) => l.mode !== 'WALK');
+if(rest.length) txt += ' ' + t('tripThen').replace('{x}', rest.map((l) => legText(l, trip.pl)).join('; '));
+sayEvent(txt);
+}
+function updateTripButtons(){
+tripInfoBtn.hidden = !trip;
+tripStopBtn.hidden = !trip;
+tripNextBtn.hidden = !(trip && trip.ride);
 }
 
 // ---------- Explore the intersections around you: what leaves each one, which way, and where the crossings are ----------
@@ -5913,6 +6210,9 @@ startCheckM: startCheckM.value,
 planFocus: planFocus.value,
 progressSay: progressSay.value,
 straightEndOn: straightEndOn.checked,
+rideProgress: rideProgress.value,
+rideStops: rideStops.checked,
+rideDepCount: rideDepCount.value,
 recentLabelsOn: recentLabelsOn.checked,
 recentFirst: recentFirst.checked,
 nearbyKinds: nearbyKinds.checked,
@@ -5991,6 +6291,9 @@ if(s.startCheckM && Array.from(startCheckM.options).some((o) => o.value === s.st
 if(s.planFocus && Array.from(planFocus.options).some((o) => o.value === s.planFocus)) planFocus.value = s.planFocus;
 if(s.progressSay && Array.from(progressSay.options).some((o) => o.value === s.progressSay)) progressSay.value = s.progressSay;
 if(typeof s.straightEndOn === 'boolean') straightEndOn.checked = s.straightEndOn;
+if(s.rideProgress && Array.from(rideProgress.options).some((o) => o.value === s.rideProgress)) rideProgress.value = s.rideProgress;
+if(typeof s.rideStops === 'boolean') rideStops.checked = s.rideStops;
+if(s.rideDepCount && Array.from(rideDepCount.options).some((o) => o.value === s.rideDepCount)) rideDepCount.value = s.rideDepCount;
 if(typeof s.recentLabelsOn === 'boolean') recentLabelsOn.checked = s.recentLabelsOn;
 if(typeof s.recentFirst === 'boolean') recentFirst.checked = s.recentFirst;
 if(typeof s.nearbyKinds === 'boolean') nearbyKinds.checked = s.nearbyKinds;
@@ -6701,7 +7004,7 @@ if(!ok) sayEvent(t('shGetFail'));
 document.getElementById('sharedRoutesBtn').addEventListener('click', () => { closeRoutesOverlay(); openShared(routesBtn); });
 
 
-[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, navLogOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, beaconOn, noteAhead, startCheckM, planFocus, progressSay, straightEndOn, recentLabelsOn, recentFirst, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
+[offRouteCourse, autoRecalc, routeNameStreets, navVibes, nextTurnOn, routeIntroOn, alongLegOn, liveDistOn, navLogOn, routeAnnounceEvery, pointDistOn, turnConfirmOn, beaconOn, noteAhead, startCheckM, planFocus, progressSay, straightEndOn, rideProgress, rideStops, rideDepCount, recentLabelsOn, recentFirst, nearbyKinds, approachCues, approachNow, crossStraightOn, crossThreshold, crossConfirmEvery, startAlignOn, soundsInSilent, swingFilter, swingOnCrossing, pieceDistOn, ownCrossOnRoutes, crossIxOn].forEach((el) => el.addEventListener('change', saveSettings));
 // Turning the beacon on is a tap: the moment the phone lets a web page start its sound (and ask for the compass)
 beaconOn.addEventListener('change', () => {
 if(!beaconOn.checked) return;
@@ -7286,6 +7589,11 @@ planBtn.type = 'button'; planBtn.className = 'menubtn'; planBtn.style.flex = '1'
 planBtn.textContent = t('planHere');
 planBtn.addEventListener('click', () => { markUsed(r.id); closeRoutesOverlay(); openPlan({ name: r.name, lat: r.waypoints[0].lat, lon: r.waypoints[0].lon }); });
 row2.appendChild(planBtn);
+const transitBtn = document.createElement('button');
+transitBtn.type = 'button'; transitBtn.className = 'menubtn'; transitBtn.style.flex = '1';
+transitBtn.textContent = t('transitHere');
+transitBtn.addEventListener('click', () => { markUsed(r.id); closeRoutesOverlay(); openTransit({ name: r.name, lat: r.waypoints[0].lat, lon: r.waypoints[0].lon }); });
+row2.appendChild(transitBtn);
 }
 
 const row3 = document.createElement('div');
@@ -7621,6 +7929,10 @@ document.getElementById('navLogBtn').addEventListener('click', sendNavLog);
 document.getElementById('settingsToggle').addEventListener('click', () => { showSettings(document.getElementById('settingsBody').hidden); saveSettings(); });
 myLocationBtn.addEventListener('click', openMyLocation);
 placesBtn.addEventListener('click', () => openPlaces());
+const tripInfoBtn = document.getElementById('tripInfoBtn'), tripNextBtn = document.getElementById('tripNextBtn'), tripStopBtn = document.getElementById('tripStopBtn');
+tripInfoBtn.addEventListener('click', tripInfo);
+tripNextBtn.addEventListener('click', () => { if(trip && trip.ride) rideEnd(); });
+tripStopBtn.addEventListener('click', () => tripEnd(true));
 const exploreIxBtn = document.getElementById('exploreIxBtn');
 exploreIxBtn.addEventListener('click', openExploreIx);
 searchBtn.addEventListener('click', openSearch);
