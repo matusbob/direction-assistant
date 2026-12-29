@@ -60,6 +60,7 @@ const school = { id: 'sk', name: 'Škola', createdAt: 1, waypoints: [Object.assi
   if (run('T1')) { const { ctx, page, errs, log } = await open({ transit: (() => { const a = itin(600); return { itineraries: [a, JSON.parse(JSON.stringify(a)), itin(1200, '70')], nextPageCursor: 'LATER|1' }; })() });
     const items = await connections(page);
     check('T1: asked from where you are to the place', log.transit.length === 1 && /fromPlace=47\.975000,18\.160000&toPlace=/.test(log.transit[0]), log.transit);
+    check('T1: walks of up to 45 minutes to and from the stops (a home 2.5 km from its station)', /&maxPreTransitTime=2700&maxPostTransitTime=2700/.test(log.transit[0]), log.transit);
     check('T1: the same bus from two sources once: two connections', items.length === 2, items);
     check('T1: a connection in words', /^Odchod \d\d:\d\d \(o 9 min\), príchod \d\d:\d\d, 10 min, bez prestupu: pešo 1 min do: Ružová; autobus 40 smer Nové SND, odchod \d\d:\d\d z: Ružová \(nástupište alebo koľaj B\), príchod \d\d:\d\d do: Škola, zastávky po ceste: 3; pešo 1 min do: Škola\.$/.test(items[0]), items[0]);
     check('T1: said at once, the cursor on the first', /^Spojení: 2, najskoršie prvé\. Odchod /.test((await events(page)).slice(-1)[0]) && await page.evaluate(() => document.activeElement && document.activeElement.dataset.it === '0'));
