@@ -686,13 +686,13 @@ flex:none;
 <footer>
 <button id="langBtn" type="button">Slovenčina</button>
 <button id="androidBtn" type="button" hidden>Android app: simple screen and updates</button>
-<div id="osmAttrib"><span id="appVersion">Version 66</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
+<div id="osmAttrib"><span id="appVersion">Version 67</span> · <span id="lblOsmAttrib">Addresses:</span> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></div>
 </footer>
 
 <script>
 (function(){
 // Keep in sync with CACHE in sw.js; shown in the footer so you can check which version is running
-const APP_VERSION = 66;
+const APP_VERSION = 67;
 // Inside the Android app (version 1.2 and newer) the page gets a bridge to the app: its voice, vibration,
 // sharing and files, and the straight-line guidance runs in the app's service, which keeps going with the
 // screen locked. In a browser there is no bridge and nothing here changes.
@@ -4699,7 +4699,9 @@ let pos = null;
 try{ pos = await getPosition(); }catch(e){}
 if(!pos){ st.busy = false; st.msg = t('locUnavailable'); if(topSheet() === sheet) renderSheet(); sayEvent(st.msg); return; }
 const url = TRANSIT_API + '?fromPlace=' + pos.coords.latitude.toFixed(6) + ',' + pos.coords.longitude.toFixed(6) + '&toPlace=' + pl.lat.toFixed(6) + ',' + pl.lon.toFixed(6)
-+ '&time=' + encodeURIComponent(new Date().toISOString()) + '&numItineraries=5' + (cursor ? '&pageCursor=' + encodeURIComponent(cursor) : '');
++ '&time=' + encodeURIComponent(new Date().toISOString()) + '&numItineraries=5'
+// Walks to and from the stops of up to 45 minutes: the service's own limit (15 minutes) found nothing from a home 2.5 km from its station.
++ '&maxPreTransitTime=2700&maxPostTransitTime=2700' + (cursor ? '&pageCursor=' + encodeURIComponent(cursor) : '');
 const d = await fetchJson(url, 25000);
 st.busy = false;
 const its = d && Array.isArray(d.itineraries) ? d.itineraries.filter((it) => it.legs && it.legs.some((l) => l.mode !== 'WALK')) : null;
