@@ -171,7 +171,8 @@ const crossing = { id: 'x1', name: 'Lesná cez Vajanského', createdAt: 1, type:
   // ===== C6: setting and quick action
   if (run('C6')) { const { ctx, page } = await open();
     check('C6: the map-crossing setting is off by default, Slovak label', !(await page.isChecked('#crossStraightOn')) && /^Experimentálne: na plánovanej trase držať smer cez každý priechod/.test(await page.textContent('#lblCrossStraightOn')));
-    check('C6: "Označiť priechod" right after "Uložiť toto miesto"', await page.evaluate(() => { const b = document.getElementById('savePlaceBtn'); return b.nextElementSibling && b.nextElementSibling.id === 'markCrossingBtn' && b.nextElementSibling.textContent === 'Označiť priechod'; }));
+    // Since version 69 the quick actions are in groups with headings: "Označiť priechod" is the first button after "Uložiť toto miesto"
+    check('C6: "Označiť priechod" right after "Uložiť toto miesto"', await page.evaluate(() => { let b = document.getElementById('savePlaceBtn').nextElementSibling; while (b && b.tagName !== 'BUTTON') b = b.nextElementSibling; return b && b.id === 'markCrossingBtn' && b.textContent === 'Označiť priechod'; }));
     await ctx.close(); }
 
   await browser.close();

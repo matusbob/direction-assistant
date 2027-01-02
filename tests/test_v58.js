@@ -180,13 +180,14 @@ const line2 = (a, b, stepM = 6) => { const d = Math.hypot((b.lat - a.lat) / M_LA
 
   // ===== X6: Settings: one button shows or hides them (hidden at first, remembered)
   if (run('X6')) { const { ctx, page, errs } = await open({ settings: { settingsOpen: null } });
-    const st = async () => ({ label: (await page.textContent('#settingsToggle')).trim(), exp: await page.getAttribute('#settingsToggle', 'aria-expanded'), shown: await page.isVisible('#turnConfirmOn') });
+    const st = async () => ({ label: (await page.textContent('#settingsToggle')).trim(), exp: await page.getAttribute('#settingsToggle', 'aria-expanded'), shown: await page.isVisible('[aria-controls="sec_hStraight"]') }); // since version 69 the sections inside are collapsed: their headings show
     let a = await st();
     check('X6: at first: hidden, the button says "Nastavenia", collapsed', a.label === 'Nastavenia' && a.exp === 'false' && !a.shown, a);
     await page.click('#settingsToggle'); await page.waitForTimeout(200);
     a = await st();
     check('X6: pressed: shown, expanded', a.exp === 'true' && a.shown, a);
     await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(800);
+    await page.waitForFunction(() => document.getElementById('settingsToggle').getAttribute('aria-expanded') === 'true', null, { timeout: 5000 }).catch(() => {});
     a = await st();
     check('X6: remembered after a restart', a.exp === 'true' && a.shown, a);
     await page.click('#settingsToggle'); await page.waitForTimeout(200);
