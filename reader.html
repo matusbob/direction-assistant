@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="app-id" content="direction-assistant-reader">
+<meta name="theme-color" content="#0e1116">
+<title>Čítačka textu – Smerový Asistent</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{ --bg:#0e1116; --panel:#171b22; --text:#f2f4f7; --muted:#9aa4b2; --accent:#3ba7ff; --ok:#3ecf8e; --warn:#ff9f43; --danger:#ff5c5c; --focus:#ffd93d; }
+*{box-sizing:border-box;}
+html,body{background:var(--bg); color:var(--text); margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:17px;}
+main{max-width:720px; margin:0 auto; padding:16px 16px 60px;}
+h1{font-size:1.5rem; margin:8px 0 12px;}
+h2{font-size:1.15rem; margin:24px 0 8px;}
+h3{font-size:1rem; margin:16px 0 6px; color:var(--muted);}
+a{color:var(--accent);}
+button, .btn{display:block; width:100%; min-height:52px; margin:8px 0; padding:10px 12px; border-radius:12px; border:1px solid #2c3340; background:var(--panel); color:var(--text); font:inherit; font-weight:600; text-align:center; text-decoration:none;}
+button.main{background:var(--accent); color:#001; border-color:var(--accent); font-size:1.1rem;}
+button[hidden], .btn[hidden]{display:none;}
+button:disabled{opacity:.5;}
+:focus-visible{outline:3px solid var(--focus); outline-offset:2px;}
+.row{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.row button{margin:0;}
+.status{background:var(--panel); border:2px solid #2c3340; border-radius:14px; padding:12px; margin:8px 0;}
+.status .main-line{font-size:1.25rem; font-weight:bold;}
+.status .sub{color:var(--muted); font-size:.92rem; margin-top:4px;}
+.status.ok{border-color:var(--ok);} .status.warn{border-color:var(--warn);} .status.err{border-color:var(--danger);}
+video{width:100%; max-height:40vh; background:#000; border-radius:12px; display:block; margin:8px 0;}
+video[hidden]{display:none;}
+#out p{margin:0 0 6px; line-height:1.5;}
+#out:empty{display:none;}
+label{display:block; margin:10px 0 4px;}
+select, input[type=password], input[type=text]{width:100%; min-height:46px; font:inherit; background:var(--panel); color:var(--text); border:1px solid #2c3340; border-radius:10px; padding:8px;}
+.check{display:flex; gap:10px; align-items:flex-start; margin:12px 0;}
+.check input{width:24px; height:24px; flex:none; margin-top:2px;}
+.check label{margin:0;}
+.note{color:var(--muted); font-size:.9rem; line-height:1.45;}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap;}
+</style>
+</head>
+<body>
+<main>
+<a class="btn" href="./" id="backLink">Späť do Smerového Asistenta</a>
+<h1 id="title" tabindex="-1">Čítačka textu</h1>
+
+<div id="status" class="status" role="status" aria-live="off">
+<div class="main-line" id="statusMain">Pripravené</div>
+<div class="sub" id="statusSub"></div>
+</div>
+<div id="announcer" class="sr" role="status" aria-live="assertive"></div>
+
+<button type="button" id="camBtn" class="main">Zapnúť kameru a navádzanie</button>
+<video id="video" playsinline muted hidden aria-hidden="true"></video>
+<div class="row">
+<button type="button" id="shotBtn" disabled>Odfotiť teraz</button>
+<button type="button" id="torchBtn" hidden aria-pressed="false">Svetlo</button>
+</div>
+<button type="button" id="missingBtn" disabled>Čo na fotkách chýba?</button>
+<button type="button" id="doneBtn" disabled>Hotovo, prečítať text</button>
+<button type="button" id="resetBtn" disabled>Začať znova (zmazať fotky)</button>
+<label class="btn" for="fileInput" id="fileLbl">Vybrať fotky z telefónu</label>
+<input type="file" id="fileInput" accept="image/*" multiple class="sr">
+
+<h2 id="textH" tabindex="-1">Prečítaný text</h2>
+<p id="textInfo" class="note">Zatiaľ nič. Namierte kameru na text alebo vyberte fotky.</p>
+<div id="out"></div>
+<div class="row">
+<button type="button" id="speakBtn" disabled>Prečítať nahlas</button>
+<button type="button" id="pauseBtn" disabled>Pozastaviť</button>
+<button type="button" id="backSentBtn" disabled>Predchádzajúca veta</button>
+<button type="button" id="nextSentBtn" disabled>Ďalšia veta</button>
+</div>
+<button type="button" id="stopSpeakBtn" disabled>Zastaviť čítanie</button>
+<button type="button" id="copyBtn" disabled>Kopírovať text</button>
+
+<h2 id="setH">Nastavenia čítačky</h2>
+<label for="mode" id="lblMode">Ako čítať text</label>
+<select id="mode">
+<option value="offline">V telefóne, bez internetu (fotky neodchádzajú z telefónu)</option>
+<option value="gemini">Cez Gemini (internet, presnejšie, fotky idú do Googlu)</option>
+</select>
+<div id="geminiBox">
+<label for="gkey" id="lblKey">Kľúč Gemini API (uloží sa len v tomto telefóne)</label>
+<input type="password" id="gkey" autocomplete="off" autocapitalize="off" spellcheck="false">
+<button type="button" id="keySaveBtn">Uložiť kľúč</button>
+<p class="note" id="keyNote">Kľúč zadarmo: prihláste sa do Google AI Studio na <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> a zvoľte Create API key. Google pri bezplatnom kľúči môže fotky použiť na zlepšovanie svojich služieb: nefoťte doklady ani iné citlivé veci.</p>
+</div>
+<label for="lang" id="lblLang">Jazyk textu (pri čítaní v telefóne)</label>
+<select id="lang">
+<option value="slk">Slovenčina</option>
+<option value="slk+eng">Slovenčina a angličtina</option>
+<option value="ces">Čeština</option>
+<option value="eng">Angličtina</option>
+</select>
+<label for="guide" id="lblGuide">Navádzanie kamery</label>
+<select id="guide">
+<option value="own">Hlasom čítačky textu (krátke pokyny)</option>
+<option value="sr">Cez čítač obrazovky (VoiceOver, TalkBack)</option>
+<option value="beep">Len pípanie a vibrácie</option>
+</select>
+<div class="check"><input type="checkbox" id="autoShot" checked><label for="autoShot" id="lblAutoShot">Samo odfotiť, keď je text celý v zábere a obraz je ostrý</label></div>
+<div class="check"><input type="checkbox" id="parts" checked><label for="parts" id="lblParts">Stránka po častiach: keď časť textu chýba, povedať kam posunúť a odfotiť aj ďalšiu časť</label></div>
+<div class="check"><input type="checkbox" id="sayLines" checked><label for="sayLines" id="lblSayLines">Pred fotkou povedať, koľko riadkov je v zábere</label></div>
+<div class="check"><input type="checkbox" id="center" checked><label for="center" id="lblCenter">Navádzať text do stredu záberu (keď je vypnuté, odfotí hneď, ako je text celý v zábere)</label></div>
+<div class="check"><input type="checkbox" id="autoRead" checked><label for="autoRead" id="lblAutoRead">Keď je text celý, prečítať ho nahlas</label></div>
+<label for="rate" id="lblRate">Rýchlosť čítania nahlas</label>
+<select id="rate">
+<option value="0.8">Pomalšie</option>
+<option value="1" selected>Normálne</option>
+<option value="1.25">Rýchlejšie</option>
+<option value="1.5">Rýchlo</option>
+<option value="1.8">Veľmi rýchlo</option>
+</select>
+<p class="note" id="aboutNote">Čítanie v telefóne: Tesseract (tesseract.js, licencia Apache 2.0). Prvé zapnutie stiahne asi 6 MB, potom funguje aj bez internetu. Pomôcka, nie náhrada za overenie dôležitých údajov.</p>
+<a class="btn" href="./">Späť do Smerového Asistenta</a>
+</main>
+
+<script>
+(function(){
+'use strict';
+// ===== Settings and language
+const APP_SETTINGS = 'directionAssistantSettings';
+const KEY = 'directionAssistantReader';
+let appLang = 'sk';
+try{ const a = JSON.parse(localStorage.getItem(APP_SETTINGS) || '{}'); appLang = a.lang || ((navigator.language || 'sk').toLowerCase().startsWith('sk') || (navigator.language || '').toLowerCase().startsWith('cs') ? 'sk' : 'en'); }catch(e){}
+const S = Object.assign({ mode: 'offline', key: '', lang: 'slk', guide: 'own', autoShot: true, parts: true, autoRead: true, rate: '1', model: '', sayLines: true, center: true }, (() => { try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ return {}; } })());
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+
+const T = {
+sk: {
+picOnly: 'Vidím obrázok, nie text. Posuňte telefón, hľadajte text.', picOnly_down: 'Vidím obrázok, nie text. Papier pokračuje dole, posuňte telefón nižšie.', picOnly_up: 'Vidím obrázok, nie text. Papier pokračuje hore, posuňte telefón vyššie.', picOnly_left: 'Vidím obrázok, nie text. Papier pokračuje vľavo, posuňte telefón doľava.', picOnly_right: 'Vidím obrázok, nie text. Papier pokračuje vpravo, posuňte telefón doprava.',
+picAbove: 'Hore je obrázok, text je dole. ', picBelow: 'Dole je obrázok, text je hore. ', picLeft: 'Vľavo je obrázok, text je vpravo. ', picRight: 'Vpravo je obrázok, text je vľavo. ',
+checking: 'Skúšam prečítať…', upside: 'Text je hore nohami. Otočte knihu alebo telefón.', sideways: 'Text je na boku. Otočte telefón o štvrť otáčky.', notText: 'Toto nie je čitateľný text. Posuňte telefón na text.', blurText: 'Text vidím, ale je rozmazaný. Držte telefón pokojne a trochu ďalej, alebo pridajte svetlo.',
+inView: 'V zábere je {l}. ', dark: 'Je tma. Zapnite svetlo alebo choďte k oknu.', noText: 'Nevidím text. Namierte telefón na papier, asi 25 centimetrov nad ním.',
+farther: 'Text je väčší ako záber. Oddiaľte telefón.', closer: 'Text je malý. Priblížte telefón.',
+left: 'Text pokračuje vľavo. Posuňte telefón doľava.', right: 'Text pokračuje vpravo. Posuňte telefón doprava.',
+up: 'Text pokračuje hore. Posuňte telefón vyššie.', down: 'Text pokračuje dole. Posuňte telefón nižšie.',
+toLeft: 'Text je vľavo. Posuňte telefón trochu doľava.', toRight: 'Text je vpravo. Posuňte telefón trochu doprava.', toUp: 'Text je hore. Posuňte telefón trochu vyššie.', toDown: 'Text je dole. Posuňte telefón trochu nižšie.',
+steady: 'Držte telefón pokojne.', good: 'Dobre, držte.', same: 'Túto časť už mám. Posuňte telefón na ďalšiu časť.',
+shot: 'Odfotené, fotka {n}. Čítam.', shotPart: 'Odfotené, fotka {n}, časť textu chýba. Fotím aj tak.',
+camOn: 'Kamera zapnutá. Namierte ju na text.', camOff: 'Kamera vypnutá.', camBtnOn: 'Zapnúť kameru a navádzanie', camBtnOff: 'Vypnúť kameru',
+camErr: 'Kamera sa nedá zapnúť. Povoľte prístup ku kamere v nastaveniach prehliadača, alebo použite Vybrať fotky z telefónu.',
+camAndroid: 'V aplikácii pre Android kamera zatiaľ nejde. Otvorte čítačku v Chrome: matusbob.github.io/direction-assistant/reader.html, alebo použite Vybrať fotky z telefónu.',
+loadingOcr: 'Pripravujem čítanie v telefóne…', loadingOcrFirst: 'Prvé spustenie: sťahujem čítanie textu, asi 6 MB.', ocrErr: 'Čítanie v telefóne sa nepodarilo spustiť. Skontrolujte internet pri prvom spustení.',
+reading: 'Čítam text z fotky {n}…', readLines: 'Fotka {n}: riadkov {l}.', nothingRead: 'Na fotke {n} som nenašiel čitateľný text.',
+missLeft: 'Text je odrezaný vľavo, posuňte telefón doľava.', missRight: 'Text je odrezaný vpravo, posuňte telefón doprava.', missTop: 'Chýba vrch textu, posuňte telefón vyššie.', missBottom: 'Chýba spodok textu, posuňte telefón nižšie.',
+missBlur: 'Časť písma je zle čitateľná. Skúste odfotiť znova, bližšie a rovnejšie.', missNone: 'Na fotkách nič nechýba, text je celý.',
+missNothingYet: 'Zatiaľ nemám žiadnu fotku.', continueHint: 'Keď posuniete, samo odfotím ďalšiu časť.',
+complete: 'Text je celý: riadkov {l}. ', completeFocus: 'Text je nižšie pod nadpisom Prečítaný text.',
+textInfo: 'Fotiek: {p}, riadkov: {l}.', textNone: 'Zatiaľ nič. Namierte kameru na text alebo vyberte fotky.',
+reset: 'Fotky a text zmazané.', copied: 'Text skopírovaný.', keySaved: 'Kľúč uložený.', keyRemoved: 'Kľúč zmazaný.',
+noKey: 'Na čítanie cez Gemini treba kľúč. Zadajte ho v nastaveniach čítačky nižšie, alebo zvoľte čítanie v telefóne.',
+gemSending: 'Posielam fotky ({n}) do Gemini…', gemErr: 'Gemini neodpovedal: {e}. Čítam v telefóne.', gemKeyErr: 'Gemini odmietol kľúč. Skontrolujte ho v nastaveniach.',
+speakPause: 'Pozastaviť', speakResume: 'Pokračovať', noVoice: 'Tento telefón nevie čítať nahlas týmto jazykom. Text prečíta čítač obrazovky.',
+ready: 'Pripravené', camRunning: 'Kamera beží', working: 'Pracujem'
+},
+en: {
+picOnly: 'I see a picture, not text. Move the phone to find the text.', picOnly_down: 'I see a picture, not text. The paper goes on at the bottom; move the phone down.', picOnly_up: 'I see a picture, not text. The paper goes on at the top; move the phone up.', picOnly_left: 'I see a picture, not text. The paper goes on to the left; move the phone left.', picOnly_right: 'I see a picture, not text. The paper goes on to the right; move the phone right.',
+picAbove: 'There is a picture at the top, the text is below. ', picBelow: 'There is a picture at the bottom, the text is above. ', picLeft: 'There is a picture on the left, the text is on the right. ', picRight: 'There is a picture on the right, the text is on the left. ',
+checking: 'Trying to read…', upside: 'The text is upside down. Turn the book or the phone round.', sideways: 'The text is on its side. Turn the phone a quarter turn.', notText: 'This is not readable text. Move the phone to the text.', blurText: 'I see text but it is blurred. Hold the phone still and a little farther away, or add light.',
+inView: 'In the picture: {l}. ', dark: 'It is dark. Turn on a light or move to a window.', noText: 'I can\'t see any text. Point the phone at the paper, about 25 centimetres above it.',
+farther: 'The text is bigger than the picture. Move the phone farther away.', closer: 'The text is small. Move the phone closer.',
+left: 'The text goes on to the left. Move the phone left.', right: 'The text goes on to the right. Move the phone right.',
+up: 'The text goes on at the top. Move the phone up.', down: 'The text goes on at the bottom. Move the phone down.',
+toLeft: 'The text is on the left. Move the phone a little left.', toRight: 'The text is on the right. Move the phone a little right.', toUp: 'The text is at the top. Move the phone a little up.', toDown: 'The text is at the bottom. Move the phone a little down.',
+steady: 'Hold the phone still.', good: 'Good, hold it.', same: 'I already have this part. Move the phone to the next part.',
+shot: 'Photo {n} taken. Reading.', shotPart: 'Photo {n} taken; part of the text is missing. Taking it anyway.',
+camOn: 'Camera on. Point it at the text.', camOff: 'Camera off.', camBtnOn: 'Turn on the camera and guidance', camBtnOff: 'Turn off the camera',
+camErr: 'The camera can\'t be turned on. Allow camera access in the browser settings, or use Choose photos from the phone.',
+camAndroid: 'In the Android app the camera doesn\'t work yet. Open the reader in Chrome: matusbob.github.io/direction-assistant/reader.html, or use Choose photos from the phone.',
+loadingOcr: 'Getting on-phone reading ready…', loadingOcrFirst: 'First start: downloading text reading, about 6 MB.', ocrErr: 'On-phone reading couldn\'t start. Check the internet on the first start.',
+reading: 'Reading the text of photo {n}…', readLines: 'Photo {n}: {l} lines.', nothingRead: 'No readable text found on photo {n}.',
+missLeft: 'The text is cut off on the left; move the phone left.', missRight: 'The text is cut off on the right; move the phone right.', missTop: 'The top of the text is missing; move the phone up.', missBottom: 'The bottom of the text is missing; move the phone down.',
+missBlur: 'Part of the text is hard to read. Try again, closer and straighter.', missNone: 'Nothing is missing from the photos; the text is whole.',
+missNothingYet: 'No photo yet.', continueHint: 'When you move it, I\'ll take the next part myself.',
+complete: 'The text is whole: {l} lines. ', completeFocus: 'It is below, under the heading Text read.',
+textInfo: 'Photos: {p}, lines: {l}.', textNone: 'Nothing yet. Point the camera at text or choose photos.',
+reset: 'Photos and text deleted.', copied: 'Text copied.', keySaved: 'Key saved.', keyRemoved: 'Key deleted.',
+noKey: 'Reading with Gemini needs a key. Enter it in the reader settings below, or choose reading on the phone.',
+gemSending: 'Sending the photos ({n}) to Gemini…', gemErr: 'Gemini didn\'t answer: {e}. Reading on the phone.', gemKeyErr: 'Gemini refused the key. Check it in the settings.',
+speakPause: 'Pause', speakResume: 'Resume', noVoice: 'This phone can\'t read aloud in this language. Your screen reader will read the text.',
+ready: 'Ready', camRunning: 'Camera on', working: 'Working'
+}
+};
+const L = T[appLang] || T.sk;
+const t = (k, v) => { let s = L[k] || T.sk[k] || k; if(v) Object.keys(v).forEach((n) => { s = s.split('{' + n + '}').join(v[n]); }); return s; };
+const $ = (id) => document.getElementById(id);
+// 1 riadok, 2 riadky, 5 riadkov
+const linesWord = (n) => appLang === 'sk' ? n + (n === 1 ? ' riadok' : n >= 2 && n <= 4 ? ' riadky' : ' riadkov') : n + (n === 1 ? ' line' : ' lines');
+
+// English page text (the markup is Slovak)
+if(appLang !== 'sk'){
+document.documentElement.lang = 'en';
+document.title = 'Text reader – Direction Assistant';
+const en = { backLink: 'Back to Direction Assistant', title: 'Text reader', statusMain: 'Ready', camBtn: 'Turn on the camera and guidance', shotBtn: 'Take a photo now', torchBtn: 'Light', missingBtn: 'What is missing from the photos?', doneBtn: 'Done, read the text', resetBtn: 'Start again (delete the photos)', fileLbl: 'Choose photos from the phone', textH: 'Text read', speakBtn: 'Read aloud', pauseBtn: 'Pause', backSentBtn: 'Previous sentence', nextSentBtn: 'Next sentence', stopSpeakBtn: 'Stop reading', copyBtn: 'Copy the text', setH: 'Reader settings', lblMode: 'How to read the text', lblKey: 'Gemini API key (saved only on this phone)', keySaveBtn: 'Save the key', lblLang: 'Language of the text (when reading on the phone)', lblGuide: 'Camera guidance', lblAutoShot: 'Take the photo myself when the text is whole in the picture and sharp', lblParts: 'Page in parts: when part of the text is missing, say where to move and take the next part too', lblAutoRead: 'When the text is whole, read it aloud', lblSayLines: 'Before the photo, say how many lines are in the picture', lblCenter: 'Guide the text to the middle of the picture (when off, the photo is taken as soon as the text is whole in the picture)', lblRate: 'Reading speed' };
+Object.keys(en).forEach((id) => { const e = $(id); if(e) e.textContent = en[id]; });
+$('textInfo').textContent = t('textNone');
+$('mode').options[0].text = 'On the phone, without internet (photos stay on the phone)'; $('mode').options[1].text = 'With Gemini (internet, more accurate, photos go to Google)';
+['Slovak', 'Slovak and English', 'Czech', 'English'].forEach((x, i) => { $('lang').options[i].text = x; });
+['With the reader\'s voice (short instructions)', 'Through the screen reader (VoiceOver, TalkBack)', 'Only beeps and vibration'].forEach((x, i) => { $('guide').options[i].text = x; });
+['Slower', 'Normal', 'Faster', 'Fast', 'Very fast'].forEach((x, i) => { $('rate').options[i].text = x; });
+$('keyNote').innerHTML = 'Free key: sign in to Google AI Studio at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and choose Create API key. With a free key Google may use the photos to improve its services: don\'t photograph documents or other sensitive things.';
+$('aboutNote').textContent = 'Reading on the phone: Tesseract (tesseract.js, Apache 2.0 licence). The first start downloads about 6 MB; then it works without internet too. An aid, not a replacement for checking important details.';
+document.querySelectorAll('a.btn[href="./"]').forEach((a) => { a.textContent = 'Back to Direction Assistant'; });
+}
+
+// ===== Settings controls
+const bindSel = (id, k) => { const e = $(id); e.value = S[k]; if(e.value !== String(S[k])) S[k] = e.value; e.addEventListener('change', () => { S[k] = e.value; save(); updateModeUi(); }); };
+const bindChk = (id, k) => { const e = $(id); e.checked = !!S[k]; e.addEventListener('change', () => { S[k] = e.checked; save(); }); };
+bindSel('mode', 'mode'); bindSel('lang', 'lang'); bindSel('guide', 'guide'); bindSel('rate', 'rate');
+bindChk('autoShot', 'autoShot'); bindChk('parts', 'parts'); bindChk('autoRead', 'autoRead'); bindChk('sayLines', 'sayLines'); bindChk('center', 'center');
+$('gkey').value = S.key ? '••••••••' : '';
+$('keySaveBtn').addEventListener('click', () => { const v = $('gkey').value.trim(); if(v === '••••••••') return; S.key = v; S.model = ''; save(); $('gkey').value = v ? '••••••••' : ''; announce(t(v ? 'keySaved' : 'keyRemoved')); });
+function updateModeUi(){ $('geminiBox').hidden = S.mode !== 'gemini'; }
+updateModeUi();
+
+// ===== Announcements and voice
+let lastSaid = '', lastSaidAt = 0;
+function setStatus(main, sub, cls){ $('statusMain').textContent = main; $('statusSub').textContent = sub || ''; $('status').className = 'status' + (cls ? ' ' + cls : ''); }
+function announce(msg){ const a = $('announcer'); a.textContent = ''; setTimeout(() => { a.textContent = msg; }, 60); }
+function voiceFor(){ const want = appLang === 'sk' ? 'sk' : 'en'; const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || []; return vs.find((v) => v.lang && v.lang.toLowerCase().startsWith(want)) || null; }
+function sayShort(msg){
+// Guidance: short, never piled up; the newest instruction replaces the one being said
+if(!window.speechSynthesis) return announce(msg);
+speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(msg); u.lang = appLang === 'sk' ? 'sk-SK' : 'en-GB'; const v = voiceFor(); if(v) u.voice = v; u.rate = 1.15;
+speechSynthesis.speak(u);
+}
+// Important messages (photo taken, what is missing, done): said in the reader's voice when guidance uses it, always in the live region
+function tell(msg, cls){
+setStatus(msg.length > 60 ? msg.split('. ')[0] + '.' : msg, msg.length > 60 ? msg : '', cls);
+if(S.guide === 'own' && !reading) sayShort(msg); else announce(msg);
+lastSaid = msg; lastSaidAt = Date.now();
+}
+let audioCtx = null;
+function beep(freq, ms, vol){
+try{
+audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+o.frequency.value = freq; g.gain.value = vol || 0.15; o.connect(g); g.connect(audioCtx.destination);
+o.start(); o.stop(audioCtx.currentTime + ms / 1000);
+}catch(e){}
+}
+const vibrate = (p) => { try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} };
+
+// ===== Camera
+const video = $('video');
+let stream = null, track = null, loopTimer = null, torchOn = false;
+const isAndroidApp = !!window.SmerovyAsistentAndroid || /; wv\)/.test(navigator.userAgent);
+async function camStart(){
+if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+try{
+stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+}catch(e){
+tell(isAndroidApp ? t('camAndroid') : t('camErr'), 'err'); return;
+}
+track = stream.getVideoTracks()[0];
+try{ const caps = track.getCapabilities ? track.getCapabilities() : {}; $('torchBtn').hidden = !caps.torch; if(caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); }catch(e){}
+video.srcObject = stream; video.hidden = false;
+try{ await video.play(); }catch(e){}
+$('camBtn').textContent = t('camBtnOff'); $('shotBtn').disabled = false;
+G.hist = []; G.stableSince = 0; G.edgeSince = 0; G.lastKey = ''; G.checkThumb = null; G.checking = false;
+tell(t('camOn'), 'ok');
+loopTimer = setInterval(analyse, 250);
+}
+function camStop(silent){
+clearInterval(loopTimer); loopTimer = null;
+if(stream) stream.getTracks().forEach((x) => x.stop());
+stream = null; track = null; torchOn = false; video.srcObject = null; video.hidden = true;
+$('camBtn').textContent = t('camBtnOn'); $('shotBtn').disabled = true; $('torchBtn').hidden = true; $('torchBtn').setAttribute('aria-pressed', 'false');
+if(!silent) tell(t('camOff'));
+}
+function unlockSpeech(){ try{ if(window.speechSynthesis && !unlockSpeech.done){ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); unlockSpeech.done = true; } }catch(e){} }
+$('camBtn').addEventListener('click', () => { unlockSpeech(); if(stream) camStop(); else camStart(); });
+$('torchBtn').addEventListener('click', () => { if(!track) return; torchOn = !torchOn; track.applyConstraints({ advanced: [{ torch: torchOn }] }).catch(() => {}); $('torchBtn').setAttribute('aria-pressed', torchOn ? 'true' : 'false'); });
+
+// ===== Live analysis of the camera picture (small grey copy, a few times a second)
+// Text is where there are many sharp light/dark changes: the picture is split into cells and the cells
+// with enough of them are "text". Where those cells touch the picture's edge, the text goes on beyond it.
+const AW = 160, COLS = 16, ROWS = 12;
+const small = document.createElement('canvas');
+const G = { hist: [], stableSince: 0, edgeSince: 0, lastKey: '', lastKeyAt: 0, prev: null, busy: false, lastShotThumb: null };
+function frameInfo(src, w, h){
+const AH = Math.max(40, Math.round(AW * h / w));
+small.width = AW; small.height = AH;
+const cx = small.getContext('2d', { willReadFrequently: true });
+cx.drawImage(src, 0, 0, AW, AH);
+const d = cx.getImageData(0, 0, AW, AH).data;
+const g = new Float32Array(AW * AH); let sum = 0;
+for(let i = 0; i < AW * AH; i++){ g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; sum += g[i]; }
+const mean = sum / (AW * AH);
+const cw = AW / COLS, ch = AH / ROWS;
+const strong = new Float32Array(COLS * ROWS), weak = new Float32Array(COLS * ROWS), count = new Float32Array(COLS * ROWS), hxS = new Float32Array(COLS * ROWS), vyS = new Float32Array(COLS * ROWS), satS = new Float32Array(COLS * ROWS), midS = new Float32Array(COLS * ROWS), briS = new Float32Array(COLS * ROWS);
+for(let y = 0; y < AH - 1; y++) for(let x = 0; x < AW - 1; x++){
+const i = y * AW + x;
+const gx = Math.abs(g[i + 1] - g[i]), gy = Math.abs(g[i + AW] - g[i]), gr = gx + gy;
+const c = Math.min(ROWS - 1, Math.floor(y / ch)) * COLS + Math.min(COLS - 1, Math.floor(x / cw));
+count[c]++; if(gr > 18) weak[c]++; if(gr > 55) strong[c]++; if(gx > 18) hxS[c]++; if(gy > 18) vyS[c]++;
+const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+satS[c] += mx > 30 ? (mx - mn) / mx : 0; if(g[i] > 70 && g[i] < 170) midS[c]++; briS[c] += g[i];
+}
+const text = new Uint8Array(COLS * ROWS);
+// A picture: colourful, or many mid-tones (shading); text is dark strokes on light, grey paper.
+// Paper: light and grey, with or without text on it.
+const pic = new Uint8Array(COLS * ROWS), paper = new Uint8Array(COLS * ROWS);
+for(let c = 0; c < COLS * ROWS; c++){
+const dens = weak[c] / count[c], sat = satS[c] / count[c], mid = midS[c] / count[c], bri = briS[c] / count[c];
+pic[c] = (sat > 0.28 || (mid > 0.5 && bri < 170)) && dens > 0.03 ? 1 : 0; // a plain coloured table is not a picture
+paper[c] = !pic[c] && bri > 150 && sat < 0.2 ? 1 : 0;
+// Letters change both across and down; the paper's own edge on the table only one way
+text[c] = !pic[c] && dens > 0.07 && dens < 0.75 && hxS[c] / count[c] > 0.035 && vyS[c] / count[c] > 0.035 ? 1 : 0;
+}
+// Lone cells are noise (a crease, a shadow): keep cells with a text neighbour
+const keep = new Uint8Array(COLS * ROWS); let n = 0, x0 = COLS, y0 = ROWS, x1 = -1, y1 = -1, sw = 0, ss = 0;
+for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++){
+if(!text[r * COLS + c]) continue;
+let nb = 0;
+for(let dr = -1; dr <= 1; dr++) for(let dc = -1; dc <= 1; dc++){ if(!dr && !dc) continue; const rr = r + dr, cc = c + dc; if(rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS && text[rr * COLS + cc]) nb++; }
+if(nb >= 1){ keep[r * COLS + c] = 1; n++; x0 = Math.min(x0, c); x1 = Math.max(x1, c); y0 = Math.min(y0, r); y1 = Math.max(y1, r); sw += weak[r * COLS + c]; ss += strong[r * COLS + c]; }
+}
+// Sharpness: in blurred text the light/dark changes are soft, so few of them are strong
+const sharp = sw > 0 ? ss / sw : 0;
+// A tiny thumbnail to tell whether the camera moved (and whether this part was photographed already)
+const thumb = new Float32Array(32 * 24);
+for(let y = 0; y < 24; y++) for(let x = 0; x < 32; x++){ thumb[y * 32 + x] = g[Math.floor(y * AH / 24) * AW + Math.floor(x * AW / 32)]; }
+// Where the picture is, and where the paper goes on beyond the edges
+let np = 0, py = 0, px = 0;
+for(let r = 0; r < ROWS; r++) for(let c = 0; c < COLS; c++) if(pic[r * COLS + c]){ np++; py += r; px += c; }
+const paperEdge = { left: 0, right: 0, up: 0, down: 0 };
+for(let r = 0; r < ROWS; r++){ if(paper[r * COLS]) paperEdge.left++; if(paper[r * COLS + COLS - 1]) paperEdge.right++; }
+for(let c = 0; c < COLS; c++){ if(paper[c]) paperEdge.up++; if(paper[(ROWS - 1) * COLS + c]) paperEdge.down++; }
+return { mean, n, x0, y0, x1, y1, sharp, thumb, keep, pic: np >= 10 ? { n: np, cy: py / np / ROWS, cx: px / np / COLS } : null, paperEdge, AW, AH };
+}
+const thumbDiff = (a, b) => { if(!a || !b) return 999; let s = 0; for(let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
+function judge(f, allow){
+allow = allow || {};
+if(f.mean < 35) return 'dark';
+if(f.n < 4){
+if(!f.pic) return 'noText';
+// Only a picture: the text is perhaps where the paper goes on
+const e = f.paperEdge, dir = Object.keys(e).sort((a, b) => e[b] - e[a])[0];
+return e[dir] >= 3 ? 'picOnly_' + dir : 'picOnly';
+}
+let tl = f.x0 === 0, tr = f.x1 === COLS - 1, tt = f.y0 === 0, tb = f.y1 === ROWS - 1;
+// The next part of a page: the text goes on towards the part photographed before, that is expected
+if(allow.left) tl = false; if(allow.right) tr = false; if(allow.up) tt = false; if(allow.down) tb = false;
+const area = (f.x1 - f.x0 + 1) * (f.y1 - f.y0 + 1) / (COLS * ROWS);
+if((tl && tr) || (tt && tb)) return 'farther';
+if(tl) return 'left'; if(tr) return 'right'; if(tt) return 'up'; if(tb) return 'down';
+if(area < 0.1) return 'closer';
+const cx = (f.x0 + f.x1 + 1) / 2 / COLS - 0.5, cy = (f.y0 + f.y1 + 1) / 2 / ROWS - 0.5;
+if(S.center !== false){
+if(cx < -0.22) return 'toLeft'; if(cx > 0.22) return 'toRight'; if(cy < -0.22) return 'toUp'; if(cy > 0.22) return 'toDown';
+}
+if(f.sharp < 0.22) return 'steady';
+return 'good';
+}
+const EDGE_KEYS = { left: 1, right: 1, up: 1, down: 1, farther: 1 };
+function guide(key, f){
+const now = Date.now();
+if(S.guide === 'beep'){
+if(key === 'good') beep(1200, 60, 0.08);
+else if(key !== G.lastKey || now - G.lastKeyAt > 1500){ beep(key === 'noText' || key === 'dark' ? 300 : 600, 80, 0.08); G.lastKeyAt = now; }
+G.lastKey = key; return;
+}
+// A new instruction at most every 1.6 s; the same one again after 4.5 s
+if(key === G.lastKey ? now - G.lastKeyAt < 4500 : now - G.lastKeyAt < 1600) return;
+G.lastKey = key; G.lastKeyAt = now;
+let msg = t(key);
+// A picture next to the text: say where it is, so the way to the text is clear
+if(f && f.pic && f.n >= 4 && /^(to)?(up|down|left|right|Up|Down|Left|Right)$/.test(key)){
+const tcx = (f.x0 + f.x1 + 1) / 2 / COLS, tcy = (f.y0 + f.y1 + 1) / 2 / ROWS, dy = f.pic.cy - tcy, dx = f.pic.cx - tcx;
+const pre = Math.abs(dy) >= Math.abs(dx) ? (dy < 0 ? 'picAbove' : 'picBelow') : (dx < 0 ? 'picLeft' : 'picRight');
+msg = t(pre) + msg;
+}
+setStatus(t('camRunning'), msg, key === 'good' ? 'ok' : 'warn');
+if(S.guide === 'own') sayShort(msg); else announce(msg);
+}
+function analyse(){
+if(!stream || !video.videoWidth || G.busy) return;
+const f = frameInfo(video, video.videoWidth, video.videoHeight);
+const moved = thumbDiff(f.thumb, G.prev); G.prev = f.thumb;
+// While a photo is being read (or the view checked), no instructions: what it lacks comes next
+if(pending > 0 || G.checking) return;
+// After a photo that lacked its bottom, the next part may go on at its top (towards that photo), and so on
+const lm = photos.length && photos[photos.length - 1].missing;
+const sideMiss = lm && ((lm.left && !lm.right) || (lm.right && !lm.left));
+const allow = lm && S.parts ? { up: !sideMiss && lm.bottom && !lm.top, down: !sideMiss && lm.top && !lm.bottom, left: lm.right && !lm.left, right: lm.left && !lm.right } : null;
+let key = judge(f, allow);
+const now = Date.now();
+if(key !== 'dark' && key !== 'noText' && moved > 9) key = 'steady';
+// Not moved since the last photo: say where to move (what that photo lacks) instead of taking it again
+if(key !== 'dark' && key !== 'noText' && photos.length && G.lastShotThumb && thumbDiff(f.thumb, G.lastShotThumb) < 7){
+const m = lm || {};
+key = m.left ? 'missLeft' : m.right ? 'missRight' : m.top ? 'missTop' : m.bottom ? 'missBottom' : 'same';
+}
+// The check found no readable text here (a picture, upside down…): say so again until the phone moves
+// (at most 3 s: a book turned round in place looks much the same, so then it is checked again)
+if(G.checkThumb && key !== 'dark' && key !== 'noText'){ if(thumbDiff(f.thumb, G.checkThumb) < 7 && now < G.checkUntil) key = G.checkResult; else G.checkThumb = null; }
+if(key === 'good'){ if(!G.stableSince) G.stableSince = now; } else G.stableSince = 0;
+// Text goes on beyond the edge but the picture is steady and sharp: after a while take it as a part
+const edgeOk = EDGE_KEYS[key] && moved <= 9 && f.sharp >= 0.22;
+if(edgeOk){ if(!G.edgeSince) G.edgeSince = now; } else G.edgeSince = 0;
+if(S.autoShot && pending === 0){
+if(key === 'good' && now - G.stableSince > 700){ startCheck(f, false); return; }
+if(S.parts && edgeOk && now - G.edgeSince > 5000){ startCheck(f, true); return; }
+}
+guide(key, f);
+}
+
+// ===== Before taking the photo: is it readable text, and which way up?
+// A quick reading of the text's part of the picture; turned round and on its side if it doesn't read.
+function cropText(f){
+const vw = video.videoWidth, vh = video.videoHeight, cw = vw / COLS, ch = vh / ROWS;
+const x0 = Math.max(0, (f.x0 - 1) * cw), y0 = Math.max(0, (f.y0 - 1) * ch), x1 = Math.min(vw, (f.x1 + 2) * cw), y1 = Math.min(vh, (f.y1 + 2) * ch);
+const k = Math.min(1, 1100 / Math.max(x1 - x0, y1 - y0));
+const c = document.createElement('canvas'); c.width = Math.round((x1 - x0) * k); c.height = Math.round((y1 - y0) * k);
+c.getContext('2d').drawImage(video, x0, y0, x1 - x0, y1 - y0, 0, 0, c.width, c.height);
+return c;
+}
+function rotated(c, deg){
+if(!deg) return c;
+const d = document.createElement('canvas'), q = deg % 180 !== 0;
+d.width = q ? c.height : c.width; d.height = q ? c.width : c.height;
+const x = d.getContext('2d'); x.translate(d.width / 2, d.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2);
+return d;
+}
+async function readWords(w, c){
+const { data } = await w.recognize(c, {}, { blocks: true });
+let all = 0, good = 0, lines = 0;
+(data.blocks || []).forEach((b) => (b.paragraphs || []).forEach((p) => (p.lines || []).forEach((l) => {
+let lg = 0;
+(l.words || []).forEach((wd) => { if(!/[\p{L}\p{N}]{2,}/u.test(wd.text || '')) return; all++; if(wd.confidence >= 60){ good++; lg++; } });
+if(lg) lines++;
+}))); 
+return { all, good, lines };
+}
+async function precheck(f){
+let w;
+try{ w = await getWorker(); }catch(e){ return 'ok'; } // no reading on the phone: take the photo anyway
+const crop = cropText(f);
+// Upside-down text can read as confident nonsense, so both ways are always tried and compared
+const up = await readWords(w, crop);
+const down = await readWords(w, rotated(crop, 180));
+if(down.good >= 3 && down.good > up.good * 1.5) return 'upside';
+if(up.good >= 3){ G.checkLines = up.lines; return 'ok'; }
+const side = Math.max((await readWords(w, rotated(crop, 90))).good, (await readWords(w, rotated(crop, 270))).good);
+if(side >= 3 && side > up.good * 2) return 'sideways';
+if(up.all >= 3) return 'blurText';
+return 'notText';
+}
+function startCheck(f, part){
+G.checking = true;
+precheck(f).then((r) => {
+G.checking = false;
+if(!stream) return;
+if(r === 'ok'){ capture(part, f.thumb, S.sayLines ? G.checkLines : 0); return; }
+G.checkThumb = f.thumb; G.checkResult = r; G.checkUntil = Date.now() + 3000; G.lastKey = '';
+guide(r, f);
+}).catch(() => { G.checking = false; });
+}
+
+// ===== Photos
+const photos = []; // { canvas, lines: [{text, conf, y}], missing: {left,right,top,bottom,blur}, w, h }
+let pending = 0;
+function grabFrame(){
+const c = document.createElement('canvas');
+const w = video.videoWidth, h = video.videoHeight;
+// Very large frames are scaled to at most 2600 px: enough for small print, quicker to read
+const k = Math.min(1, 2600 / Math.max(w, h));
+c.width = Math.round(w * k); c.height = Math.round(h * k);
+c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+return c;
+}
+async function takePhoto(){
+// A real photo (sharper, full resolution) where the browser can take one; else the video frame
+if(track && window.ImageCapture){
+try{ const ic = new ImageCapture(track); const blob = await ic.takePhoto(); const bmp = await createImageBitmap(blob); const c = document.createElement('canvas'); const k = Math.min(1, 2600 / Math.max(bmp.width, bmp.height)); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); return c; }catch(e){}
+}
+return grabFrame();
+}
+async function capture(part, thumb, lines){
+if(!stream) return;
+G.busy = true; G.stableSince = 0; G.edgeSince = 0;
+beep(880, 70, 0.2); setTimeout(() => beep(1320, 90, 0.2), 90); vibrate(60);
+let c;
+try{ c = await takePhoto(); } finally { G.busy = false; }
+G.lastShotThumb = thumb || frameInfo(c, c.width, c.height).thumb;
+const n = photos.length + 1;
+tell((lines ? t('inView', { l: linesWord(lines) }) : '') + t(part ? 'shotPart' : 'shot', { n }));
+addPhoto(c);
+}
+$('shotBtn').addEventListener('click', () => { if(stream) capture(false, null); });
+$('fileInput').addEventListener('change', async () => {
+const files = Array.from($('fileInput').files || []);
+for(const f of files){
+try{ const bmp = await createImageBitmap(f); const c = document.createElement('canvas'); const k = Math.min(1, 2600 / Math.max(bmp.width, bmp.height)); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); addPhoto(c); }catch(e){}
+}
+$('fileInput').value = '';
+});
+
+// ===== Reading on the phone (Tesseract)
+let worker = null, workerLang = '', workerLoading = null;
+async function getWorker(){
+if(worker && workerLang === S.lang) return worker;
+if(workerLoading) return workerLoading;
+workerLoading = (async () => {
+if(worker){ try{ await worker.terminate(); }catch(e){} worker = null; }
+const cached = await (async () => { try{ return !!(await caches.match(new URL('ocr/slk.traineddata.gz', location.href).href)); }catch(e){ return false; } })();
+tell(t(cached ? 'loadingOcr' : 'loadingOcrFirst'));
+// Loaded when first needed (by then the offline helper is running, so it is saved for use without internet)
+if(!window.Tesseract) await new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'ocr/tesseract.min.js'; sc.onload = ok; sc.onerror = () => bad(new Error('load')); document.head.appendChild(sc); });
+const w = await Tesseract.createWorker(S.lang, 1, { workerPath: new URL('ocr/worker.min.js', location.href).href, corePath: new URL('ocr/', location.href).href, langPath: new URL('ocr/', location.href).href, gzip: true, workerBlobURL: false });
+worker = w; workerLang = S.lang; return w;
+})();
+try{ return await workerLoading; } finally { workerLoading = null; }
+}
+function cleanLine(s){ return String(s || '').replace(/\s+/g, ' ').trim(); }
+// A line worth keeping: real words, not the grain of the paper or the table under it
+function goodLine(text, conf){
+const letters = (text.match(/[\p{L}\p{N}]/gu) || []).length;
+return text.length >= 2 && letters >= Math.max(2, text.replace(/\s/g, '').length * 0.5) && conf >= 35;
+}
+async function ocrPhoto(p){
+const w = await getWorker();
+const { data } = await w.recognize(p.canvas, {}, { text: true, blocks: true });
+const W = p.canvas.width;
+const lines = [];
+(data.blocks || []).forEach((b) => (b.paragraphs || []).forEach((pa, pi) => (pa.lines || []).forEach((l, li) => {
+const text = cleanLine(l.text);
+if(goodLine(text, l.confidence)) lines.push({ text, conf: l.confidence, bbox: l.bbox, para: li === 0, cutL: l.bbox.x0 <= W * 0.03, cutR: l.bbox.x1 >= W * 0.97 }); // the first line of a paragraph starts a new paragraph; cut: it touches the photo's edge
+})));
+lines.sort((a, b) => a.bbox.y0 - b.bbox.y0);
+p.lines = lines;
+p.missing = missingOf(p);
+}
+// What the photo leaves out: lines that touch the photo's edges go on beyond it
+function missingOf(p){
+const W = p.canvas.width, H = p.canvas.height, m = { left: false, right: false, top: false, bottom: false, blur: false };
+if(!p.lines.length) return m;
+const mx = W * 0.03, my = H * 0.02;
+p.lines.forEach((l) => { if(l.bbox.x0 <= mx) m.left = true; if(l.bbox.x1 >= W - mx) m.right = true; });
+if(p.lines[0].bbox.y0 <= my) m.top = true;
+if(p.lines[p.lines.length - 1].bbox.y1 >= H - my) m.bottom = true;
+const avg = p.lines.reduce((s, l) => s + l.conf, 0) / p.lines.length;
+if(avg < 70 || p.lines.some((l) => l.conf < 55)) m.blur = true;
+return m;
+}
+
+// ===== Putting the parts together
+// Two photos of neighbouring parts share some lines: the lines that match are said once (the clearer
+// one is kept), the rest are added above or below. A photo of the same part again improves its lines.
+function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ''); }
+function sim(a, b){
+a = norm(a); b = norm(b);
+if(!a || !b) return 0;
+if(a === b) return 1;
+const m = a.length, n = b.length;
+if(Math.abs(m - n) > Math.max(m, n) * 0.5) return 0;
+let prev = new Array(n + 1), cur = new Array(n + 1);
+for(let j = 0; j <= n; j++) prev[j] = j;
+for(let i = 1; i <= m; i++){ cur[0] = i; for(let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); [prev, cur] = [cur, prev]; }
+return 1 - prev[n] / Math.max(m, n);
+}
+function mergeInto(acc, add, side){
+if(!acc.length) return add.map((l) => Object.assign({}, l));
+if(side) return mergeSide(acc, add, side === 'left');
+const match = (x, y) => sim(x.text, y.text) >= 0.6;
+// Each new line: where is it in the text so far?
+const pos = add.map((l) => { let best = -1, bs = 0.6; acc.forEach((a, i) => { const s = sim(a.text, l.text); if(s >= bs){ bs = s; best = i; } }); return best; });
+const matched = pos.filter((p) => p >= 0).length;
+if(!matched){
+// Nothing in common: a part below (the usual way of reading), or above when the last photo lacked its top
+const lastPhoto = photos[photos.length - 2];
+return lastPhoto && lastPhoto.missing && lastPhoto.missing.top && !lastPhoto.missing.bottom ? add.concat(acc) : acc.concat(add);
+}
+const out = acc.map((l) => Object.assign({}, l));
+// Better readings of lines already there
+add.forEach((l, i) => { const p = pos[i]; if(p >= 0 && l.conf > out[p].conf) out[p] = Object.assign({}, l, { para: out[p].para }); });
+// New lines before the first match go above it, lines after the last match below it
+const firstI = pos.findIndex((p) => p >= 0);
+let lastI = -1; pos.forEach((p, i) => { if(p >= 0) lastI = i; });
+const before = add.slice(0, firstI).filter((l, i) => !out.some((o) => match(o, l)));
+const after = add.slice(lastI + 1).filter((l) => !out.some((o) => match(o, l)));
+const firstPos = pos[firstI], lastPos = pos[lastI];
+const res = out.slice(0, firstPos).concat(before, out.slice(firstPos, lastPos + 1), after, out.slice(lastPos + 1));
+return res;
+}
+let merged = [];
+// Side by side: the same lines, one photo has their start, the other their end. The words where they
+// overlap are said once; a word cut by the photo's edge is taken from the photo where it is whole.
+const words = (x) => x.split(' ').filter(Boolean);
+function joinLR(L, R){
+let best = null;
+[[false, false], [true, false], [false, true], [true, true]].forEach(([dl, dr]) => {
+let lw = words(L.text), rw = words(R.text);
+if(dl){ if(!L.cutR || lw.length < 2) return; lw = lw.slice(0, -1); }
+if(dr){ if(!R.cutL || rw.length < 2) return; rw = rw.slice(1); }
+for(let k = Math.min(lw.length, rw.length); k >= 1; k--){
+let ok = true, chars = 0;
+for(let i = 0; i < k; i++){
+const a = lw[lw.length - k + i], b = rw[i], na = norm(a), nb = norm(b);
+let q = sim(a, b);
+// At the overlap's ends a word may be cut by the edge: "skú" is the start of "skúška", "nujeme" the end of "oznamujeme"
+if(q < 0.65 && i === k - 1 && na.length >= 2 && nb.indexOf(na) === 0) q = 0.7;
+if(q < 0.65 && i === 0 && nb.length >= 2 && na.length > nb.length && na.slice(-nb.length) === nb) q = 0.7;
+if(q < 0.65){ ok = false; break; }
+chars += Math.min(na.length, nb.length);
+}
+// Enough in common to be sure it is the same line (not just "a" or "je")
+if(ok && chars >= 5){
+if(!best || k > best.k){
+const mid = []; for(let i = 0; i < k; i++){ const a = lw[lw.length - k + i], b = rw[i]; mid.push(b.length > a.length ? b : a); }
+best = { k, text: lw.slice(0, lw.length - k).concat(mid, rw.slice(k)).join(' ') };
+}
+break;
+}
+}
+});
+return best;
+}
+function mergeSide(acc, add, newIsLeft){
+const out = acc.map((l) => Object.assign({}, l));
+let at = -1;
+add.forEach((l) => {
+let bi = -1, bj = null;
+out.forEach((o, i) => { if(i <= at) return; const j = newIsLeft ? joinLR(l, o) : joinLR(o, l); if(j && (!bj || j.k > bj.k)){ bi = i; bj = j; } });
+if(bi >= 0){ out[bi] = Object.assign({}, out[bi], { text: bj.text, conf: Math.min(out[bi].conf, l.conf), cutL: newIsLeft ? l.cutL : out[bi].cutL, cutR: newIsLeft ? out[bi].cutR : l.cutR }); at = bi; }
+else if(!out.some((o) => sim(o.text, l.text) >= 0.6)){ out.splice(at + 1, 0, Object.assign({}, l)); at++; }
+});
+return out;
+}
+
+// Words split at the end of a line ("informá-" + "cie") are joined; lines become paragraphs
+function textOf(lines){
+const paras = []; let cur = '';
+lines.forEach((l, i) => {
+if(i && l.para && cur){ paras.push(cur); cur = ''; }
+if(cur && /[\p{L}]-$/u.test(cur) && /^[\p{Ll}]/u.test(l.text)) cur = cur.slice(0, -1) + l.text;
+else cur = cur ? cur + ' ' + l.text : l.text;
+});
+if(cur) paras.push(cur);
+return paras;
+}
+
+// What is missing over all the photos: an edge is missing only if no photo covers beyond it
+function missingAll(){
+const last = photos[photos.length - 1];
+if(!last) return null;
+const m = Object.assign({}, last.missing || {});
+// A later part that went on in the direction asked for fills that gap
+if(photos.length > 1){
+const prev = photos[photos.length - 2].missing || {};
+if(prev.bottom && !last.missing.bottom && last.missing.top) m.top = false;
+if(prev.top && !last.missing.top && last.missing.bottom) m.bottom = false;
+if(prev.right && !last.missing.right && last.missing.left) m.left = false;
+if(prev.left && !last.missing.left && last.missing.right) m.right = false;
+}
+return m;
+}
+function missingText(m){
+if(!m) return t('missNothingYet');
+const parts = [];
+if(m.left) parts.push(t('missLeft')); if(m.right) parts.push(t('missRight'));
+if(m.top) parts.push(t('missTop')); if(m.bottom) parts.push(t('missBottom'));
+if(m.blur) parts.push(t('missBlur'));
+return parts.length ? parts.join(' ') : t('missNone');
+}
+const isWhole = (m) => m && !m.top && !m.bottom && !m.left && !m.right;
+
+// ===== Gemini (with the person's own key)
+let gemMissing = null, gemWhole = false;
+async function gemModel(){
+if(S.model) return S.model;
+let name = 'gemini-2.5-flash';
+try{
+const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': S.key } });
+if(r.ok){
+const j = await r.json();
+const ok = (j.models || []).filter((m) => (m.supportedGenerationMethods || []).indexOf('generateContent') >= 0).map((m) => m.name.replace(/^models\//, ''))
+.filter((n) => /^gemini-[\d.]+-flash(-latest)?$/.test(n) || /^gemini-[\d.]+-flash-preview(-\d{2}-\d{4})?$/.test(n));
+const ver = (n) => parseFloat((n.match(/gemini-([\d.]+)/) || [0, '0'])[1]);
+ok.sort((a, b) => ver(b) - ver(a) || (/preview/.test(a) ? 1 : 0) - (/preview/.test(b) ? 1 : 0));
+if(ok[0]) name = ok[0];
+}
+}catch(e){}
+S.model = name; save(); return name;
+}
+async function gemRead(){
+const parts = [{ text: (appLang === 'sk' ?
+'Pomáhaš nevidiacemu človeku prečítať text. Na fotkách je jeden text (stránka, list, obal, tabuľa…), odfotený po častiach; časti sa môžu prekrývať a niektoré fotky môžu byť tej istej časti. ' +
+'Do "text" prepíš celý text presne, v správnom poradí, každú časť iba raz, s odsekmi (prázdny riadok medzi odsekmi); tabuľku prepíš po riadkoch a bunky oddeľ čiarkou. Nič nevymýšľaj a nedopĺňaj; nečitateľné miesto označ [nečitateľné]. ' +
+'Do "missing" napíš po slovensky jednou-dvomi krátkymi vetami, čo z textu na fotkách chýba alebo je odrezané a kam má posunúť telefón (napríklad "Chýba spodok stránky, posuňte telefón nižšie."), alebo prázdny reťazec, ak nič nechýba. "complete" je true, ak je text celý.'
+:
+'You help a blind person read text. The photos show one text (a page, letter, package, sign…) photographed in parts; parts may overlap and some photos may show the same part. ' +
+'In "text" transcribe the whole text exactly, in the right order, each part only once, with paragraphs (an empty line between them); write a table row by row with cells separated by commas. Invent or add nothing; mark an unreadable spot [unreadable]. ' +
+'In "missing" say in English, in one or two short sentences, what of the text is missing or cut off in the photos and where to move the phone (for example "The bottom of the page is missing; move the phone down."), or an empty string if nothing is missing. "complete" is true when the text is whole.') }];
+photos.forEach((p) => { const c = scaleTo(p.canvas, 2000); parts.push({ inline_data: { mime_type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] } }); });
+const model = await gemModel();
+const body = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: { type: 'OBJECT', properties: { text: { type: 'STRING' }, missing: { type: 'STRING' }, complete: { type: 'BOOLEAN' } }, required: ['text', 'missing', 'complete'] } } };
+const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': S.key }, body: JSON.stringify(body) });
+if(!r.ok){
+if(r.status === 404){ S.model = ''; save(); }
+const e = new Error(r.status === 400 || r.status === 401 || r.status === 403 ? 'key' : 'HTTP ' + r.status); throw e;
+}
+const j = await r.json();
+const txt = (((j.candidates || [])[0] || {}).content || { parts: [] }).parts.map((x) => x.text || '').join('');
+const o = JSON.parse(txt);
+return { paras: String(o.text || '').split(/\n\s*\n/).map((x) => x.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), missing: String(o.missing || '').trim(), complete: !!o.complete };
+}
+function scaleTo(c, max){ const k = Math.min(1, max / Math.max(c.width, c.height)); if(k === 1) return c; const d = document.createElement('canvas'); d.width = Math.round(c.width * k); d.height = Math.round(c.height * k); d.getContext('2d').drawImage(c, 0, 0, d.width, d.height); return d; }
+
+// ===== After each photo: read it, say what is missing, show the text
+let gemParas = null;
+async function addPhoto(c){
+const p = { canvas: c, lines: null, missing: null };
+photos.push(p);
+pending++; updateButtons();
+const n = photos.length;
+try{
+if(S.mode === 'gemini'){
+if(!S.key){ tell(t('noKey'), 'err'); S.mode = 'offline'; }
+else{
+try{
+setStatus(t('working'), t('gemSending', { n }));
+const g = await gemRead();
+gemParas = g.paras; gemMissing = g.missing; gemWhole = g.complete;
+showText(gemParas);
+afterRead(n, gemParas.length, g.complete, g.missing || t('missNone'));
+return;
+}catch(e){
+tell(e.message === 'key' ? t('gemKeyErr') : t('gemErr', { e: e.message }), 'err');
+if(e.message === 'key') return;
+}
+}
+}
+setStatus(t('working'), t('reading', { n }));
+try{ await ocrPhoto(p); }catch(e){ tell(t('ocrErr'), 'err'); return; }
+// The photo before lacked its start (or end) of lines: this one is the part to its left (or right)
+const pm = photos.length > 1 && photos[photos.length - 2].missing;
+const side = pm ? (pm.left && !pm.right ? 'left' : pm.right && !pm.left ? 'right' : '') : '';
+merged = mergeInto(merged, p.lines, side);
+gemParas = null;
+const paras = textOf(merged);
+showText(paras);
+if(!p.lines.length){ tell(t('nothingRead', { n }), 'warn'); return; }
+const m = missingAll();
+afterRead(n, merged.length, isWhole(m), missingText(m));
+} finally { pending--; updateButtons(); }
+}
+function afterRead(n, lineCount, whole, missMsg){
+if(whole){
+const msg = t('complete', { l: lineCount }) + (S.autoRead ? '' : t('completeFocus'));
+if(stream) camStop(true);
+tell(msg, 'ok');
+if(S.autoRead) speakAfterMessage(); else setTimeout(() => $('textH').focus(), 1500);
+}else{
+tell(t('readLines', { n, l: lineCount }) + ' ' + missMsg + (stream && S.parts ? ' ' + t('continueHint') : ''), 'warn');
+}
+}
+function showText(paras){
+const out = $('out'); out.textContent = '';
+paras.forEach((x) => { const e = document.createElement('p'); e.textContent = x; out.appendChild(e); });
+const lines = gemParas ? paras.length : merged.length;
+$('textInfo').textContent = photos.length ? t('textInfo', { p: photos.length, l: lines }) : t('textNone');
+updateButtons();
+}
+function updateButtons(){
+const has = $('out').textContent.trim().length > 0;
+$('missingBtn').disabled = !photos.length; $('doneBtn').disabled = !has; $('resetBtn').disabled = !photos.length;
+$('speakBtn').disabled = !has; $('copyBtn').disabled = !has;
+}
+$('missingBtn').addEventListener('click', () => { tell(gemParas ? (gemMissing || t('missNone')) : missingText(missingAll())); });
+$('doneBtn').addEventListener('click', () => { if(stream) camStop(true); $('textH').focus(); if(S.autoRead) speakStart(0); });
+$('resetBtn').addEventListener('click', () => { speakStop(); photos.length = 0; merged = []; gemParas = null; gemMissing = null; G.lastShotThumb = null; G.checkThumb = null; showText([]); tell(t('reset')); });
+$('copyBtn').addEventListener('click', async () => { try{ await navigator.clipboard.writeText(Array.from($('out').children).map((e) => e.textContent).join('\n\n')); announce(t('copied')); }catch(e){} });
+
+// ===== Reading aloud: sentence by sentence, with pause, previous and next
+let reading = false, sentences = [], sIdx = 0, paused = false;
+function splitSentences(){
+const all = [];
+// A sentence ends at . ! ? … before a capital letter or a number ("12. januára" goes on)
+Array.from($('out').children).forEach((p) => { p.textContent.split(/(?<=[.!?…]["“”»)]*)\s+(?=[\p{Lu}\d"„“(])/u).forEach((s) => { s = s.trim(); if(s) all.push(s); }); });
+return all;
+}
+// Start reading once the message before it has been said (at most 8 s)
+function speakAfterMessage(){ const t0 = Date.now(); const w = () => { if(window.speechSynthesis && speechSynthesis.speaking && Date.now() - t0 < 8000) setTimeout(w, 300); else speakStart(0); }; setTimeout(w, 400); }
+function speakStart(i){
+if(!window.speechSynthesis){ $('textH').focus(); return; }
+sentences = splitSentences(); if(!sentences.length) return;
+sIdx = Math.max(0, Math.min(i, sentences.length - 1)); reading = true; paused = false;
+$('pauseBtn').disabled = false; $('stopSpeakBtn').disabled = false; $('nextSentBtn').disabled = false; $('backSentBtn').disabled = false;
+$('pauseBtn').textContent = t('speakPause');
+speakOne();
+}
+function speakOne(){
+if(!reading) return;
+if(sIdx >= sentences.length){ speakStop(); return; }
+speechSynthesis.cancel();
+const u = new SpeechSynthesisUtterance(sentences[sIdx]);
+u.lang = gemParas ? (appLang === 'sk' ? 'sk-SK' : 'en-GB') : S.lang.startsWith('slk') ? 'sk-SK' : S.lang === 'ces' ? 'cs-CZ' : 'en-GB'; u.rate = parseFloat(S.rate) || 1;
+const want = u.lang.slice(0, 2); const v = (speechSynthesis.getVoices() || []).find((x) => x.lang && x.lang.toLowerCase().startsWith(want)); if(v) u.voice = v;
+const my = sIdx;
+u.onend = () => { if(reading && !paused && my === sIdx){ sIdx++; speakOne(); } };
+speechSynthesis.speak(u);
+}
+function speakStop(){ reading = false; paused = false; try{ speechSynthesis.cancel(); }catch(e){} ['pauseBtn', 'stopSpeakBtn', 'nextSentBtn', 'backSentBtn'].forEach((id) => { $(id).disabled = true; }); $('pauseBtn').textContent = t('speakPause'); }
+$('speakBtn').addEventListener('click', () => speakStart(0));
+$('stopSpeakBtn').addEventListener('click', speakStop);
+// Pause stops at once and resumes from the start of the sentence (speechSynthesis.pause is unreliable on phones)
+$('pauseBtn').addEventListener('click', () => { if(!reading) return; if(!paused){ paused = true; speechSynthesis.cancel(); $('pauseBtn').textContent = t('speakResume'); } else { paused = false; $('pauseBtn').textContent = t('speakPause'); speakOne(); } });
+$('nextSentBtn').addEventListener('click', () => { if(!reading) return; sIdx = Math.min(sentences.length - 1, sIdx + 1); paused = false; $('pauseBtn').textContent = t('speakPause'); speakOne(); });
+$('backSentBtn').addEventListener('click', () => { if(!reading) return; sIdx = Math.max(0, sIdx - 1); paused = false; $('pauseBtn').textContent = t('speakPause'); speakOne(); });
+
+setStatus(t('ready'));
+updateButtons();
+if(window.speechSynthesis) speechSynthesis.getVoices();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// For tests
+window.__reader = { photos, judge, frameInfo, mergeInto, textOf, sim, get merged(){ return merged; }, S, get stream(){ return stream; } };
+})();
+</script>
+</body>
+</html>
