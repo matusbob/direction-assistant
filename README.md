@@ -14,8 +14,14 @@ An accessible walking assistant for blind and visually impaired people. It helps
 - **Source code:** https://github.com/matusbob/direction-assistant
 
 ## Stručne po slovensky
-**Webová aplikácia** (verzia 68, https://matusbob.github.io/direction-assistant/) vie:
+**Webová aplikácia** (verzia 69, https://matusbob.github.io/direction-assistant/) vie:
 
+- **Prehľadná s čítačom obrazovky** (verzia 69): nadpisy, po ktorých sa dá skákať rotorom (VoiceOver) alebo po nadpisoch (TalkBack):
+  - **Smerový Asistent**: stav, Štart, Nastaviť smer, Hotovo s týmto úsekom;
+  - **Navigácia**: Uložené trasy, pokyny trasy a počas trasy alebo cesty **Práve prebieha** (Kde som na ceste, Body trasy, Prepočítať trasu…);
+  - **Rýchle akcie** v skupinách Kde som, Miesta a hľadanie, Priechody a mapa, Hlásenia;
+  - **Okolie a vyskúšanie**, **Nastavenia**; každá sekcia nastavení je nadpis s tlačidlom, ktoré ju rozbalí alebo zbalí (na začiatku zbalené, pamätá si to), nová sekcia **Cesta vlakom, autobusom a električkou**;
+  - popis aplikácie je dole, nad tlačidlom Späť na začiatok.
 - **Cesta pešo + vlak, autobus alebo električka** (nové vo verzii 66, experimentálne):
   - pri mieste (z hľadania, Okolia, Mojich miest: tlačidlo **Vlak, bus, električka sem**, alebo v možnostiach miesta **Spojenie vlakom, autobusom alebo električkou**) nájde spojenia z miesta, kde stojíte: „Odchod 9:59 (o 40 min), príchod 10:56, 57 min, bez prestupu: pešo 4 min do: Nové Zámky; vlak railjet 270 smer Praha hl. n., odchod 10:03 …“; kurzor je na najskoršom, ďalšie tlačidlom Neskoršie spojenia;
   - **moja zastávka** (verzia 68): pri uloženom mieste v zozname spojení **Nastaviť moju zastávku pre toto miesto** ukáže zastávky okolo miesta (každú raz, najbližšiu prvú) a spojenia potom končia na nej, napríklad Katedra žurnalistiky → Šafárikovo nám.; keď sa električka na konečnej otáča a ide ďalej k mojej zastávke (v cestovných poriadkoch sú to dva spoje, takže plánovač ponúka vystúpiť skôr), aplikácia povie „na zastávke Nám. Ľ. Štúra sa otáča, zostaňte sedieť“ a vystúpiť až na mojej zastávke;
@@ -491,6 +497,8 @@ In version 62 the app's own instructions were checked too, on 7 walks (also Lesn
 - (version 59) Drift is measured in **meters** at first (degrees when you choose them, remembered). The app asks the browser to keep its data for good (`navigator.storage.persist()`); added to the home screen, an iPhone doesn't clear it.
 - (version 59) The very first start (nothing saved yet) asks once: "Should the app also speak with its own voice? If you use VoiceOver or TalkBack, choose Cancel..." (a web page can't tell whether a screen reader is on). OK sets "Only when drifting", Cancel leaves it off.
 - (version 59) The app's own voice is **off** at first (VoiceOver or TalkBack read what it announces); once you choose a voice mode it is remembered. The page sets its language (`lang`) to Slovak or English, so a screen reader reads it with the right voice.
+- (version 69) **Headings** to move quickly with a screen reader: **Direction Assistant** (the app's own heading: status, Start, Set Direction, Done with this stretch; the status is no longer a heading), **Navigation** (Saved routes, route instructions and, while a route or trip runs, **Right now**: Where am I on the trip, I got off, End the trip, Route points, Recalculate), **Quick actions** in groups (Where I am; Places and search; Crossings and the map; Announcements), **Nearby and trying out**, **Settings**. The app's description moved to the bottom, above Back to the top.
+- (version 69) **Every settings section is a heading with a button** that opens or closes it (`aria-expanded`), collapsed at first, each remembered; settings opened before version 69 open with all sections. Trips by train, bus or tram have their own section.
 - (version 58) Headings to move quickly with a screen reader: **Navigation** (status, Start, route instructions), **Quick actions**, **Settings** (the heading is the button) and, inside the settings, Straight-line walking; Voice, sound and vibration; Route navigation; Crossings; What a route says; Places, screen and other.
 - (version 58) The settings are hidden behind one **Settings** button (aria-expanded: collapsed or expanded) that shows or hides them all; whether they are shown is remembered.
 All settings are remembered. New features are usually off by default, so nothing changes unless you turn them on. The exceptions were asked for as the normal behaviour and can each be turned off: moving the screen reader to the current point (44), in version 45 the distance at each point, the walking direction / missed point when off the route, and which of your points you're at in What's nearby, in version 46 the countdown "10 m, 5 m and now", and in version 47 the turn advice at the start of a route.

@@ -76,7 +76,7 @@ const route = { id: 'pl1', name: 'Na Lesnú', createdAt: 1, meters: 260, minutes
     await page.goto(APP); await page.waitForTimeout(1500);
     check('Y2: first start: the voice is off', (await page.inputValue('#voiceMode')) === 'off');
     check('Y2: the page says it is in Slovak (lang="sk")', (await page.getAttribute('html', 'lang')) === 'sk');
-    await page.click('#settingsToggle'); await page.selectOption('#voiceMode', 'drift'); await page.waitForTimeout(200);
+    await page.click('#settingsToggle'); await page.click('[aria-controls="sec_hVoice"]'); await page.selectOption('#voiceMode', 'drift'); await page.waitForTimeout(200);
     await page.click('#langBtn'); await page.waitForTimeout(200);
     check('Y2: switched to English: lang="en"', (await page.getAttribute('html', 'lang')) === 'en');
     await page.click('#langBtn'); await page.waitForTimeout(200);
@@ -146,7 +146,7 @@ const route = { id: 'pl1', name: 'Na Lesnú', createdAt: 1, meters: 260, minutes
     const errs = []; page.on('pageerror', (e) => errs.push(e.message));
     await page.addInitScript(INIT); await install(page, {});
     await page.goto(APP); await page.waitForTimeout(1200);
-    await page.click('#settingsToggle');
+    await page.click('#settingsToggle'); await page.click('[aria-controls="sec_hStraight"]');
     check('Y6: first start: drift in meters (the meters slider shown, the degrees one hidden)', await page.isChecked('#unitMet') && await page.isVisible('#thresholdMet') && !(await page.isVisible('#thresholdDeg')));
     await page.click('label[for="unitDeg"]'); await page.waitForTimeout(200);
     await page.reload(); await page.waitForTimeout(1200);
